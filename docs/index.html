@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MeshCore M5Stack Unit C6L</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
       --bg: #0b1214;
@@ -87,6 +88,19 @@
       padding-left: 0.85rem;
       color: var(--muted);
     }
+    .install { border-color: var(--accent); }
+    .install-box { margin: 1rem 0; }
+    .install-box button {
+      background: var(--accent);
+      color: #0b1214;
+      border: 0;
+      border-radius: 8px;
+      padding: 0.75rem 1.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .warn { color: #ffb86b; }
     footer { max-width: 880px; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -96,6 +110,7 @@
     <h1>MeshCore for M5Stack Unit C6L</h1>
     <p class="lead">Out-of-tree overlay + prebuilt firmware for the Unit C6L (ESP32-C6 + SX1262). MeshCore itself stays upstream — this repo only ships the board port, OLED UX, patches, and flash helpers.</p>
     <nav class="toc" aria-label="On this page">
+      <a href="#install"><strong>Install</strong></a>
       <a href="#ux">UX</a>
       <a href="#prereqs">Prerequisites</a>
       <a href="#releases">Releases</a>
@@ -105,6 +120,25 @@
     </nav>
   </header>
   <main>
+    <section id="install" class="install">
+      <h2>Install / update from your browser (easiest)</h2>
+      <p>No tools to install. Works on <strong>Windows, macOS, Linux and ChromeOS</strong> with <strong>Chrome</strong> or <strong>Edge</strong> on a computer (Firefox and Safari cannot access USB devices).</p>
+      <ol class="compact">
+        <li>Plug the Unit C6L into the computer with a USB <em>data</em> cable.</li>
+        <li>Click <strong>Install</strong> below, pick the Unit C6L serial port in the list, then <strong>Connect</strong>.</li>
+        <li>Confirm the install. Tick <strong>Erase device</strong> only for a first install or if something is broken (it wipes your keys, contacts and settings). Leave it unticked for a normal update.</li>
+        <li>Wait for “Installation complete”, then unplug and replug the device.</li>
+      </ol>
+      <div class="install-box">
+        <esp-web-install-button manifest="manifest.json">
+          <button slot="activate">Install</button>
+          <span slot="unsupported" class="warn">Your browser does not support Web Serial. Open this page in Chrome or Edge on a computer.</span>
+          <span slot="not-allowed" class="warn">Web Serial needs a secure (https) page.</span>
+        </esp-web-install-button>
+      </div>
+      <p class="note">Installs the latest <a href="https://github.com/Pierre747/meshcore-m5stack-unit-c6l/releases/latest">GitHub Release</a> (full merged image at <code>0x0</code>). If no port shows up or the connection fails, hold the Unit C6L <strong>Reset</strong> button ~3&nbsp;s to enter download mode, then click Install again.</p>
+    </section>
+
     <section id="what">
       <h2>What this is</h2>
       <p>A <strong>hybrid companion</strong> firmware for the <a href="https://docs.m5stack.com/en/unit/Unit_C6L">M5Stack Unit C6L</a>: one image with <strong>BLE + USB + WiFi</strong> (pick Mode on the OLED), built on <a href="https://github.com/meshcore-dev/MeshCore">MeshCore</a> (MIT).</p>
@@ -173,16 +207,16 @@
 
     <section id="releases">
       <h2>Downloads / Releases</h2>
-      <p>Prebuilt companion images for <code>companion-v1.17.1</code>:</p>
+      <p>Each Release ships two companion images:</p>
       <ul class="compact">
-        <li><code>m5stack_unit_c6l_companion-v1.17.1.bin</code> — app only @ <code>0x10000</code></li>
-        <li><code>m5stack_unit_c6l_companion-v1.17.1-merged.bin</code> — full image @ <code>0x0</code></li>
+        <li><code>m5stack_unit_c6l_companion-vX.Y.Z.bin</code> — app only @ <code>0x10000</code></li>
+        <li><code>m5stack_unit_c6l_companion-vX.Y.Z-merged.bin</code> — full image @ <code>0x0</code></li>
       </ul>
-      <p><a href="https://github.com/gillesbolland/meshcore-m5stack-unit-c6l/releases/tag/v1.17.1">GitHub Release v1.17.1</a> (also checked into <code>firmware/</code> in this repo).</p>
+      <p><a href="https://github.com/Pierre747/meshcore-m5stack-unit-c6l/releases/latest">Latest GitHub Release</a>.</p>
     </section>
 
     <section id="flash-script">
-      <h2>Flash with the script (easiest)</h2>
+      <h2>Flash with the script (command line)</h2>
       <pre>git clone https://github.com/gillesbolland/meshcore-m5stack-unit-c6l.git
 cd meshcore-m5stack-unit-c6l
 ./scripts/flash.sh</pre>
