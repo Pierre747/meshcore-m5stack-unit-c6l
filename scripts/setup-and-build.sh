@@ -112,10 +112,7 @@ echo "==> Applying patches..."
 git checkout -f -- \
   examples/companion_radio/MyMesh.h \
   examples/companion_radio/MyMesh.cpp \
-  examples/companion_radio/AbstractUITask.h \
-  examples/companion_radio/main.cpp \
   src/helpers/esp32/SerialBLEInterface.cpp \
-  src/helpers/MultiSerialInterface.h \
   src/MeshCore.h \
   src/helpers/ESP32Board.h \
   src/helpers/radiolib/RadioLibWrappers.cpp \
@@ -136,7 +133,7 @@ shopt -u nullglob
 mkdir -p "${REPO_ROOT}/firmware" out
 USER_PLATFORMIO_BUILD_FLAGS="${PLATFORMIO_BUILD_FLAGS:-}"
 
-# Public artifact version (MeshCore-aligned), e.g. v1.17.1
+# Public artifact version (MeshCore-aligned), e.g. v1.19.0
 PUB_VER="${FIRMWARE_VERSION:-v${MESHCORE_TAG#companion-v}}"
 case "$PUB_VER" in
   v*) ;;

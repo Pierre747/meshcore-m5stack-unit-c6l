@@ -20,6 +20,11 @@ SensorManager sensors;
 #ifdef DISPLAY_CLASS
   DISPLAY_CLASS display(&spi, DISPLAY_WIDTH, DISPLAY_HEIGHT,
                         DISPLAY_DC, DISPLAY_RST, DISPLAY_CS);
+  #ifdef C6L_COMPANION_UI
+    UITask ui_task(&board);
+  #else
+    UITask ui_task(&board, &display);
+  #endif
 #endif
 
 bool radio_init() {

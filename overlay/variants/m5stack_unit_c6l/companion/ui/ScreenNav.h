@@ -9,7 +9,7 @@
 #include <helpers/AdvertDataHelpers.h>
 #include <helpers/ContactInfo.h>
 #include "../../../../examples/companion_radio/MyMesh.h"
-#if defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID)
+#if defined(ENABLE_WIFI_INTERFACE)
   #include <WiFi.h>
 #endif
 
@@ -149,15 +149,12 @@ public:
     flash_active = false;
     modal = ModalKind::WifiStatus;
     modal_cursor = 0;
-#if !(defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID))
+#if !defined(ENABLE_WIFI_INTERFACE)
     (void)ui;
     strncpy(flash_text, "no WiFi", sizeof(flash_text) - 1);
-#elif !defined(WIFI_SSID)
-    if (ui.serial_mode != 2)
-      strncpy(flash_text, "Mode not WiFi", sizeof(flash_text) - 1);
-    else
-      strncpy(flash_text, "no SSID", sizeof(flash_text) - 1);
 #else
+    // MeshCore 1.19: effective SSID = NodePrefs (CLI "set wifi.ssid") or -D WIFI_SSID
+    extern char wifi_ssid[33];
 #ifndef TCP_PORT
     const int tcp_port = 5000;
 #else
@@ -165,6 +162,8 @@ public:
 #endif
     if (ui.serial_mode != 2) {
       strncpy(flash_text, "Mode not WiFi", sizeof(flash_text) - 1);
+    } else if (wifi_ssid[0] == 0) {
+      strncpy(flash_text, "no SSID", sizeof(flash_text) - 1);
     } else if (WiFi.status() != WL_CONNECTED) {
       strncpy(flash_text, "not connected", sizeof(flash_text) - 1);
     } else {
@@ -1327,7 +1326,7 @@ public:
       else
         strncpy(lines[n], "LoRa", sizeof(lines[n]));
       pl[n] = lines[n]; n++;
-#if defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID)
+#if defined(ENABLE_WIFI_INTERFACE)
       if (ui.serial_mode == 2 && WiFi.status() == WL_CONNECTED) {
         IPAddress ip = WiFi.localIP();
         snprintf(lines[n], sizeof(lines[n]), "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);

@@ -1,7 +1,9 @@
 name: release-firmware
 on:
   push:
+    branches: ['**']
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 jobs:
   build:
@@ -17,8 +19,10 @@ jobs:
       - name: Build hybrid companion
         run: |
           chmod +x scripts/setup-and-build.sh
-          # Tag v1.17.1 → FIRMWARE_VERSION=v1.17.1 for public filenames
-          FIRMWARE_VERSION="${GITHUB_REF_NAME:-v1.17.1}" ./scripts/setup-and-build.sh
+          # Tag v1.19.0 → FIRMWARE_VERSION=v1.19.0 for public filenames.
+          # Branch/PR builds: let the script derive the version from COMPAT.json.
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then export FIRMWARE_VERSION="${GITHUB_REF_NAME}"; fi
+          ./scripts/setup-and-build.sh
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:

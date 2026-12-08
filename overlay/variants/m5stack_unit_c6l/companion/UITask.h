@@ -5,16 +5,23 @@
 #include <helpers/ui/SSD1306SPIDisplay.h>
 #include <helpers/SensorManager.h>
 #include <helpers/MultiSerialInterface.h>
-#include "../../../examples/companion_radio/NodePrefs.h"
-#include "../../../examples/companion_radio/AbstractUITask.h"
+#include <helpers/BaseChatMesh.h>
+#include <helpers/CompanionNodePrefs.h>
+#include <helpers/ui/AbstractUITask.h>
 #include "ui/ButtonGestures.h"
 #include "ui/MessageRing.h"
 #include "ui/DmNotifyLed.h"
-#include "ui/ScreenNav.h"
 #include "ui/ScreenSlide.h"
 #include "ui/UiPrefs.h"
 
+#define C6L_COMPANION_UI 1
+
 class M5StackUnitC6LBoard;
+// MeshCore 1.19: target.h now declares ui_task, and MyMesh.h includes target.h,
+// so this header must not pull in MyMesh.h (via ScreenNav.h). ScreenNav is
+// therefore held by pointer and only fully included from UITask.cpp.
+class ScreenNav;
+enum class C6lScreen : uint8_t;
 
 #ifdef PIN_BUZZER
   #include <helpers/ui/buzzer.h>
@@ -29,17 +36,24 @@ class M5StackUnitC6LBoard;
  */
 class UITask : public AbstractUITask {
 public:
-  UITask(M5StackUnitC6LBoard* board, MultiSerialInterface* serial)
-    : AbstractUITask((mesh::MainBoard*)board, serial), _display(NULL), _c6l_board(board) {}
+  explicit UITask(M5StackUnitC6LBoard* board);
 
-  void begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs);
+  void begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs,
+             MultiSerialInterface* serial, BaseChatMesh* mesh, uint32_t ble_pin,
+             const char* ver, const char* build_date);
   void loop() override;
+  void notify(UIEventType t = UIEventType::none) override;
 
-  void notify(UIEventType t) override;
-  void msgRead(int msgcount) override;
-  void newMsg(uint8_t path_len, const char* from_name, const char* text, int msgcount) override;
+  // MeshEventListener (MeshCore 1.18+)
+  void onMessageRecv(mesh::Packet* pkt, const ContactInfo& from, uint8_t txt_type,
+                     uint32_t sender_timestamp, const char* text) override;
+  void onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) override;
+  void onQueueSizeChanged(int msgcount) override;
 
 private:
+  void msgRead(int msgcount);
+  void newMsg(const char* from_name, const char* text, bool is_dm);
+  void syncWifiPref();
   void wake(uint32_t now);
   void sleepScreen();
   void navBeep();
@@ -63,7 +77,6 @@ private:
   void cancelHoldBack();
   void tickHoldBack(bool pressed, uint32_t now);
   void runPendingSelect(uint32_t now);
-  bool isChannelName(const char* name);
   SSD1306SPIDisplay* oled();
 
   DisplayDriver* _display;
@@ -74,7 +87,7 @@ private:
   ButtonGestures _gestures;
   MessageRing _msgs;
   DmNotifyLed _led;
-  ScreenNav _nav;
+  ScreenNav* _nav;
   ScreenSlide _slide;
 
 #ifdef PIN_BUZZER
@@ -85,7 +98,6 @@ private:
   uint32_t _last_activity = 0;
   bool _need_refresh = true;
   bool _booted = false;
-  bool _pending_channel = false;
   uint32_t _reboot_at = 0;
 
   // Long-hold go-back slide (interruptible)

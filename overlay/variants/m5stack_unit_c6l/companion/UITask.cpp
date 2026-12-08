@@ -2,47 +2,53 @@
 #include <target.h>
 #include <string.h>
 #include "../../../examples/companion_radio/MyMesh.h"
+#include "ui/ScreenNav.h"
 #include "ui/BootLogo.h"
 #include "ui/RadioPresets.h"
 #include "ui/TinyListDraw.h"
 
-#if defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID)
+#if defined(ENABLE_WIFI_INTERFACE)
   #include <WiFi.h>
-#endif
-
-#if defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID)
-  #include <helpers/esp32/SerialWifiInterface.h>
+  #include <helpers/wifi/SerialWifiInterface.h>
+  // Defined in examples/companion_radio/main.cpp (MeshCore 1.19). main.cpp only
+  // starts WiFi at boot when NodePrefs.wifi_enabled is set and an SSID exists.
   extern SerialWifiInterface wifi_interface;
-#ifndef TCP_PORT
-  #define TCP_PORT 5000
+  extern bool wifi_enabled;     // NodePrefs.wifi_enabled as read at boot
+  extern char wifi_ssid[33];    // effective SSID (prefs, else -D WIFI_SSID)
 #endif
 
-static bool s_wifi_tcp_begun = false;
-
-static void c6lEnsureWifiTcp() {
-  if (!s_wifi_tcp_begun) {
-    wifi_interface.begin(TCP_PORT);
-    s_wifi_tcp_begun = true;
-  }
-}
+#if defined(ENABLE_USB_INTERFACE)
+  #include <helpers/ArduinoSerialInterface.h>
+  extern ArduinoSerialInterface usb_serial_interface;
 #endif
 
-void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs) {
+static ScreenNav s_nav;
+
+UITask::UITask(M5StackUnitC6LBoard* board)
+  : AbstractUITask((mesh::MainBoard*)board), _display(NULL), _c6l_board(board), _node_prefs(NULL), _nav(&s_nav) {}
+
+void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs,
+                   MultiSerialInterface* serial, BaseChatMesh* mesh, uint32_t ble_pin,
+                   const char* ver, const char* build_date) {
   (void)sensors;
+  (void)mesh;      // always the_mesh (MyMesh) — C6L UI uses companion-specific helpers
+  (void)ble_pin;   // read live via the_mesh.getBLEPin()
+  (void)ver;
+  (void)build_date;
+  _interfaceManager = serial;
   _display = display;
   _node_prefs = node_prefs;
   _asleep = false;
   _need_refresh = true;
   _booted = false;
-  _pending_channel = false;
   _reboot_at = 0;
   _last_activity = millis();
   _gestures.reset();
   _msgs.clear();
-  _nav = ScreenNav();
+  *_nav = ScreenNav();
 
   _ui_prefs.load();
-  _nav.initFromPrefs(_ui_prefs);
+  _nav->initFromPrefs(_ui_prefs);
 
 #ifdef PIN_BUZZER
   _buzzer.begin();
@@ -81,28 +87,42 @@ void UITask::applySerialMode() {
 #endif
 
 #if defined(ENABLE_USB_INTERFACE)
-  if (mode == 1 || _ui_prefs.usb_debug) enableUsb();
-  else disableUsb();
+  if (mode == 1 || _ui_prefs.usb_debug) usb_serial_interface.enable();
+  else usb_serial_interface.disable();
 #endif
 
-#if defined(ENABLE_WIFI_INTERFACE) || defined(WIFI_SSID)
+#if defined(ENABLE_WIFI_INTERFACE)
+  // MeshCore 1.19 starts WiFi in main.cpp from NodePrefs (wifi_enabled + SSID, settable
+  // at runtime with the CLI "set wifi.ssid/pwd"). The OLED Mode stays authoritative:
+  // keep the pref in sync (applies next boot) and shut WiFi down now if Mode != WiFi.
+  const bool wifi_started = wifi_enabled && wifi_ssid[0];  // same test as main.cpp
+  syncWifiPref();
   if (mode == 2) {
-    if (_c6l_board) _c6l_board->setInhibitSleep(true);
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(true);
-    c6lEnsureWifiTcp();
-  #ifdef WIFI_SSID
-    if (WiFi.status() != WL_CONNECTED) {
-      WiFi.begin(WIFI_SSID, WIFI_PWD);
+    if (wifi_started) {
+      if (_c6l_board) _c6l_board->setInhibitSleep(true);
+    } else if (!wifi_enabled && wifi_ssid[0]) {
+      // Pref was off (e.g. "set wifi.enabled 0" from the app): now synced on, reboot to start WiFi
+      _reboot_at = millis() + 1500;
     }
-  #endif
-    enableWifi();
-  } else {
-    // Do not touch the WiFi driver unless it was started (BLE-only boot must stay off WiFi)
-    disableWifi();
+  } else if (wifi_started) {
+    wifi_interface.disable();
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+    wifi_enabled = false;   // stop main loop reconnect attempts
   }
 #else
   (void)mode;
+#endif
+}
+
+void UITask::syncWifiPref() {
+#if defined(ENABLE_WIFI_INTERFACE)
+  if (!_node_prefs) return;
+  const uint8_t want = (_ui_prefs.serial_mode == 2) ? 1 : 0;
+  if (_node_prefs->wifi_enabled != want) {
+    _node_prefs->wifi_enabled = want;
+    the_mesh.savePrefs();
+  }
 #endif
 }
 
@@ -132,40 +152,30 @@ void UITask::msgRead(int msgcount) {
   _need_refresh = true;
 }
 
-bool UITask::isChannelName(const char* name) {
-  if (!name) return false;
-#ifdef MAX_GROUP_CHANNELS
-  for (int i = 0; i < MAX_GROUP_CHANNELS; i++) {
-    ChannelDetails ch;
-    if (!the_mesh.getChannel(i, ch)) continue;
-    if (ch.name[0] && strcmp(ch.name, name) == 0) return true;
-  }
-#endif
-  return false;
+void UITask::onQueueSizeChanged(int msgcount) {
+  msgRead(msgcount);
 }
 
-void UITask::newMsg(uint8_t path_len, const char* from_name, const char* text, int msgcount) {
-  (void)path_len;
-  (void)msgcount;
+void UITask::onMessageRecv(mesh::Packet* pkt, const ContactInfo& from, uint8_t txt_type,
+                           uint32_t sender_timestamp, const char* text) {
+  (void)pkt;
+  (void)sender_timestamp;
+  // only show text messages on display, not CLI data (same filter as MeshCore <= 1.17)
+  if (txt_type != TXT_TYPE_PLAIN && txt_type != TXT_TYPE_SIGNED_PLAIN) return;
+  newMsg(from.name, text, true);
+  _msgs.setPubPrefix(0, from.id.pub_key, 7);
+}
 
-  bool is_dm = true;
-  if (_pending_channel) {
-    is_dm = false;
-    _pending_channel = false;
-  } else if (isChannelName(from_name)) {
-    is_dm = false;
-  } else if (the_mesh.searchContactsByPrefix(from_name) == nullptr && from_name && from_name[0] == '#') {
-    is_dm = false;
-  }
+void UITask::onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) {
+  (void)pkt;
+  newMsg(channel_details.name, text, false);
+}
 
+void UITask::newMsg(const char* from_name, const char* text, bool is_dm) {
   _msgs.setPendingKind(is_dm);
   _msgs.onNewMsg(from_name, text);
 
   if (is_dm) {
-    ContactInfo* c = the_mesh.searchContactsByPrefix(from_name);
-    if (c) {
-      _msgs.setPubPrefix(0, c->id.pub_key, 7);
-    }
     playMsgNotify();
     wake(millis());
   }
@@ -174,9 +184,7 @@ void UITask::newMsg(uint8_t path_len, const char* from_name, const char* text, i
 }
 
 void UITask::notify(UIEventType t) {
-  if (t == UIEventType::channelMessage) {
-    _pending_channel = true;
-  }
+  (void)t;
   _need_refresh = true;
 }
 
@@ -206,13 +214,13 @@ void UITask::toggleStealth(uint32_t now) {
     the_mesh.savePrefs();
   }
   if (!next) navBeep();
-  _nav.showFlash(next ? "silent" : "audible", 1000, now);
+  _nav->showFlash(next ? "silent" : "audible", 1000, now);
   _need_refresh = true;
 }
 
 void UITask::doLocalAdvert(uint32_t now) {
   the_mesh.advert();
-  _nav.showFlash("local advert", 1200, now);
+  _nav->showFlash("local advert", 1200, now);
   _need_refresh = true;
 }
 
@@ -223,14 +231,14 @@ SSD1306SPIDisplay* UITask::oled() {
 void UITask::captureCurrentFrame() {
   SSD1306SPIDisplay* d = oled();
   if (!d) return;
-  _nav.paintFrame(d, _msgs, the_mesh, _connected, _node_prefs, _ui_prefs, true);
+  _nav->paintFrame(d, _msgs, the_mesh, hasConnection(), _node_prefs, _ui_prefs, true);
   _slide.captureFrom(d);
 }
 
 void UITask::captureParentFrame() {
   SSD1306SPIDisplay* d = oled();
   if (!d) return;
-  _nav.paintParentPreview(d, _msgs, the_mesh, _connected, _node_prefs, _ui_prefs);
+  _nav->paintParentPreview(d, _msgs, the_mesh, hasConnection(), _node_prefs, _ui_prefs);
   _slide.captureTo(d);
 }
 
@@ -240,23 +248,23 @@ void UITask::prepareHoldBackPair() {
 }
 
 void UITask::playForwardSlideIfNeeded(C6lScreen before) {
-  if (!_display || before == _nav.screen) return;
+  if (!_display || before == _nav->screen) return;
   SSD1306SPIDisplay* d = oled();
   if (!d) return;
-  _nav.paintFrame(d, _msgs, the_mesh, _connected, _node_prefs, _ui_prefs, true);
+  _nav->paintFrame(d, _msgs, the_mesh, hasConnection(), _node_prefs, _ui_prefs, true);
   _slide.captureTo(d);
   _slide.playForward(d, FORWARD_SLIDE_MS);
 }
 
 void UITask::startHoldBack(uint32_t now) {
-  if (!_nav.canGoBack()) return;
+  if (!_nav->canGoBack()) return;
   // Interactive modal: long-hold cancels immediately (no slide).
-  if (_nav.modalActive()) {
-    _nav.goBack();
+  if (_nav->modalActive()) {
+    _nav->goBack();
     _need_refresh = true;
     return;
   }
-  _nav.dismissPopup();
+  _nav->dismissPopup();
   prepareHoldBackPair();
   _hold_back_active = true;
   _hold_back_start = now;
@@ -289,8 +297,8 @@ void UITask::tickHoldBack(bool pressed, uint32_t now) {
   if (d) _slide.blit(d, progress, true);
 
   if (elapsed >= _hold_back_duration) {
-    if (_nav.goBack()) navBeep();
-    if (!_nav.canGoBack()) {
+    if (_nav->goBack()) navBeep();
+    if (!_nav->canGoBack()) {
       cancelHoldBack();
       renderNow();
     } else {
@@ -306,18 +314,18 @@ void UITask::tickHoldBack(bool pressed, uint32_t now) {
 
 void UITask::runPendingSelect(uint32_t now) {
   _select_pending = false;
-  C6lScreen before = _nav.screen;
+  C6lScreen before = _nav->screen;
   // Snapshot outgoing screen (post-blink highlight) before mutate
   captureCurrentFrame();
 
-  int preset_cur = _nav.preset_cursor;
+  int preset_cur = _nav->preset_cursor;
   bool need_reboot = false;
   bool applied_preset = false;
   bool want_advert = false;
   bool want_factory = false;
   bool want_repeat = false;
   bool applied_mode = false;
-  if (_nav.handle(BtnEvent::Double, _msgs, the_mesh, _connected, now,
+  if (_nav->handle(BtnEvent::Double, _msgs, the_mesh, hasConnection(), now,
                   _node_prefs, _ui_prefs, &need_reboot, &applied_preset, &want_advert,
                   &want_factory, &want_repeat, &applied_mode)) {
     // beep already played when blink started
@@ -379,23 +387,23 @@ void UITask::applyRadioPreset(int idx, bool from_setup, uint32_t now) {
   _ui_prefs.last_preset = (int8_t)idx;
   _ui_prefs.save();
 
-  _nav.showFlash("preset OK", 900, now);
+  _nav->showFlash("preset OK", 900, now);
   if (from_setup) {
     // First-boot: default 2B path hash (no hash picker); next is Mode
     if (_node_prefs) {
       _node_prefs->path_hash_mode = 1;
       the_mesh.savePrefs();
     }
-    _nav.mode_cursor = 1;  // USB default
-    _nav.screen = C6lScreen::ModeSetup;
+    _nav->mode_cursor = 1;  // USB default
+    _nav->screen = C6lScreen::ModeSetup;
   } else {
-    _nav.screen = C6lScreen::LoRaSettings;
+    _nav->screen = C6lScreen::LoRaSettings;
   }
   _need_refresh = true;
 }
 
 void UITask::completeFirstBootMode(uint32_t now) {
-  uint8_t mode = (uint8_t)_nav.mode_cursor;
+  uint8_t mode = (uint8_t)_nav->mode_cursor;
   if (mode > 2) mode = 1;
   _ui_prefs.serial_mode = mode;
   _ui_prefs.radio_setup_done = 1;
@@ -405,7 +413,7 @@ void UITask::completeFirstBootMode(uint32_t now) {
   // Stay on ModeSetup (no Menu) — reboot lands on Menu after prefs load
   char line[16];
   snprintf(line, sizeof(line), "%s mode", c6lSerialModeLabel(mode));
-  _nav.showFlash(line, 900, now);
+  _nav->showFlash(line, 900, now);
   _reboot_at = now + 1200;
   _need_refresh = true;
 }
@@ -427,7 +435,7 @@ void UITask::toggleClientRepeat(uint32_t now) {
     _node_prefs->setRepeatEn(false);
     the_mesh.savePrefs();
     _ui_prefs.save();
-    _nav.showFlash("Repeat OFF", 900, now);
+    _nav->showFlash("Repeat OFF", 900, now);
   } else {
     // Stash current radio, enable MeshCore client-repeat, switch to CR channel
     _ui_prefs.stash_freq = _node_prefs->freq;
@@ -449,7 +457,7 @@ void UITask::toggleClientRepeat(uint32_t now) {
 
     char line[16];
     snprintf(line, sizeof(line), "CR %.3f", (double)cr_freq);
-    _nav.showFlash(line, 900, now);
+    _nav->showFlash(line, 900, now);
   }
   _need_refresh = true;
 }
@@ -458,7 +466,7 @@ void UITask::factoryReset() {
   // Same wipe as app CMD_FACTORY_RESET: FS + NVS. Boot then mints a new pubkey
   // and UiPrefs is gone → first-boot preset/hash gate.
   if (!the_mesh.factoryReset()) {
-    _nav.showFlash("reset fail", 1200, millis());
+    _nav->showFlash("reset fail", 1200, millis());
     _need_refresh = true;
     return;
   }
@@ -483,7 +491,7 @@ void UITask::renderNow() {
     // Hold-back draws via tickHoldBack slide blit; avoid clobbering mid-slide.
     return;
   }
-  _nav.render(_display, _msgs, the_mesh, _connected, _node_prefs, _ui_prefs);
+  _nav->render(_display, _msgs, the_mesh, hasConnection(), _node_prefs, _ui_prefs);
   _need_refresh = false;
 }
 
@@ -493,6 +501,7 @@ void UITask::loop() {
   uint32_t now = millis();
 
   if (_reboot_at != 0 && now >= _reboot_at) {
+    syncWifiPref();   // Mode change → NodePrefs.wifi_enabled before reboot
     ESP.restart();
   }
 
@@ -500,20 +509,20 @@ void UITask::loop() {
   if (_buzzer.isPlaying()) _buzzer.loop();
 #endif
 
-  if (_nav.consumeFlash(now)) {
+  if (_nav->consumeFlash(now)) {
     _need_refresh = true;
   }
 
-  if (!_asleep && !_hold_back_active && _nav.tickMarquee(_display, _msgs, now)) {
+  if (!_asleep && !_hold_back_active && _nav->tickMarquee(_display, _msgs, now)) {
     _need_refresh = true;
   }
 
   // Finish deferred select after highlight blink
   if (_select_pending) {
-    if (_nav.tickSelectBlink(now)) {
+    if (_nav->tickSelectBlink(now)) {
       runPendingSelect(now);
       renderNow();
-    } else if (_nav.selectBlinkActive()) {
+    } else if (_nav->selectBlinkActive()) {
       _need_refresh = true;
     }
   }
@@ -532,14 +541,14 @@ void UITask::loop() {
       renderNow();
     } else if (ev == BtnEvent::Triple) {
       cancelHoldBack();
-      _nav.cancelSelectBlink();
+      _nav->cancelSelectBlink();
       _select_pending = false;
       toggleStealth(now);
       renderNow();
     } else if (ev == BtnEvent::Double) {
       // Blink highlighted row, then select
       if (!was_asleep && !_hold_back_active && !_select_pending) {
-        _nav.startSelectBlink(now);
+        _nav->startSelectBlink(now);
         _select_pending = true;
         navBeep();
         _need_refresh = true;
@@ -552,7 +561,7 @@ void UITask::loop() {
         bool need_reboot = false;
         bool applied_preset = false;
         // A single click while the factory-reset modal is up cancels it (handled in nav).
-        _nav.handle(BtnEvent::Click, _msgs, the_mesh, _connected, now,
+        _nav->handle(BtnEvent::Click, _msgs, the_mesh, hasConnection(), now,
                     _node_prefs, _ui_prefs, &need_reboot, &applied_preset);
         navBeep();  // short tick for next-item / modal dismiss
         _need_refresh = true;
@@ -568,8 +577,8 @@ void UITask::loop() {
 
   _led.tick(now, _msgs.unreadDmCount());
 
-  if (!_asleep && (_need_refresh || _nav.flash_active || _hold_back_active ||
-                   _nav.selectBlinkActive())) {
+  if (!_asleep && (_need_refresh || _nav->flash_active || _hold_back_active ||
+                   _nav->selectBlinkActive())) {
     renderNow();
   }
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <MeshCore.h>
 #include <helpers/ui/DisplayDriver.h>
 #include <helpers/CommonCLI.h>
 
@@ -12,8 +13,8 @@ class UITask {
 
   void renderCurrScreen();
 public:
-  UITask(DisplayDriver& display) : _display(&display) { _next_read = _next_refresh = 0; }
-  void begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version);
+  UITask(mesh::MainBoard* board, DisplayDriver* display) : _display(display) { (void)board; _next_read = _next_refresh = 0; }
+  void begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version, const char* role_lbl = nullptr);
 
   void loop();
 };

@@ -11,7 +11,9 @@
 
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/SSD1306SPIDisplay.h>
+  #include <UITask.h>   // companion/ or repeater/ via -I (MeshCore 1.19: ui_task lives in the variant)
   extern DISPLAY_CLASS display;
+  extern UITask ui_task;
 #endif
 
 #if defined(P_LORA_SCLK)

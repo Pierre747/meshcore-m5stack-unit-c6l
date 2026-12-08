@@ -19,7 +19,8 @@ static int s_scroll_offset = 0;
 static unsigned long s_scroll_next = 0;
 static bool s_scroll_paused = true;
 
-void UITask::begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version) {
+void UITask::begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version, const char* role_lbl) {
+  (void)role_lbl;  // 64x48: role is drawn as fixed "Repeater" label
   _prevBtnState = HIGH;
   _auto_off = millis() + AUTO_OFF_MILLIS;
   _node_prefs = node_prefs;
