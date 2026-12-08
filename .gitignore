@@ -6,4 +6,3 @@ __pycache__/
 *.tmp
 out/
 docs/firmware/
-docs/manifest.json

@@ -1,281 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MeshCore M5Stack Unit C6L</title>
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-  <style>
-    :root {
-      --bg: #0b1214;
-      --panel: #122024;
-      --text: #e8f4f2;
-      --muted: #8aa8a4;
-      --accent: #00e8e0;
-      --border: #1e3a3c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    a { color: var(--accent); }
-    header {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 1rem;
-    }
-    header img.hero {
-      width: 100%;
-      max-width: 420px;
-      display: block;
-      margin: 0 auto 1.25rem;
-      border-radius: 8px;
-    }
-    h1 { font-size: 1.75rem; margin: 0 0 0.5rem; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); font-size: 1.05rem; }
-    nav.toc {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem 1.1rem;
-      margin: 1rem 0 0;
-      font-size: 0.95rem;
-    }
-    nav.toc a { text-decoration: none; }
-    nav.toc a:hover { text-decoration: underline; }
-    main { max-width: 880px; margin: 0 auto; padding: 0 1.25rem 3rem; }
-    section {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem 1.35rem;
-      margin: 1rem 0;
-    }
-    h2 { margin-top: 0; font-size: 1.2rem; color: var(--accent); }
-    h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; color: var(--text); }
-    ul.compact li { margin: 0.25rem 0; }
-    pre, code {
-      font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-      font-size: 0.85rem;
-    }
-    pre {
-      background: #071012;
-      border: 1px solid var(--border);
-      padding: 0.9rem 1rem;
-      overflow-x: auto;
-      border-radius: 8px;
-    }
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    .gallery figure { margin: 0; text-align: center; }
-    .gallery img {
-      width: 100%;
-      image-rendering: pixelated;
-      background: #0a2a2e;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-    .gallery figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
-    .note {
-      border-left: 3px solid var(--accent);
-      padding-left: 0.85rem;
-      color: var(--muted);
-    }
-    .install { border-color: var(--accent); }
-    .install-box { margin: 1rem 0; }
-    .install-box button {
-      background: var(--accent);
-      color: #0b1214;
-      border: 0;
-      border-radius: 8px;
-      padding: 0.75rem 1.4rem;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .warn { color: #ffb86b; }
-    footer { max-width: 880px; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: var(--muted); font-size: 0.9rem; }
-  </style>
+  <title>MeshCore C6L — One-Click Flasher</title>
+  <meta name="description" content="Install or update the community MeshCore companion firmware on the M5Stack Unit C6L from your browser." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="assets/unit-c6l-thumb.png" />
+  <!-- Theme + language before first paint (no flash of the wrong theme). -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null, l = null;
+      try { t = localStorage.getItem("c6l-theme"); l = localStorage.getItem("c6l-lang"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      if (l !== "en" && l !== "fr") l = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+      d.dataset.theme = t; d.lang = l;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/site.css" />
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header>
-    <img class="hero" src="assets/unit-c6l-hero.png" alt="M5Stack Unit C6L showing MESHCORE on the OLED" />
-    <h1>MeshCore for M5Stack Unit C6L</h1>
-    <p class="lead">Out-of-tree overlay + prebuilt firmware for the Unit C6L (ESP32-C6 + SX1262). MeshCore itself stays upstream — this repo only ships the board port, OLED UX, patches, and flash helpers.</p>
-    <nav class="toc" aria-label="On this page">
-      <a href="#install"><strong>Install</strong></a>
-      <a href="#ux">UX</a>
-      <a href="#prereqs">Prerequisites</a>
-      <a href="#releases">Releases</a>
-      <a href="#flash-script">Flash</a>
-      <a href="#wifi">WiFi</a>
-      <a href="#build">Build</a>
-    </nav>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Lucide icons (ISC licence) -->
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
+
+  <a class="skip" href="#install" data-i18n="skip">Skip to installer</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="MeshCore C6L">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>MeshCore <strong>C6L</strong></span>
+      </a>
+      <nav class="topnav" aria-label="Links">
+        <a class="iconlink" data-link="repo" href="#" target="_blank" rel="noopener">
+          <svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+        </a>
+        <a class="iconlink" data-link="docs" href="#" target="_blank" rel="noopener">
+          <svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="nav.docs">Documentation</span>
+        </a>
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang="en" lang="en">EN</button>
+          <button type="button" class="seg-btn" data-lang="fr" lang="fr">FR</button>
+        </div>
+        <button type="button" class="iconbtn" id="theme-toggle" data-i18n-attr="aria-label:theme.toggle" aria-label="Toggle theme">
+          <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+      </nav>
+    </div>
   </header>
-  <main>
-    <section id="install" class="install">
-      <h2>Install / update from your browser (easiest)</h2>
-      <p>No tools to install. Works on <strong>Windows, macOS, Linux and ChromeOS</strong> with <strong>Chrome</strong> or <strong>Edge</strong> on a computer (Firefox and Safari cannot access USB devices).</p>
-      <ol class="compact">
-        <li>Plug the Unit C6L into the computer with a USB <em>data</em> cable.</li>
-        <li>Click <strong>Install</strong> below, pick the Unit C6L serial port in the list, then <strong>Connect</strong>.</li>
-        <li>Confirm the install. Tick <strong>Erase device</strong> only for a first install or if something is broken (it wipes your keys, contacts and settings). Leave it unticked for a normal update.</li>
-        <li>Wait for “Installation complete”, then unplug and replug the device.</li>
-      </ol>
-      <div class="install-box">
-        <esp-web-install-button manifest="manifest.json">
-          <button slot="activate">Install</button>
-          <span slot="unsupported" class="warn">Your browser does not support Web Serial. Open this page in Chrome or Edge on a computer.</span>
-          <span slot="not-allowed" class="warn">Web Serial needs a secure (https) page.</span>
-        </esp-web-install-button>
-      </div>
-      <p class="note">Installs the latest <a href="https://github.com/Pierre747/meshcore-m5stack-unit-c6l/releases/latest">GitHub Release</a> (full merged image at <code>0x0</code>). If no port shows up or the connection fails, hold the Unit C6L <strong>Reset</strong> button ~3&nbsp;s to enter download mode, then click Install again.</p>
-    </section>
 
-    <section id="what">
-      <h2>What this is</h2>
-      <p>A <strong>hybrid companion</strong> firmware for the <a href="https://docs.m5stack.com/en/unit/Unit_C6L">M5Stack Unit C6L</a>: one image with <strong>BLE + USB + WiFi</strong> (pick Mode on the OLED), built on <a href="https://github.com/meshcore-dev/MeshCore">MeshCore</a> (MIT).</p>
-      <p>Pinned MeshCore tag: <strong><code>companion-v1.17.1</code></strong> (see <code>COMPAT.json</code>). Newer MeshCore may break patches. Other MeshCore roles (repeater, room server, …) are <strong>not</strong> shipped here.</p>
-      <p class="note">As far as we know, this is the first companion OLED UX for the Unit C6L on MeshCore.</p>
-    </section>
-
-    <section id="ux">
-      <h2>OLED UX</h2>
-      <p class="note">The panel is a monochrome SPI SSD1306 (64×48) using Adafruit <strong>Tom Thumb</strong>. Images below are 1-bit framebuffer renders of that font, nearest-neighbor scaled (no antialiasing). Cyan is for docs readability; the hardware is white-on-black.</p>
-
-      <h3>First boot</h3>
-      <p>Gesture help → radio preset → Mode (default <strong>USB</strong>) → quiet local advert → reboot → Menu.</p>
-
-      <h3>Button</h3>
-      <ul class="compact">
-        <li><strong>Short press</strong> — next item</li>
-        <li><strong>Double-click</strong> — select / enter</li>
-        <li><strong>Long-hold</strong> — go back (progress over ~1&nbsp;s; release early cancels)</li>
-        <li><strong>Triple-click</strong> — stealth</li>
-      </ul>
-      <p>Screen blanks after ~30&nbsp;s; a click while asleep wakes only.</p>
-
-      <h3>Screens</h3>
-      <p>Messages · Contacts · Nodes · Status · Settings.</p>
-      <ul class="compact">
-        <li><strong>Settings</strong>: LoRa · Interfaces · Path hash · Local advert · Factory reset</li>
-        <li><strong>Interfaces</strong>: Mode (BLE/USB/WiFi) · BLE PIN · WiFi status · USB Debug</li>
-      </ul>
-
-      <div class="gallery">
-        <figure><img src="assets/ux/menu.png" alt="Menu" /><figcaption>Menu</figcaption></figure>
-        <figure><img src="assets/ux/messages.png" alt="Messages" /><figcaption>Messages</figcaption></figure>
-        <figure><img src="assets/ux/status.png" alt="Status" /><figcaption>Status</figcaption></figure>
-        <figure><img src="assets/ux/settings.png" alt="Settings" /><figcaption>Settings</figcaption></figure>
-        <figure><img src="assets/ux/mode.png" alt="Mode" /><figcaption>First-boot Mode</figcaption></figure>
+  <main class="wrap" id="main">
+    <section class="intro" aria-labelledby="title">
+      <img class="thumb" src="assets/unit-c6l-thumb.png" width="72" height="72" alt="" />
+      <div>
+        <h1 id="title">MeshCore C6L <span class="dim">— One-Click Flasher</span></h1>
+        <p class="lead" data-i18n="intro.lead">Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi) on the M5Stack Unit C6L, straight from your browser.</p>
+        <ul class="chips" aria-label="Hardware">
+          <li class="chip mono">ESP32-C6</li>
+          <li class="chip mono">SX1262 LoRa</li>
+          <li class="chip mono">4 MB flash</li>
+          <li class="chip chip-muted" data-i18n="intro.unofficial">Community build · not official MeshCore</li>
+        </ul>
       </div>
     </section>
 
-    <section id="how">
-      <h2>How it was done / what was used</h2>
-      <ul>
-        <li>PlatformIO + MeshCore ESP32-C6 base</li>
-        <li>Variant under <code>overlay/variants/m5stack_unit_c6l/</code> (PI4IO expander, OLED UI modules)</li>
-        <li>SPI <code>SSD1306SPIDisplay</code> (Adafruit SSD1306 + GFX)</li>
-        <li>Small <code>patches/</code> for companion hooks (MyMesh favourites/factory, MultiSerial WiFi/USB Mode, NeoPixel USB traffic, <code>esp_mac.h</code>)</li>
-        <li><strong>Not</strong> used: M5Unified, Meshtastic graphics stacks</li>
-      </ul>
-    </section>
+    <div class="grid">
+      <!-- Firmware selector -->
+      <section class="card" aria-labelledby="fw-title">
+        <div class="card-head">
+          <h2 id="fw-title" data-i18n="fw.title">Firmware</h2>
+          <div class="seg" role="radiogroup" id="channel" hidden data-i18n-attr="aria-label:fw.channel">
+            <button type="button" class="seg-btn" role="radio" data-channel="stable" data-i18n="fw.stable">Stable</button>
+            <button type="button" class="seg-btn" role="radio" data-channel="beta" data-i18n="fw.beta">Beta</button>
+          </div>
+        </div>
 
-    <section id="why">
-      <h2>Why MeshCore is not in this git history</h2>
-      <p>This keeps board-specific / AI-assisted overlay work separate from MeshCore’s upstream tree. You clone MeshCore at the pinned tag; the setup script overlays files and applies patches. That avoids vendoring a full fork and makes it clearer when a new MeshCore release needs patch updates.</p>
-    </section>
+        <div id="fw-loading" class="muted" data-i18n="fw.loading">Loading releases…</div>
+        <div id="fw-error" class="alert alert-danger" hidden role="alert"></div>
 
-    <section id="prereqs">
-      <h2>Prerequisites</h2>
-      <ul class="compact">
-        <li><code>git</code></li>
-        <li><code>esptool</code> (if missing, <code>./scripts/flash.sh</code> prints <code>brew</code> / <code>apt</code> / <code>pipx</code> install hints; it does not auto-sudo install)</li>
-        <li>USB <em>data</em> cable</li>
-        <li>Unit C6L download mode: hold <strong>Reset</strong> ~3&nbsp;s</li>
-        <li>Rebuild only: <code>python3</code> + PlatformIO (<code>pio</code>)</li>
-      </ul>
-    </section>
+        <div id="fw-body" hidden>
+          <label class="field">
+            <span class="field-label" data-i18n="fw.version">Version</span>
+            <select id="fw-select"></select>
+          </label>
+          <dl class="meta">
+            <div><dt data-i18n="fw.published">Published</dt><dd id="fw-date">—</dd></div>
+            <div><dt data-i18n="fw.upstream">MeshCore upstream</dt><dd class="mono" id="fw-upstream">—</dd></div>
+            <div><dt data-i18n="fw.build">Build</dt><dd class="mono" id="fw-build">—</dd></div>
+          </dl>
+          <details class="disclosure">
+            <summary><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="fw.downloads">Files &amp; checksums</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <ul class="files" id="fw-files"></ul>
+          </details>
+          <details class="disclosure">
+            <summary><span data-i18n="fw.changelog">Changelog</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="changelog" id="fw-changelog"></div>
+          </details>
+        </div>
+      </section>
 
-    <section id="releases">
-      <h2>Downloads / Releases</h2>
-      <p>Each Release ships two companion images:</p>
-      <ul class="compact">
-        <li><code>m5stack_unit_c6l_companion-vX.Y.Z.bin</code> — app only @ <code>0x10000</code></li>
-        <li><code>m5stack_unit_c6l_companion-vX.Y.Z-merged.bin</code> — full image @ <code>0x0</code></li>
-      </ul>
-      <p><a href="https://github.com/Pierre747/meshcore-m5stack-unit-c6l/releases/latest">Latest GitHub Release</a>.</p>
-    </section>
+      <!-- Installation panel -->
+      <section class="card card-install" id="install" aria-labelledby="install-title">
+        <div class="card-head">
+          <h2 id="install-title" data-i18n="install.title">Install</h2>
+          <span class="badge mono" id="install-version" aria-live="polite"></span>
+        </div>
 
-    <section id="flash-script">
-      <h2>Flash with the script (command line)</h2>
-      <pre>git clone https://github.com/gillesbolland/meshcore-m5stack-unit-c6l.git
-cd meshcore-m5stack-unit-c6l
-./scripts/flash.sh</pre>
-      <p>Menu: <strong>Update</strong> (app @ <code>0x10000</code>), <strong>Full</strong> (erase + merged @ <code>0x0</code>), <strong>Erase only</strong>.</p>
-      <p>Download mode: hold Unit C6L <strong>Reset</strong> ~3s. Use a USB <em>data</em> cable.</p>
-    </section>
+        <div id="unsupported" class="alert alert-warn" hidden role="alert">
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+          <span data-i18n="install.unsupported">This browser cannot access USB serial ports. Use Chrome or Edge on a computer (Windows, macOS, Linux, ChromeOS).</span>
+        </div>
 
-    <section id="flash-manual">
-      <h2>Flash manually (esptool)</h2>
-      <p>Always pass: <code>--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB</code>. If the device boot-loops after an app-only update, use the <strong>merged</strong> image at <code>0x0</code>.</p>
-      <pre># Erase
-esptool --chip esp32c6 -p PORT erase-flash
+        <div class="actions">
+          <button type="button" class="action action-primary" id="btn-update" disabled>
+            <svg class="ic ic-lg" aria-hidden="true"><use href="#i-refresh"/></svg>
+            <span class="action-text">
+              <span class="action-title" data-i18n="update.title">Update firmware</span>
+              <span class="action-sub" data-i18n="update.sub">Keeps your keys, contacts and settings · app image at 0x10000</span>
+            </span>
+          </button>
+          <button type="button" class="action action-secondary" id="btn-fresh" disabled>
+            <svg class="ic ic-lg" aria-hidden="true"><use href="#i-hard-drive"/></svg>
+            <span class="action-text">
+              <span class="action-title" data-i18n="fresh.title">Fresh install / Recovery</span>
+              <span class="action-sub" data-i18n="fresh.sub">Erases the whole device · full image at 0x0</span>
+            </span>
+          </button>
+        </div>
 
-# Full install (merged)
-esptool --chip esp32c6 -p PORT write-flash \
-  --flash-mode dio --flash-freq 80m --flash-size 4MB \
-  0x0 firmware/m5stack_unit_c6l_companion-v1.17.1-merged.bin
+        <div class="status" id="status" hidden>
+          <div class="status-line">
+            <span class="status-icon" id="status-icon" aria-hidden="true"></span>
+            <span id="status-text" role="status" aria-live="polite"></span>
+          </div>
+          <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
+          <details class="disclosure log-wrap">
+            <summary><span data-i18n="install.log">Technical log</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <pre class="log" id="log"></pre>
+          </details>
+        </div>
 
-# App-only update
-esptool --chip esp32c6 -p PORT write-flash \
-  --flash-mode dio --flash-freq 80m --flash-size 4MB \
-  0x10000 firmware/m5stack_unit_c6l_companion-v1.17.1.bin</pre>
-      <p>Replace <code>PORT</code> (e.g. <code>/dev/cu.usbmodem1101</code>).</p>
-    </section>
+        <ol class="steps">
+          <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
+          <li data-i18n="qs.2">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
+          <li data-i18n="qs.3">Select the serial port in the browser prompt.</li>
+          <li data-i18n="qs.4">Wait until the flasher reports success. Do not unplug during flashing.</li>
+        </ol>
+        <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Hold the C6L <strong>Reset</strong> button for about 3 s to enter download mode, then try again.</span></p>
+      </section>
+    </div>
 
-    <section id="wifi">
-      <h2>WiFi configuration</h2>
-      <p class="note">The published prebuilt has WiFi Mode UI but <strong>no SSID baked in</strong> (<code>WIFI_SSID</code> is not set at compile time). Without rebuilding, WiFi Mode shows <code>no SSID</code> / not connected.</p>
-      <ol>
-        <li>Rebuild with credentials. Example PlatformIO flags (or <code>platformio.local.ini</code> / M5Burner build flags):
-          <pre>-D WIFI_SSID='"YourNetwork"'
--D WIFI_PWD='"YourPassword"'
-; optional: -D TCP_PORT=5000</pre>
-          Add them under the companion env in <code>overlay/variants/m5stack_unit_c6l/platformio.ini</code>, then run <code>./scripts/setup-and-build.sh</code>.
-        </li>
-        <li>Flash the new companion image (<code>./scripts/flash.sh</code>).</li>
-        <li>On device: <strong>Settings → Interfaces → Mode → WiFi</strong> (reboots).</li>
-        <li>Open <strong>Settings → Interfaces → WiFi</strong> for <code>IP:port</code> (default TCP <strong>5000</strong>).</li>
-        <li>Connect a MeshCore companion app over TCP to that address.</li>
-        <li>Optional: <strong>USB Debug</strong> keeps USB/CDC while Mode is BLE or WiFi.</li>
-      </ol>
-    </section>
-
-    <section id="build">
-      <h2>Rebuild from source</h2>
-      <pre>./scripts/setup-and-build.sh</pre>
-      <p>Needs <code>git</code>, <code>python3</code>, and PlatformIO (<code>pio</code>). Missing tools → printed install hints. Clones MeshCore at the pin into <code>.build/MeshCore</code>, rsyncs the variant, applies patches, builds the hybrid companion into <code>firmware/</code>.</p>
-    </section>
-
-    <section id="maintain">
-      <h2>Maintenance &amp; community</h2>
-      <p>I am <strong>not</strong> committing to heavy ongoing maintenance. There is no guaranteed roadmap or response time.</p>
-      <p><strong>Forks are welcome.</strong> Pull requests and people who want to continue or take over development are welcome.</p>
+    <section class="card" aria-labelledby="ts-title">
+      <details class="disclosure ts">
+        <summary><h2 id="ts-title" data-i18n="ts.title">Troubleshooting</h2><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <dl class="ts-list">
+          <dt data-i18n="ts.browser.q">Browser not supported</dt>
+          <dd data-i18n="ts.browser.a">Web Serial only works in Chrome, Edge, Opera or other Chromium browsers on a computer. Firefox, Safari and phones are not supported.</dd>
+          <dt data-i18n="ts.port.q">No serial port in the list</dt>
+          <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port. Close other apps that use the port (MeshCore app over USB, serial monitors, Arduino IDE). On Linux, your user may need to be in the <code>dialout</code> group.</dd>
+          <dt data-i18n="ts.dl.q">Download mode</dt>
+          <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button for about 3 s until the device stops booting, then click the action again and pick the port.</dd>
+          <dt data-i18n="ts.connect.q">Connection fails</dt>
+          <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry. Only one browser tab can use the port at a time.</dd>
+          <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
+          <dd data-i18n="ts.flash.a">Retry the same action; nothing is lost by retrying an update. If the device no longer boots, use <strong>Fresh install / Recovery</strong>.</dd>
+          <dt data-i18n="ts.recover.q">Recovering a bricked device</dt>
+          <dd data-i18n="ts.recover.a">Enter download mode and run <strong>Fresh install / Recovery</strong>. It rewrites the bootloader, partition table and app. Afterwards restore your identity from a backup (MeshCore app → export / import private key).</dd>
+        </dl>
+        <p class="muted"><span data-i18n="ts.more">Advanced procedures (command line, esptool, rebuilding):</span> <a data-link="docs" href="#" target="_blank" rel="noopener" data-i18n="ts.readme">README</a></p>
+      </details>
     </section>
   </main>
-  <footer>
-    Overlay code: MIT (this repository). MeshCore: MIT — © MeshCore contributors —
-    <a href="https://github.com/meshcore-dev/MeshCore">meshcore-dev/MeshCore</a>.
-    Hardware docs: <a href="https://docs.m5stack.com/en/unit/Unit_C6L">M5 Unit C6L</a>.
+
+  <footer class="wrap footer">
+    <nav class="footer-links" aria-label="Project links">
+      <a data-link="repo" href="#" target="_blank" rel="noopener">GitHub</a>
+      <a data-link="docs" href="#" target="_blank" rel="noopener" data-i18n="nav.docs">Documentation</a>
+      <a data-link="releases" href="#" target="_blank" rel="noopener" data-i18n="foot.releases">Releases</a>
+      <a data-link="issues" href="#" target="_blank" rel="noopener" data-i18n="foot.issue">Report an issue</a>
+      <a data-link="license" href="#" target="_blank" rel="noopener" data-i18n="foot.license">MIT licence</a>
+    </nav>
+    <p class="muted small" data-i18n="foot.credits">Board port and OLED UX originally by Gilles Bolland. MeshCore © MeshCore contributors (MIT). Community project, not affiliated with MeshCore or M5Stack.</p>
   </footer>
+
+  <dialog id="confirm-fresh" class="modal" aria-labelledby="cf-title">
+    <form method="dialog">
+      <h2 id="cf-title"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="cf.title">Erase the whole device?</span></h2>
+      <p data-i18n="cf.body">Fresh install erases the entire flash: your private key (node identity), contacts, channels, messages, Wi-Fi and radio settings will be lost. Back up your private key first from the MeshCore app if you want to keep your identity.</p>
+      <label class="check">
+        <input type="checkbox" id="cf-ack" />
+        <span data-i18n="cf.ack">I understand that all data on the device will be erased.</span>
+      </label>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn" data-i18n="cf.cancel">Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="cf-ok" disabled data-i18n="cf.ok">Erase and install</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="wrap alert alert-warn">JavaScript is required for the flasher.</p></noscript>
 </body>
 </html>

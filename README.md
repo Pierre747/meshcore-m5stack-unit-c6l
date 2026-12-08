@@ -1,77 +1,354 @@
 # MeshCore for M5Stack Unit C6L
 
 <p align="center">
-  <img src="docs/assets/unit-c6l-hero.png" alt="M5Stack Unit C6L" width="360" />
+  <img src="docs/assets/unit-c6l-hero.png" alt="M5Stack Unit C6L showing MESHCORE on the OLED" width="320" />
 </p>
 
-Out-of-tree **overlay** + **prebuilt hybrid companion** for the [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L) (ESP32-C6 + SX1262) on [MeshCore](https://github.com/meshcore-dev/MeshCore).
+Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L) (ESP32-C6 + SX1262) on [MeshCore](https://github.com/meshcore-dev/MeshCore). One image does **BLE + USB + Wi-Fi** (pick the Mode on the OLED). This repository does **not** vendor MeshCore's source tree.
 
-One firmware image: **BLE + USB + WiFi** (switch Mode on the OLED). This repository does **not** vendor MeshCore’s source tree.
+> [!NOTE]
+> Community project, **not** an official MeshCore or M5Stack release. Pinned MeshCore tag: **`companion-v1.19.0`** (see [`COMPAT.json`](COMPAT.json)). A newer MeshCore may break the patches.
 
-**Pinned MeshCore tag:** `companion-v1.19.0` (see [`COMPAT.json`](COMPAT.json)). “Latest MeshCore” may break patches.
+> [!TIP]
+> **Easiest install / update:** open **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>** in Chrome or Edge (Windows, macOS, Linux, ChromeOS), plug the C6L over USB and click **Update firmware**. Nothing to install on your computer.
 
-> Branch `meshcore-1.19`: overlay ported to MeshCore 1.19 (new `MeshEventListener` UI API, `ui_task` in the variant, WiFi credentials in NodePrefs). Prebuilt files in `firmware/` are still the 1.17.1 build until CI / `setup-and-build.sh` regenerates them.
+## Contents
 
-## Install from your browser (easiest)
+- [Install and update](#install-and-update)
+  - [Web flasher](#web-flasher)
+  - [Update vs fresh install](#update-vs-fresh-install)
+  - [Downloads / Releases](#downloads--releases)
+  - [Prerequisites (command line)](#prerequisites-command-line)
+  - [Flash with the script](#flash-with-the-script)
+  - [Manual flashing with esptool](#manual-flashing-with-esptool)
+- [What this is](#what-this-is)
+- [Hardware specifications](#hardware-specifications)
+- [OLED UX](#oled-ux)
+  - [First boot](#first-boot)
+  - [Button gestures](#button-gestures)
+  - [Screens and menus](#screens-and-menus)
+  - [OLED captures](#oled-captures)
+- [Radio configuration](#radio-configuration)
+- [Wi-Fi configuration](#wi-fi-configuration)
+- [Backup & recovery](#backup--recovery)
+- [Firmware architecture](#firmware-architecture)
+- [How it was done / what was used](#how-it-was-done--what-was-used)
+- [Why MeshCore is not in this git history](#why-meshcore-is-not-in-this-git-history)
+- [Rebuild from source](#rebuild-from-source)
+- [Contributing](#contributing)
+- [Maintenance & community](#maintenance--community)
+- [Credits & licence](#credits--licence)
 
-Open **https://pierre747.github.io/meshcore-m5stack-unit-c6l/** in Chrome or Edge (Windows, macOS, Linux, ChromeOS), plug the Unit C6L over USB and click **Install**. Nothing to install on the computer. The page always offers the latest Release.
+---
 
-## Quick flash (command line)
+## Install and update
+
+### Web flasher
+
+**<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>**
+
+1. Connect the C6L with a USB **data** cable (many cables are charge-only).
+2. Pick a version (latest stable is preselected), then **Update firmware** or **Fresh install / Recovery**.
+3. Select the serial port in the browser prompt.
+4. Wait for the success message. Do not unplug while it writes.
+
+Works in Chromium browsers on a computer (Chrome, Edge, Opera…), because it needs [Web Serial](https://developer.mozilla.org/docs/Web/API/Web_Serial_API). Firefox, Safari and phones are not supported. The ESP32-C6 uses its native USB port, so no driver is needed on Windows or macOS.
+
+If the port does not show up or the connection fails, hold the C6L **Reset** button for about 3 s to enter download mode, then try again. On Linux your user may need to be in the `dialout` group.
+
+### Update vs fresh install
+
+| | **Update firmware** | **Fresh install / Recovery** |
+|---|---|---|
+| Image | app only (`…-vX.Y.Z.bin`) | merged (`…-vX.Y.Z-merged.bin`) |
+| Offset | `0x10000` | `0x0` |
+| Erases | only the app region it rewrites | the **whole flash** first |
+| Keeps identity, contacts, channels, settings | **yes** | **no** |
+| When | normal upgrades / downgrades with the same partition layout | first install, other firmware on the device, broken device, layout change |
+
+Safety checks done by the web flasher before anything is written:
+
+- the downloaded file matches the SHA-256 and size published in `releases.json`;
+- the file is an ESP image built for ESP32-C6;
+- the connected chip is an ESP32-C6 with 4 MB flash;
+- **update only:** the partition table read from the device is identical to the firmware's one and the app fits in `app0`, otherwise the update is refused and Fresh install is suggested;
+- **fresh install only:** an explicit confirmation is required.
+
+After writing, the flasher asks the chip for the MD5 of the written region and compares it with the expected MD5.
+
+> [!WARNING]
+> Fresh install erases your node's **private key** (its identity). Export it first from the MeshCore app if you want to keep the same identity (see [Backup & recovery](#backup--recovery)).
+
+### Downloads / Releases
+
+Every [GitHub Release](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/releases) ships:
+
+| File | Use |
+|------|-----|
+| `m5stack_unit_c6l_companion-vX.Y.Z.bin` | App update @ `0x10000` |
+| `m5stack_unit_c6l_companion-vX.Y.Z-merged.bin` | Full flash @ `0x0` (bootloader + partition table + app) |
+| `firmware-metadata.json` | Version, commit, build date, MeshCore tag, SHA-256 of both images |
+
+The current release images are also checked into [`firmware/`](firmware/) for the flash script. Releases marked as *pre-release* on GitHub appear in the web flasher under the **Beta** channel.
+
+### Prerequisites (command line)
+
+Only needed if you do not use the web flasher:
+
+- `git`
+- [`esptool`](https://docs.espressif.com/projects/esptool/) (if missing, `./scripts/flash.sh` prints `brew` / `apt` / `pipx` install hints; it never runs `sudo` itself)
+- a USB **data** cable
+- rebuild only: `python3` + PlatformIO (`pio`)
+
+### Flash with the script
 
 ```bash
-git clone https://github.com/gillesbolland/meshcore-m5stack-unit-c6l.git
+git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
 cd meshcore-m5stack-unit-c6l
 ./scripts/flash.sh
 ```
 
-- **[1] Update** — app only at `0x10000`
-- **[2] Full flash** — erase, then merged image at `0x0`
+Menu:
+
+- **[1] Update**: app only at `0x10000`
+- **[2] Full flash**: erase, then merged image at `0x0`
 - **[3] Erase only**
 
-Needs [`esptool`](https://docs.espressif.com/projects/esptool/). If missing, the script prints `brew` / `apt` / `pipx` install commands (it does not auto-sudo install).
+The script flashes the images found in `firmware/`. It runs on Linux and macOS (bash). On Windows, use the web flasher or the esptool commands below.
 
-Download mode: hold Unit C6L **Reset** ~3s. Use a USB data cable.
+### Manual flashing with esptool
 
-## WiFi
+Always pass `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`. Replace `PORT` with your port (`/dev/ttyACM0`, `/dev/cu.usbmodem1101`, `COM5`…) and `vX.Y.Z` with the version.
 
-Since MeshCore 1.19 the WiFi credentials live in the node prefs, so **no rebuild is needed**:
+```bash
+# Erase everything
+esptool --chip esp32c6 -p PORT erase-flash
 
-1. Connect with the MeshCore app (BLE or USB) and open the companion **CLI** (needs app protocol v14+), then run:
+# Full install (merged image)
+esptool --chip esp32c6 -p PORT write-flash \
+  --flash-mode dio --flash-freq 80m --flash-size 4MB \
+  0x0 firmware/m5stack_unit_c6l_companion-vX.Y.Z-merged.bin
+
+# App-only update (keeps data)
+esptool --chip esp32c6 -p PORT write-flash \
+  --flash-mode dio --flash-freq 80m --flash-size 4MB \
+  0x10000 firmware/m5stack_unit_c6l_companion-vX.Y.Z.bin
+```
+
+If the device boot-loops after an app-only update, flash the **merged** image at `0x0`.
+
+## What this is
+
+A **hybrid companion** firmware for the Unit C6L: one image with **BLE + USB + Wi-Fi** (choose the Mode on the OLED), built on [MeshCore](https://github.com/meshcore-dev/MeshCore) (MIT), plus a full OLED user interface for the 64×48 screen and its single button.
+
+Only the companion role is built and released. The variant also contains repeater, room server and sensor PlatformIO environments, but they are not shipped or tested here.
+
+As far as we know, this was the first companion OLED UX for the Unit C6L on MeshCore.
+
+## Hardware specifications
+
+| Part | Details |
+|------|---------|
+| MCU | ESP32-C6 (RISC-V, Wi-Fi 6, BLE 5), native USB-Serial/JTAG |
+| Flash | 4 MB, DIO mode (QIO crash-loops on this module) |
+| LoRa | SX1262, SPI SCLK 20 / MISO 22 / MOSI 21 / NSS 23, DIO1 7, BUSY 19, DIO2 as RF switch, TCXO 3.0 V, 22 dBm max, RX boosted gain |
+| I/O expander | PI4IO at I²C `0x43` (SDA 10 / SCL 8): P0 button (active low), P5 LNA enable, P6 antenna switch, P7 LoRa reset |
+| Display | SSD1306 64×48 monochrome over SPI (CS 6, DC 18, RST 15), rotated 180° |
+| Other | NeoPixel on GPIO 2 (TX / USB traffic indication), buzzer on GPIO 11 |
+
+Pins come from [`overlay/variants/m5stack_unit_c6l/platformio.ini`](overlay/variants/m5stack_unit_c6l/platformio.ini) and [`M5StackUnitC6LBoard.h`](overlay/variants/m5stack_unit_c6l/M5StackUnitC6LBoard.h). Upstream MeshCore 1.19 has its own `m5stack_unit_c6l` variant with different pins; this overlay replaces it.
+
+Official hardware docs: [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L).
+
+## OLED UX
+
+The panel is a monochrome SPI SSD1306 (64×48) using the Adafruit **Tom Thumb** font.
+
+### First boot
+
+Gesture help → radio preset → Mode (default **USB**) → quiet local advert → reboot → Menu.
+
+The first-boot preset also sets a 2-byte path hash. Everything can be changed later in Settings.
+
+### Button gestures
+
+| Gesture | Action |
+|---------|--------|
+| Short press | next item |
+| Double-click | select / enter |
+| Long hold | go back (progress bar over ~1 s; releasing early cancels) |
+| Triple-click | stealth (mutes buzzer and LED) |
+
+The screen blanks after ~30 s; a click while it is asleep only wakes it.
+
+### Screens and menus
+
+Main menu: **Messages · Contacts · Nodes · Status · Settings**.
+
+- **Settings**: LoRa · Interfaces · Path hash · Local advert · Factory reset
+- **Interfaces**: Mode (BLE / USB / Wi-Fi) · BLE PIN · Wi-Fi status · USB Debug
+- **Messages**: quick replies (e.g. *On my way*, *Please find me*), favourites
+
+### OLED captures
+
+1-bit framebuffer renders of the real font, nearest-neighbour scaled. Cyan is only for readability here; the hardware is white on black.
+
+| Menu | Messages | Status | Settings | First-boot Mode |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/status.png" alt="Status" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> |
+
+Regenerate them with [`scripts/gen-ux-mockups.py`](scripts/gen-ux-mockups.py).
+
+## Radio configuration
+
+The build default is the **US/Canada recommended** preset (910.525 MHz, SF7, BW 62.5 kHz, CR 5). Pick your region at first boot, or later in **Settings → LoRa → Radio preset**, or from the MeshCore app. Your mesh must use the same settings.
+
+<details>
+<summary>Built-in presets (from <code>RadioPresets.h</code>)</summary>
+
+| Label | Freq (MHz) | SF | BW (kHz) | CR | Path hash |
+|-------|-----------:|---:|---------:|---:|:---------:|
+| US/CA Rec | 910.525 | 7 | 62.5 | 5 | unchanged |
+| EU/UK Narr | 869.618 | 8 | 62.5 | 8 | unchanged |
+| EU/UK Old | 869.525 | 11 | 250 | 5 | unchanged |
+| NL Narr | 869.618 | 7 | 62.5 | 5 | unchanged |
+| HU 2B | 869.618 | 7 | 62.5 | 5 | 2 bytes |
+| CZ Narr | 869.432 | 7 | 62.5 | 5 | unchanged |
+| CH | 869.618 | 8 | 62.5 | 8 | unchanged |
+| AU | 915.800 | 10 | 250 | 5 | unchanged |
+| AU Narr | 916.575 | 7 | 62.5 | 8 | unchanged |
+| NZ Narr | 917.375 | 7 | 62.5 | 5 | 2 bytes |
+| EU433 LR | 433.650 | 11 | 250 | 5 | unchanged |
+| EU433 Narr | 433.650 | 8 | 62.5 | 8 | unchanged |
+| VN Narr | 920.250 | 8 | 62.5 | 5 | unchanged |
+
+</details>
+
+Other build-time radio settings: TX power 22 dBm, current limit 140 mA, up to 500 contacts and 40 group channels, offline queue 512.
+
+## Wi-Fi configuration
+
+Since MeshCore 1.19 the Wi-Fi credentials are stored in the node prefs, so **no rebuild is needed** (older 1.17.1 builds required compiling them in).
+
+1. Connect with the MeshCore app (BLE or USB), open the companion **CLI** (needs app protocol v14+) and run:
 
    ```
    set wifi.ssid YourNetwork
    set wifi.pwd YourPassword
    ```
 
-2. On the device: **Settings → Interfaces → Mode → WiFi** (device reboots; the Mode also sets `wifi.enabled`).
-3. Open **Settings → Interfaces → WiFi** for `IP:port` (default TCP port **5000**).
+2. On the device: **Settings → Interfaces → Mode → WiFi** (the device reboots; the Mode also sets `wifi.enabled`).
+3. Open **Settings → Interfaces → WiFi** to read `IP:port` (default TCP port **5000**).
 4. Connect a MeshCore companion app over TCP to that address.
-5. Optional: **USB Debug** keeps USB/CDC while Mode is BLE or WiFi.
+5. Optional: **USB Debug** keeps USB/CDC active while the Mode is BLE or Wi-Fi.
 
-You can still bake defaults at build time with `-D WIFI_SSID='"..."' -D WIFI_PWD='"..."'` (used only when no SSID is stored). Without any SSID, WiFi Mode shows `no SSID`.
+Without any stored SSID, Wi-Fi Mode shows `no SSID`.
 
-More detail: [`docs/index.html`](docs/index.html).
+<details>
+<summary>Optional: compile-time defaults</summary>
 
-## What’s in the box
+Used only when no SSID is stored. Add to the companion env in `overlay/variants/m5stack_unit_c6l/platformio.ini`, then [rebuild](#rebuild-from-source):
 
-| Path | Purpose |
-|------|---------|
-| `firmware/` | Prebuilt hybrid companion `.bin` + `-merged.bin` |
-| `scripts/flash.sh` | Flash / erase from `firmware/` |
-| `scripts/setup-and-build.sh` | Clone pin → overlay → patches → rebuild companion |
-| `overlay/` | Variant + SPI OLED driver |
-| `patches/` | Small MeshCore hooks (MyMesh UI helpers, NeoPixel RX/TX, esp_mac include) |
+```ini
+-D WIFI_SSID='"YourNetwork"'
+-D WIFI_PWD='"YourPassword"'
+; optional: -D TCP_PORT=5000
+```
 
-## Why no MeshCore sources here
+> [!CAUTION]
+> Never commit real Wi-Fi credentials, private keys or personal backups to this repository or a fork.
 
-Keeps this board port separate from upstream MeshCore history. Users always pull MeshCore themselves at the pinned tag; the setup script overlays files and `git apply`s patches.
+</details>
 
-## Maintenance
+## Backup & recovery
 
-I am **not** committing to heavy ongoing maintenance. **Forks are welcome**; PRs and people who want to continue or take over development are welcome.
+**Where your data lives** (partition table `huge_app.csv`, identical in every release so far):
 
-## License & credits
+| Partition | Offset | Size | Content | Touched by Update | Touched by Fresh install |
+|-----------|--------|------|---------|:---:|:---:|
+| bootloader / partition table | `0x0` / `0x8000` | | boot code, layout | no | rewritten |
+| `nvs` | `0x9000` | 20 KB | system settings (Wi-Fi/BLE stack) | no | erased |
+| `otadata` | `0xE000` | 8 KB | boot selection | no | erased |
+| `app0` | `0x10000` | 3 MB | the firmware | **rewritten** | rewritten |
+| `spiffs` | `0x310000` | 896 KB | identity key, contacts, channels, prefs | no | erased |
+| `coredump` | `0x3F0000` | 64 KB | crash dumps | no | erased |
 
-- This overlay: **MIT**
-- MeshCore: **MIT** — [meshcore-dev/MeshCore](https://github.com/meshcore-dev/MeshCore)
+**Back up your identity:** this build enables private key export / import (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Use the MeshCore app to export the private key and keep it somewhere safe. Contacts and channels can be re-shared or re-added from the app.
+
+**Recover a device that no longer boots:** enter download mode (hold **Reset** ~3 s) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
+
+**Factory reset without reflashing:** **Settings → Factory reset** on the device.
+
+## Firmware architecture
+
+```
+COMPAT.json            pinned MeshCore tag + flash parameters
+overlay/
+  src/helpers/ui/      SSD1306SPIDisplay driver (SPI SSD1306)
+  variants/m5stack_unit_c6l/
+    platformio.ini     envs (companion BLE+USB+WiFi is the shipped one)
+    M5StackUnitC6LBoard.h   PI4IO expander, button, LNA / RF switch, buzzer
+    target.cpp/.h      radio + board objects
+    companion/         UITask + ui/ (ScreenNav, gestures, presets, message ring, LED)
+patches/               small hooks applied to MeshCore with git apply
+scripts/               setup-and-build.sh, flash.sh, build_site_data.py, gen-ux-mockups.py
+docs/                  the web flasher (GitHub Pages)
+firmware/              current release images for flash.sh
+```
+
+**Build pipeline:** `setup-and-build.sh` clones MeshCore at the pinned tag into `.build/MeshCore`, replaces the upstream `m5stack_unit_c6l` variant with the overlay (`rsync --delete`), applies `patches/`, and builds `m5stack_unit_c6l_companion_radio_ble` with `huge_app.csv` (a single 3 MB app slot: the BLE + Wi-Fi image is ~2.1 MB, so two OTA slots do not fit in 4 MB; over-the-air updates are therefore not possible). The embedded version string is `vX.Y.Z-<overlay commit>`.
+
+**Release pipeline (GitHub Actions):** `release.yml` builds on every push and PR. On a `v*` tag it publishes the Release with both images and `firmware-metadata.json`, then triggers `pages.yml`.
+
+**Web flasher:** `pages.yml` runs `scripts/build_site_data.py`, which downloads the last 10 Releases, validates them (ESP32-C6 image, merged image contains the app, partition table fits 4 MB, app fits `app0`, embedded version matches the tag, SHA-256 matches `firmware-metadata.json` when present), and writes `docs/firmware/releases.json`. The static site (`docs/index.html`, `docs/css/`, `docs/js/`) reads that file; no version number is written by hand. Flashing uses a vendored copy of [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0) in `docs/vendor/`.
+
+Preview the site locally:
+
+```bash
+python3 scripts/build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs/firmware   # needs gh auth
+python3 -m http.server -d docs 8000   # open http://localhost:8000 in Chrome
+```
+
+## How it was done / what was used
+
+- PlatformIO + MeshCore's ESP32-C6 base
+- Variant under `overlay/variants/m5stack_unit_c6l/` (PI4IO expander, OLED UI modules)
+- SPI `SSD1306SPIDisplay` (Adafruit SSD1306 + GFX)
+- Small `patches/` for companion hooks: MyMesh UI helpers (favourites, factory reset), NeoPixel RX/TX and USB traffic, `esp_mac.h` include for BLE
+- 1.19 port: new `MeshEventListener` UI API, `ui_task` in the variant, Wi-Fi credentials in NodePrefs
+- **Not** used: M5Unified, Meshtastic graphics stacks
+
+## Why MeshCore is not in this git history
+
+This keeps board-specific (and AI-assisted) overlay work separate from MeshCore's upstream tree. You clone MeshCore at the pinned tag; the setup script overlays files and applies patches. That avoids vendoring a full fork and makes it obvious when a new MeshCore release needs patch updates.
+
+## Rebuild from source
+
+```bash
+./scripts/setup-and-build.sh
+```
+
+Needs `git`, `python3` and PlatformIO (`pio`); missing tools print install hints. The result goes to `firmware/` (and `out/`). Set `FIRMWARE_VERSION=vX.Y.Z` to control the public file names.
+
+To move to a new MeshCore version: change `meshcore_tag` in `COMPAT.json`, rebuild, and fix any patch that no longer applies.
+
+## Contributing
+
+- Open an [issue](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/issues) for bugs (include the version from the web flasher or `ver` in the CLI, and what you did).
+- Pull requests are welcome. CI builds every PR; please keep changes to MeshCore as small patches in `patches/`.
+- To publish a release: push a `vX.Y.Z` tag (or create it in the GitHub UI). Mark it as *pre-release* to put it in the Beta channel of the web flasher.
+
+## Maintenance & community
+
+Original author Gilles Bolland did not commit to heavy ongoing maintenance and welcomed forks. This fork ([Pierre747/meshcore-m5stack-unit-c6l](https://github.com/Pierre747/meshcore-m5stack-unit-c6l)) carries the MeshCore 1.19 port and the web flasher. There is no guaranteed roadmap or response time.
+
+## Credits & licence
+
+- Board port, OLED UX and original tooling: **Gilles Bolland** ([gillesbolland/meshcore-m5stack-unit-c6l](https://github.com/gillesbolland/meshcore-m5stack-unit-c6l))
+- This overlay: **MIT** ([LICENSE](LICENSE))
+- MeshCore: **MIT**, © MeshCore contributors, [meshcore-dev/MeshCore](https://github.com/meshcore-dev/MeshCore)
+- esptool-js: **Apache-2.0**, © Espressif Systems ([docs/vendor/esptool-js/LICENSE](docs/vendor/esptool-js/LICENSE))
+- Icons: [Lucide](https://lucide.dev) (ISC)
 - Hardware: [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L)
+
+Not affiliated with MeshCore, M5Stack or Espressif.
