@@ -70,7 +70,7 @@ Safety checks done by the web flasher before anything is written:
 
 - the downloaded file matches the SHA-256 and size published in `releases.json`;
 - the file is an ESP image built for ESP32-C6;
-- the connected chip is an ESP32-C6 with 4 MB flash;
+- the connected chip is an ESP32-C6 with at least 4 MB flash (the C6L has 16 MB);
 - **update only:** the partition table read from the device is identical to the firmware's one and the app fits in `app0`, otherwise the update is refused and Fresh install is suggested;
 - **fresh install only:** an explicit confirmation is required.
 
@@ -150,7 +150,7 @@ As far as we know, this was the first companion OLED UX for the Unit C6L on Mesh
 | Part | Details |
 |------|---------|
 | MCU | ESP32-C6 (RISC-V, Wi-Fi 6, BLE 5), native USB-Serial/JTAG |
-| Flash | 4 MB, DIO mode (QIO crash-loops on this module) |
+| Flash | 16 MB on the module (flash ID `0x184020`); the firmware uses a 4 MB layout. DIO mode (QIO crash-loops on this module) |
 | LoRa | SX1262, SPI SCLK 20 / MISO 22 / MOSI 21 / NSS 23, DIO1 7, BUSY 19, DIO2 as RF switch, TCXO 3.0 V, 22 dBm max, RX boosted gain |
 | I/O expander | PI4IO at I²C `0x43` (SDA 10 / SCL 8): P0 button (active low), P5 LNA enable, P6 antenna switch, P7 LoRa reset |
 | Display | SSD1306 64×48 monochrome over SPI (CS 6, DC 18, RST 15), rotated 180° |
@@ -296,7 +296,7 @@ docs/                  the web flasher (GitHub Pages)
 firmware/              current release images for flash.sh
 ```
 
-**Build pipeline:** `setup-and-build.sh` clones MeshCore at the pinned tag into `.build/MeshCore`, replaces the upstream `m5stack_unit_c6l` variant with the overlay (`rsync --delete`), applies `patches/`, and builds `m5stack_unit_c6l_companion_radio_ble` with `huge_app.csv` (a single 3 MB app slot: the BLE + Wi-Fi image is ~2.1 MB, so two OTA slots do not fit in 4 MB; over-the-air updates are therefore not possible). The embedded version string is `vX.Y.Z-<overlay commit>`.
+**Build pipeline:** `setup-and-build.sh` clones MeshCore at the pinned tag into `.build/MeshCore`, replaces the upstream `m5stack_unit_c6l` variant with the overlay (`rsync --delete`), applies `patches/`, and builds `m5stack_unit_c6l_companion_radio_ble` with `huge_app.csv` (a single 3 MB app slot inside a 4 MB layout; the BLE + Wi-Fi image is ~2.1 MB. The module actually has 16 MB, so a future layout with two OTA slots would fit, but it would need a one-time fresh install and firmware changes). The embedded version string is `vX.Y.Z-<overlay commit>`.
 
 **Release pipeline (GitHub Actions):** `release.yml` builds on every push and PR. On a `v*` tag it publishes the Release with both images and `firmware-metadata.json`, then triggers `pages.yml`.
 

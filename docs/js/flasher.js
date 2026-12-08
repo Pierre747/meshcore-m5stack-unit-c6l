@@ -11,7 +11,7 @@
 // Safety checks, in order (nothing is written until all pass):
 //   1. SHA-256 and size of the downloaded file match releases.json.
 //   2. File is an ESP image built for ESP32-C6 (magic 0xE9, chip id 0x000D).
-//   3. Connected chip is an ESP32-C6 with 4 MB flash.
+//   3. Connected chip is an ESP32-C6 with at least 4 MB flash.
 //   4. update only: partition table on the device == expected table, and the
 //      app fits in the app partition.
 // After writing, the flash MD5 computed by the chip is compared with the
@@ -123,7 +123,9 @@ export async function flash({ mode, release, status, progress, log }) {
     if (!/ESP32-C6/i.test(chipName)) throw new FlashError("err.chip", { chip: chipName });
     const flashSize = (await loader.detectFlashSize()) || "?";
     status("st.chip", { chip: chipName, flash: flashSize });
-    if (flashSize !== "4MB") throw new FlashError("err.flashSize", { flash: flashSize });
+    // The images use a 4 MB layout; bigger chips (the C6L ships with 16 MB) work too.
+    const mb = parseInt(flashSize, 10);
+    if (!(mb >= 4)) throw new FlashError("err.flashSize", { flash: flashSize });
 
     // 4. Mode-specific preparation.
     if (mode === "update") {
