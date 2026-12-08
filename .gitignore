@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 *.tmp
 out/
+docs/firmware/
+docs/manifest.json

@@ -12,7 +12,11 @@ One firmware image: **BLE + USB + WiFi** (switch Mode on the OLED). This reposit
 
 > Branch `meshcore-1.19`: overlay ported to MeshCore 1.19 (new `MeshEventListener` UI API, `ui_task` in the variant, WiFi credentials in NodePrefs). Prebuilt files in `firmware/` are still the 1.17.1 build until CI / `setup-and-build.sh` regenerates them.
 
-## Quick flash
+## Install from your browser (easiest)
+
+Open **https://pierre747.github.io/meshcore-m5stack-unit-c6l/** in Chrome or Edge (Windows, macOS, Linux, ChromeOS), plug the Unit C6L over USB and click **Install**. Nothing to install on the computer. The page always offers the latest Release.
+
+## Quick flash (command line)
 
 ```bash
 git clone https://github.com/gillesbolland/meshcore-m5stack-unit-c6l.git

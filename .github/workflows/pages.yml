@@ -2,6 +2,8 @@ name: pages
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +20,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The web flasher (ESP Web Tools) must load the firmware from the same
+      # site, so copy the merged image of the latest Release into the page.
+      - name: Add latest Release firmware to the web flasher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          mkdir -p docs/firmware
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*-merged.bin' --dir docs/firmware
+          BIN="$(basename "$(ls docs/firmware/*-merged.bin | head -n 1)")"
+          cat > docs/manifest.json <<JSON
+          {
+            "name": "MeshCore companion for M5Stack Unit C6L",
+            "version": "${TAG}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-C6",
+                "parts": [{ "path": "firmware/${BIN}", "offset": 0 }]
+              }
+            ]
+          }
+          JSON
+          echo "Web flasher will install ${BIN} (${TAG})"
+          cat docs/manifest.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
