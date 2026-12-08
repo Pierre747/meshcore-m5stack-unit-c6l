@@ -48,13 +48,14 @@ Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the [M5St
 **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>**
 
 1. Connect the C6L with a USB **data** cable (many cables are charge-only).
-2. Pick a version (latest stable is preselected), then **Update firmware** or **Fresh install / Recovery**.
-3. Select the serial port in the browser prompt.
-4. Wait for the success message. Do not unplug while it writes.
+2. Hold the **Reset** button on the left side of the C6L for **2 seconds** to put it in download (DFU) mode.
+3. Pick a version (latest stable is preselected), then **Update firmware** or **Fresh install / Recovery**.
+4. Select the serial port in the browser prompt.
+5. Wait for the success message. Do not unplug while it writes.
 
 Works in Chromium browsers on a computer (Chrome, Edge, Opera…), because it needs [Web Serial](https://developer.mozilla.org/docs/Web/API/Web_Serial_API). Firefox, Safari and phones are not supported. The ESP32-C6 uses its native USB port, so no driver is needed on Windows or macOS.
 
-If the port does not show up or the connection fails, hold the C6L **Reset** button for about 3 s to enter download mode, then try again. On Linux your user may need to be in the `dialout` group.
+If the port does not show up or the connection fails, repeat step 2 (hold **Reset** 2 s), then try again. On Linux your user may need to be in the `dialout` group.
 
 ### Update vs fresh install
 
@@ -275,7 +276,7 @@ Used only when no SSID is stored. Add to the companion env in `overlay/variants/
 
 **Back up your identity:** this build enables private key export / import (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Use the MeshCore app to export the private key and keep it somewhere safe. Contacts and channels can be re-shared or re-added from the app.
 
-**Recover a device that no longer boots:** enter download mode (hold **Reset** ~3 s) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
+**Recover a device that no longer boots:** enter download mode (hold **Reset**, left side, 2 s) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
 
 **Factory reset without reflashing:** **Settings → Factory reset** on the device.
 

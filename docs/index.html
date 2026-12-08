@@ -157,11 +157,12 @@
 
         <ol class="steps">
           <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
-          <li data-i18n="qs.2">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
-          <li data-i18n="qs.3">Select the serial port in the browser prompt.</li>
-          <li data-i18n="qs.4">Wait until the flasher reports success. Do not unplug during flashing.</li>
+          <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>2 seconds</strong> to put it in download (DFU) mode.</li>
+          <li data-i18n="qs.3">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
+          <li data-i18n="qs.4">Select the serial port in the browser prompt.</li>
+          <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
         </ol>
-        <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Hold the C6L <strong>Reset</strong> button for about 3 s to enter download mode, then try again.</span></p>
+        <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.</span></p>
       </section>
     </div>
 
@@ -174,7 +175,7 @@
           <dt data-i18n="ts.port.q">No serial port in the list</dt>
           <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port. Close other apps that use the port (MeshCore app over USB, serial monitors, Arduino IDE). On Linux, your user may need to be in the <code>dialout</code> group.</dd>
           <dt data-i18n="ts.dl.q">Download mode</dt>
-          <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button for about 3 s until the device stops booting, then click the action again and pick the port.</dd>
+          <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 2 seconds until the device stops booting, then click the action again and pick the port.</dd>
           <dt data-i18n="ts.connect.q">Connection fails</dt>
           <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry. Only one browser tab can use the port at a time.</dd>
           <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
