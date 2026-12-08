@@ -47,6 +47,23 @@ jobs:
           JSON
           echo "Web flasher will install ${BIN} (${TAG})"
           cat docs/manifest.json
+      # TEMPORARY: preview of the Web Flasher V2 branch at <site>/v2/ so it can
+      # be tested on hardware before it replaces this page. Remove after the
+      # V2 pull request is merged.
+      - name: Add Web Flasher V2 preview at /v2/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if git ls-remote --exit-code --heads origin feat/web-flasher-v2 >/dev/null; then
+            git fetch --depth 1 origin feat/web-flasher-v2
+            git worktree add /tmp/v2 FETCH_HEAD
+            cp -r /tmp/v2/docs docs/v2
+            python3 /tmp/v2/scripts/build_site_data.py --repo "$GITHUB_REPOSITORY" --out docs/v2/firmware
+            echo "V2 preview from $(git -C /tmp/v2 rev-parse --short HEAD) added at /v2/"
+          else
+            echo "No feat/web-flasher-v2 branch: no preview"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
