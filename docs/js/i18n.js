@@ -1,0 +1,224 @@
+// UI strings (EN / FR). Values may contain trusted inline HTML (<strong>, <code>).
+// Placeholders: {name} are replaced by t(key, {name: value}) — values are escaped.
+
+export const STRINGS = {
+  en: {
+    "skip": "Skip to installer",
+    "nav.docs": "Documentation",
+    "theme.toggle": "Switch between light and dark theme",
+    "intro.lead": "Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi) on the M5Stack Unit C6L, straight from your browser.",
+    "intro.unofficial": "Community build · not official MeshCore",
+
+    "fw.title": "Firmware",
+    "fw.channel": "Release channel",
+    "fw.stable": "Stable",
+    "fw.beta": "Beta",
+    "fw.loading": "Loading releases…",
+    "fw.loadError": "Could not load the firmware list ({error}). Reload the page or download from GitHub Releases.",
+    "fw.version": "Version",
+    "fw.latest": "latest",
+    "fw.published": "Published",
+    "fw.upstream": "MeshCore upstream",
+    "fw.build": "Build",
+    "fw.downloads": "Files & checksums",
+    "fw.changelog": "Changelog",
+    "fw.noChangelog": "No release notes.",
+    "fw.appFile": "Update image · flashed at {offset}",
+    "fw.mergedFile": "Full image · flashed at {offset}",
+
+    "install.title": "Install",
+    "install.unsupported": "This browser cannot access USB serial ports. Use Chrome or Edge on a computer (Windows, macOS, Linux, ChromeOS).",
+    "install.log": "Technical log",
+    "update.title": "Update firmware",
+    "update.sub": "Keeps your keys, contacts and settings · app image at 0x10000",
+    "fresh.title": "Fresh install / Recovery",
+    "fresh.sub": "Erases the whole device · full image at 0x0",
+
+    "qs.1": "Connect the C6L with a USB <strong>data</strong> cable.",
+    "qs.2": "Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>2 seconds</strong> to put it in download (DFU) mode.",
+    "qs.3": "Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.",
+    "qs.4": "Select the serial port in the browser prompt.",
+    "qs.5": "Wait until the flasher reports success. Do not unplug during flashing.",
+    "qs.download": "Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.",
+
+    "st.download": "Downloading {file}…",
+    "st.verifyFile": "Checking file integrity (SHA-256)…",
+    "st.selectPort": "Select the C6L serial port…",
+    "st.connecting": "Connecting to the device…",
+    "st.chip": "Connected: {chip}, {flash} flash",
+    "st.partitions": "Checking the device partition table…",
+    "st.erasing": "Erasing the whole flash (can take ~20 s)…",
+    "st.writing": "Writing firmware… {pct}%",
+    "st.verifyFlash": "Verifying what was written…",
+    "st.reset": "Restarting the device…",
+    "st.doneUpdate": "Update to {version} complete. Your data was kept. The device is restarting.",
+    "st.doneFresh": "Fresh install of {version} complete. The device is restarting into first-boot setup.",
+    "st.cancelled": "Cancelled. Nothing was written.",
+
+    "err.noPort": "No port selected. Nothing was written.",
+    "err.portBusy": "Could not open the serial port. Close other apps using it (MeshCore app, serial monitor) and retry.",
+    "err.connect": "Could not talk to the device. Hold Reset (left side) for 2 s to enter download mode, then retry.",
+    "err.sha": "Downloaded file is corrupted (SHA-256 mismatch). Nothing was written. Reload and retry.",
+    "err.badImage": "Downloaded file is not a valid ESP32-C6 firmware image. Nothing was written.",
+    "err.chip": "This device is a {chip}, not an ESP32-C6. Nothing was written.",
+    "err.flashSize": "At least 4 MB of flash is needed, device reports {flash}. Nothing was written.",
+    "err.partitions": "The device partition layout does not match this firmware, so an update could break it. Nothing was written. Use Fresh install / Recovery instead (erases data).",
+    "err.tooBig": "This firmware does not fit the app partition. Nothing was written.",
+    "err.verify": "Verification failed: the flash content does not match the firmware. Retry; if the device no longer boots use Fresh install / Recovery.",
+    "err.generic": "Flashing failed: {error}",
+    "err.leave": "Flashing in progress. Leaving now may brick the device.",
+
+    "cf.title": "Erase the whole device?",
+    "cf.body": "Fresh install erases the entire flash: your private key (node identity), contacts, channels, messages, Wi-Fi and radio settings will be lost. Back up your private key first from the MeshCore app if you want to keep your identity.",
+    "cf.ack": "I understand that all data on the device will be erased.",
+    "cf.cancel": "Cancel",
+    "cf.ok": "Erase and install",
+
+    "ts.title": "Troubleshooting",
+    "ts.browser.q": "Browser not supported",
+    "ts.browser.a": "Web Serial only works in Chrome, Edge, Opera or other Chromium browsers on a computer. Firefox, Safari and phones are not supported.",
+    "ts.port.q": "No serial port in the list",
+    "ts.port.a": "Try another cable (many are charge-only) and another USB port. Close other apps that use the port (MeshCore app over USB, serial monitors, Arduino IDE). On Linux, your user may need to be in the <code>dialout</code> group.",
+    "ts.dl.q": "Download mode",
+    "ts.dl.a": "Hold the <strong>Reset</strong> button on the left side for 2 seconds until the device stops booting, then click the action again and pick the port.",
+    "ts.connect.q": "Connection fails",
+    "ts.connect.a": "Unplug and replug the device, enter download mode, reload the page and retry. Only one browser tab can use the port at a time.",
+    "ts.flash.q": "Flashing fails or verification error",
+    "ts.flash.a": "Retry the same action; nothing is lost by retrying an update. If the device no longer boots, use <strong>Fresh install / Recovery</strong>.",
+    "ts.recover.q": "Recovering a bricked device",
+    "ts.recover.a": "Enter download mode and run <strong>Fresh install / Recovery</strong>. It rewrites the bootloader, partition table and app. Afterwards restore your identity from a backup (MeshCore app → export / import private key).",
+    "ts.more": "Advanced procedures (command line, esptool, rebuilding):",
+    "ts.readme": "README",
+
+    "foot.releases": "Releases",
+    "foot.issue": "Report an issue",
+    "foot.license": "MIT licence",
+    "foot.credits": "Board port and OLED UX originally by Gilles Bolland. MeshCore © MeshCore contributors (MIT). Community project, not affiliated with MeshCore or M5Stack."
+  },
+
+  fr: {
+    "skip": "Aller à l'installation",
+    "nav.docs": "Documentation",
+    "theme.toggle": "Basculer entre thème clair et sombre",
+    "intro.lead": "Installez ou mettez à jour le firmware compagnon MeshCore (BLE + USB + Wi-Fi) sur le M5Stack Unit C6L, directement depuis votre navigateur.",
+    "intro.unofficial": "Build communautaire · non officiel",
+
+    "fw.title": "Firmware",
+    "fw.channel": "Canal de publication",
+    "fw.stable": "Stable",
+    "fw.beta": "Bêta",
+    "fw.loading": "Chargement des versions…",
+    "fw.loadError": "Impossible de charger la liste des firmwares ({error}). Rechargez la page ou téléchargez depuis GitHub Releases.",
+    "fw.version": "Version",
+    "fw.latest": "dernière",
+    "fw.published": "Publiée le",
+    "fw.upstream": "MeshCore amont",
+    "fw.build": "Build",
+    "fw.downloads": "Fichiers et empreintes",
+    "fw.changelog": "Notes de version",
+    "fw.noChangelog": "Pas de notes de version.",
+    "fw.appFile": "Image de mise à jour · écrite à {offset}",
+    "fw.mergedFile": "Image complète · écrite à {offset}",
+
+    "install.title": "Installation",
+    "install.unsupported": "Ce navigateur ne peut pas accéder aux ports série USB. Utilisez Chrome ou Edge sur un ordinateur (Windows, macOS, Linux, ChromeOS).",
+    "install.log": "Journal technique",
+    "update.title": "Mettre à jour",
+    "update.sub": "Conserve clés, contacts et réglages · image applicative à 0x10000",
+    "fresh.title": "Installation complète / Récupération",
+    "fresh.sub": "Efface tout l'appareil · image complète à 0x0",
+
+    "qs.1": "Branchez le C6L avec un câble USB <strong>de données</strong>.",
+    "qs.2": "Restez appuyé <strong>2 secondes</strong> sur le bouton <strong>Reset</strong>, à gauche du C6L, pour le mettre en mode téléchargement (DFU).",
+    "qs.3": "Choisissez <strong>Mettre à jour</strong> ou <strong>Installation complète</strong>.",
+    "qs.4": "Sélectionnez le port série dans la fenêtre du navigateur.",
+    "qs.5": "Attendez le message de réussite. Ne débranchez pas pendant l'écriture.",
+    "qs.download": "Non détecté ? Refaites l'étape 2 (appui de 2 s sur <strong>Reset</strong>), puis réessayez.",
+
+    "st.download": "Téléchargement de {file}…",
+    "st.verifyFile": "Vérification de l'intégrité du fichier (SHA-256)…",
+    "st.selectPort": "Sélectionnez le port série du C6L…",
+    "st.connecting": "Connexion à l'appareil…",
+    "st.chip": "Connecté : {chip}, mémoire {flash}",
+    "st.partitions": "Vérification de la table de partitions de l'appareil…",
+    "st.erasing": "Effacement complet de la mémoire (environ 20 s)…",
+    "st.writing": "Écriture du firmware… {pct} %",
+    "st.verifyFlash": "Vérification de ce qui a été écrit…",
+    "st.reset": "Redémarrage de l'appareil…",
+    "st.doneUpdate": "Mise à jour vers {version} terminée. Vos données sont conservées. L'appareil redémarre.",
+    "st.doneFresh": "Installation complète de {version} terminée. L'appareil redémarre sur la configuration initiale.",
+    "st.cancelled": "Annulé. Rien n'a été écrit.",
+
+    "err.noPort": "Aucun port sélectionné. Rien n'a été écrit.",
+    "err.portBusy": "Impossible d'ouvrir le port série. Fermez les autres applications qui l'utilisent (appli MeshCore, moniteur série) et réessayez.",
+    "err.connect": "Impossible de dialoguer avec l'appareil. Restez appuyé 2 s sur Reset (à gauche) pour passer en mode téléchargement, puis réessayez.",
+    "err.sha": "Le fichier téléchargé est corrompu (SHA-256 différent). Rien n'a été écrit. Rechargez et réessayez.",
+    "err.badImage": "Le fichier téléchargé n'est pas une image firmware ESP32-C6 valide. Rien n'a été écrit.",
+    "err.chip": "Cet appareil est un {chip}, pas un ESP32-C6. Rien n'a été écrit.",
+    "err.flashSize": "Il faut au moins 4 Mo de mémoire, l'appareil indique {flash}. Rien n'a été écrit.",
+    "err.partitions": "La table de partitions de l'appareil ne correspond pas à ce firmware : une mise à jour pourrait le rendre inutilisable. Rien n'a été écrit. Utilisez plutôt Installation complète / Récupération (efface les données).",
+    "err.tooBig": "Ce firmware ne tient pas dans la partition applicative. Rien n'a été écrit.",
+    "err.verify": "Échec de la vérification : le contenu de la mémoire ne correspond pas au firmware. Réessayez ; si l'appareil ne démarre plus, utilisez Installation complète / Récupération.",
+    "err.generic": "Échec du flashage : {error}",
+    "err.leave": "Flashage en cours. Quitter maintenant peut rendre l'appareil inutilisable.",
+
+    "cf.title": "Effacer tout l'appareil ?",
+    "cf.body": "L'installation complète efface toute la mémoire : votre clé privée (identité du nœud), contacts, canaux, messages, réglages Wi-Fi et radio seront perdus. Sauvegardez d'abord votre clé privée depuis l'application MeshCore si vous voulez garder votre identité.",
+    "cf.ack": "Je comprends que toutes les données de l'appareil seront effacées.",
+    "cf.cancel": "Annuler",
+    "cf.ok": "Effacer et installer",
+
+    "ts.title": "Dépannage",
+    "ts.browser.q": "Navigateur incompatible",
+    "ts.browser.a": "Web Serial ne fonctionne que dans Chrome, Edge, Opera ou d'autres navigateurs Chromium sur ordinateur. Firefox, Safari et les téléphones ne sont pas pris en charge.",
+    "ts.port.q": "Aucun port série dans la liste",
+    "ts.port.a": "Essayez un autre câble (beaucoup ne font que la charge) et un autre port USB. Fermez les applications qui utilisent le port (appli MeshCore en USB, moniteur série, Arduino IDE). Sous Linux, votre utilisateur doit parfois appartenir au groupe <code>dialout</code>.",
+    "ts.dl.q": "Mode téléchargement",
+    "ts.dl.a": "Restez appuyé 2 secondes sur le bouton <strong>Reset</strong>, à gauche, jusqu'à ce que l'appareil cesse de démarrer, puis relancez l'action et choisissez le port.",
+    "ts.connect.q": "Échec de connexion",
+    "ts.connect.a": "Débranchez et rebranchez l'appareil, passez en mode téléchargement, rechargez la page et réessayez. Un seul onglet à la fois peut utiliser le port.",
+    "ts.flash.q": "Échec du flashage ou de la vérification",
+    "ts.flash.a": "Relancez la même action ; réessayer une mise à jour ne fait rien perdre. Si l'appareil ne démarre plus, utilisez <strong>Installation complète / Récupération</strong>.",
+    "ts.recover.q": "Récupérer un appareil bloqué",
+    "ts.recover.a": "Passez en mode téléchargement et lancez <strong>Installation complète / Récupération</strong>. Elle réécrit le bootloader, la table de partitions et l'application. Restaurez ensuite votre identité depuis une sauvegarde (appli MeshCore → export / import de la clé privée).",
+    "ts.more": "Procédures avancées (ligne de commande, esptool, recompilation) :",
+    "ts.readme": "README",
+
+    "foot.releases": "Releases",
+    "foot.issue": "Signaler un problème",
+    "foot.license": "Licence MIT",
+    "foot.credits": "Portage de la carte et interface OLED réalisés à l'origine par Gilles Bolland. MeshCore © contributeurs MeshCore (MIT). Projet communautaire, non affilié à MeshCore ni à M5Stack."
+  }
+};
+
+let current = "en";
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export function getLang() { return current; }
+
+export function t(key, vars = {}) {
+  const raw = (STRINGS[current] && STRINGS[current][key]) ?? STRINGS.en[key] ?? key;
+  return raw.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? escapeHtml(vars[k]) : `{${k}}`));
+}
+
+/** Plain-text version of t() for attributes, titles and logs. */
+export function tText(key, vars = {}) {
+  const el = document.createElement("span");
+  el.innerHTML = t(key, vars);
+  return el.textContent;
+}
+
+export function setLang(lang) {
+  current = STRINGS[lang] ? lang : "en";
+  document.documentElement.lang = current;
+  try { localStorage.setItem("c6l-lang", current); } catch (e) { /* private mode */ }
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+    el.dataset.i18nAttr.split(";").forEach((pair) => {
+      const [attr, key] = pair.split(":");
+      el.setAttribute(attr, tText(key));
+    });
+  });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === current)));
+}

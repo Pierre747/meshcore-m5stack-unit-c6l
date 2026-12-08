@@ -169,9 +169,9 @@ Hybrid **companion** only (BLE + USB + WiFi Mode).
 | \`m5stack_unit_c6l_companion-${PUB_VER}.bin\` | App update @ \`0x10000\` |
 | \`m5stack_unit_c6l_companion-${PUB_VER}-merged.bin\` | Full flash @ \`0x0\` |
 
-Flash with \`../scripts/flash.sh\`.
+Easiest: the web flasher (https://pierre747.github.io/meshcore-m5stack-unit-c6l/). Command line: \`../scripts/flash.sh\`.
 
-**WiFi:** this prebuilt has no baked-in SSID. Rebuild with \`-D WIFI_SSID=...\` / \`-D WIFI_PWD=...\` (see docs).
+**WiFi:** no SSID is baked in. Since MeshCore 1.19, set it at runtime from the companion CLI (\`set wifi.ssid ...\`, \`set wifi.pwd ...\`), no rebuild needed. See the main README.
 EOF
 
 echo ""

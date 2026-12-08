@@ -93,7 +93,7 @@ pick_port() {
   fi
   echo "" >&2
   echo "No serial port auto-detected. Set PORT=/dev/... and re-run." >&2
-  echo "Download mode: hold Unit C6L Reset ~3s, then connect USB." >&2
+  echo "Download mode: hold the Unit C6L Reset button (left side) for 2 s, then connect USB." >&2
   exit 1
 }
 
@@ -118,7 +118,7 @@ latest_bin() {
 
 print_download_hint() {
   echo ""
-  echo "Unit C6L download mode: hold the side Reset button ~3 seconds until the"
+  echo "Unit C6L download mode: hold the Reset button (left side) for 2 seconds until the"
   echo "device enters download mode, then release. Use a USB data cable."
   echo ""
 }
