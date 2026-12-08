@@ -115,7 +115,7 @@ h2 { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacin
 .chip-muted { color: var(--text-2); border-style: dashed; font-family: var(--font-ui); }
 
 /* Cards */
-.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: start; margin-bottom: var(--gap); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: var(--gap); }
 .grid > .card { margin-bottom: 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 28px; }
