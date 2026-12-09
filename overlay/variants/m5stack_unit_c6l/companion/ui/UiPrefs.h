@@ -4,13 +4,21 @@
 #include <SPIFFS.h>
 #include <string.h>
 
+/** Highest Mode index: 3 = Grove only when the build has the Grove UART (SERIAL_RX). */
+#if defined(SERIAL_RX)
+  #define C6L_SERIAL_MODE_MAX 3
+#else
+  #define C6L_SERIAL_MODE_MAX 2
+#endif
+#define C6L_SERIAL_MODE_COUNT (C6L_SERIAL_MODE_MAX + 1)
+
 /** Variant-local UI prefs (SPIFFS /c6l_ui.bin) — not MeshCore NodePrefs. */
 struct UiPrefs {
   uint8_t magic = 0xC6;
   uint8_t version = 1;
   uint8_t radio_setup_done = 0;
   uint8_t reserved0 = 0;         // was hash_setup_done; keep SPIFFS layout
-  uint8_t serial_mode = 1;       // 0=BLE, 1=USB, 2=WiFi (USB default)
+  uint8_t serial_mode = 1;       // 0=BLE, 1=USB, 2=WiFi, 3=Grove UART (USB default)
   int8_t  last_preset = -1;
   // Stash for client-repeater restore
   uint8_t has_radio_stash = 0;
@@ -33,7 +41,7 @@ struct UiPrefs {
     f.close();
     if (n < 4 || tmp.magic != 0xC6) return false;
     *this = tmp;
-    if (serial_mode > 2) serial_mode = 0;
+    if (serial_mode > C6L_SERIAL_MODE_MAX) serial_mode = 0;
     return true;
   }
 

@@ -30,6 +30,7 @@ Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the [M5St
   - [OLED captures](#oled-captures)
 - [Radio configuration](#radio-configuration)
 - [Wi-Fi configuration](#wi-fi-configuration)
+- [Grove port (UART companion)](#grove-port-uart-companion)
 - [Backup & recovery](#backup--recovery)
 - [Firmware architecture](#firmware-architecture)
 - [How it was done / what was used](#how-it-was-done--what-was-used)
@@ -156,6 +157,7 @@ As far as we know, this was the first companion OLED UX for the Unit C6L on Mesh
 | I/O expander | PI4IO at I²C `0x43` (SDA 10 / SCL 8): P0 button (active low), P5 LNA enable, P6 antenna switch, P7 LoRa reset |
 | Display | SSD1306 64×48 monochrome over SPI (CS 6, DC 18, RST 15), rotated 180° |
 | Other | NeoPixel on GPIO 2 (TX / USB traffic indication), buzzer on GPIO 11 |
+| Grove PORT.A | HY2.0-4P: GND, 5 V, GPIO 5 (yellow, UART TX), GPIO 4 (white, UART RX); 3.3 V logic |
 
 Pins come from [`overlay/variants/m5stack_unit_c6l/platformio.ini`](overlay/variants/m5stack_unit_c6l/platformio.ini) and [`M5StackUnitC6LBoard.h`](overlay/variants/m5stack_unit_c6l/M5StackUnitC6LBoard.h). Upstream MeshCore 1.19 has its own `m5stack_unit_c6l` variant with different pins; this overlay replaces it.
 
@@ -187,7 +189,7 @@ The screen blanks after ~30 s; a click while it is asleep only wakes it.
 Main menu: **Messages · Contacts · Nodes · Status · Settings**.
 
 - **Settings**: LoRa · Interfaces · Path hash · Local advert · Factory reset
-- **Interfaces**: Mode (BLE / USB / Wi-Fi) · BLE PIN · Wi-Fi status · USB Debug
+- **Interfaces**: Mode (BLE / USB / Wi-Fi / Grove) · BLE PIN · Wi-Fi status · USB Debug
 - **Messages**: quick replies (e.g. *On my way*, *Please find me*), favourites
 
 ### OLED captures
@@ -260,6 +262,23 @@ Used only when no SSID is stored. Add to the companion env in `overlay/variants/
 > Never commit real Wi-Fi credentials, private keys or personal backups to this repository or a fork.
 
 </details>
+
+## Grove port (UART companion)
+
+Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port (PORT.A) instead of BLE, USB or Wi-Fi. It is meant for a host such as an M5Stack Tab5, another ESP32, or a Raspberry Pi running software that speaks the MeshCore companion protocol (the same frames as over USB). The phone app still connects over BLE or Wi-Fi.
+
+| Grove wire | C6L | Host side |
+|------------|-----|-----------|
+| Black | GND | GND |
+| Red | 5 V | 5 V |
+| Yellow | GPIO 5 = **TX** | host **RX** |
+| White | GPIO 4 = **RX** | host **TX** |
+
+- Serial settings: **115200 baud, 8N1**, no flow control.
+- Logic level is **3.3 V** (not 5 V tolerant). A 5 V microcontroller needs a level shifter.
+- With an M5Stack Tab5, a standard Grove cable links C6L G5 ↔ Tab5 G53 and C6L G4 ↔ Tab5 G54, so the Tab5 opens a UART with RX = G53, TX = G54 (instead of the default I²C on that port).
+- The host powers the C6L through the red wire: do not plug the C6L's USB-C at the same time.
+- Enable it with **Settings → Interfaces → Mode → Grove** (the device reboots). **USB Debug** still keeps USB/CDC active alongside it.
 
 ## Backup & recovery
 

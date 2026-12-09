@@ -22,6 +22,12 @@
   extern ArduinoSerialInterface usb_serial_interface;
 #endif
 
+#if defined(SERIAL_RX)
+  #include <helpers/ArduinoSerialInterface.h>
+  // Grove PORT.A UART companion link, defined in examples/companion_radio/main.cpp
+  extern ArduinoSerialInterface hardware_serial_interface;
+#endif
+
 static ScreenNav s_nav;
 
 UITask::UITask(M5StackUnitC6LBoard* board)
@@ -89,6 +95,11 @@ void UITask::applySerialMode() {
 #if defined(ENABLE_USB_INTERFACE)
   if (mode == 1 || _ui_prefs.usb_debug) usb_serial_interface.enable();
   else usb_serial_interface.disable();
+#endif
+
+#if defined(SERIAL_RX)
+  if (mode == 3) hardware_serial_interface.enable();
+  else hardware_serial_interface.disable();
 #endif
 
 #if defined(ENABLE_WIFI_INTERFACE)
@@ -404,7 +415,7 @@ void UITask::applyRadioPreset(int idx, bool from_setup, uint32_t now) {
 
 void UITask::completeFirstBootMode(uint32_t now) {
   uint8_t mode = (uint8_t)_nav->mode_cursor;
-  if (mode > 2) mode = 1;
+  if (mode > C6L_SERIAL_MODE_MAX) mode = 1;
   _ui_prefs.serial_mode = mode;
   _ui_prefs.radio_setup_done = 1;
   _ui_prefs.save();
