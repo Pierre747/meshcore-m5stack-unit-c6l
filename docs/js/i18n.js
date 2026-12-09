@@ -8,6 +8,10 @@ export const STRINGS = {
     "theme.toggle": "Switch between light and dark theme",
     "intro.lead": "Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi + Grove) on the M5Stack Unit C6L, straight from your browser.",
     "intro.unofficial": "Community build · not official MeshCore",
+    "count.one": "successful flash",
+    "count.other": "successful flashes",
+    "count.note": "via this site",
+    "count.help": "Number of Update and Fresh install runs completed and verified with this flasher, all users combined. Failed or cancelled attempts are not counted. Anonymous: no cookie, nothing about you or your device is sent.",
 
     "fw.title": "Firmware",
     "fw.channel": "Release channel",
@@ -103,6 +107,10 @@ export const STRINGS = {
     "theme.toggle": "Basculer entre thème clair et sombre",
     "intro.lead": "Installez ou mettez à jour le firmware compagnon MeshCore (BLE + USB + Wi-Fi + Grove) sur le M5Stack Unit C6L, directement depuis votre navigateur.",
     "intro.unofficial": "Build communautaire · non officiel",
+    "count.one": "flash réussi",
+    "count.other": "flashs réussis",
+    "count.note": "via ce site",
+    "count.help": "Nombre de mises à jour et d'installations complètes terminées et vérifiées avec ce flasher, tous utilisateurs confondus. Les tentatives échouées ou annulées ne comptent pas. Anonyme : aucun cookie, rien sur vous ni sur votre appareil n'est envoyé.",
 
     "fw.title": "Firmware",
     "fw.channel": "Canal de publication",

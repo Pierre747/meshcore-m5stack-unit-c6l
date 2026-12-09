@@ -34,6 +34,7 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
   </svg>
 
@@ -77,6 +78,15 @@
           <li class="chip chip-muted" data-i18n="intro.unofficial">Community build · not official MeshCore</li>
         </ul>
       </div>
+      <!-- Flash counter (js/counter.js). Hidden until the total is loaded. -->
+      <aside class="stat" id="flash-counter" hidden tabindex="0" aria-describedby="flash-count-help">
+        <svg class="ic stat-icon" aria-hidden="true"><use href="#i-zap"/></svg>
+        <div class="stat-body">
+          <span class="stat-value mono" id="flash-count" aria-live="polite">0</span>
+          <span class="stat-label"><span id="flash-count-label">successful flashes</span> <span class="stat-note" data-i18n="count.note">via this site</span></span>
+        </div>
+        <span class="stat-tip" id="flash-count-help" role="tooltip" data-i18n="count.help">Number of Update and Fresh install runs completed and verified with this flasher.</span>
+      </aside>
     </section>
 
     <div class="grid">
