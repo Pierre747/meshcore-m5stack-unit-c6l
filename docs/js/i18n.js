@@ -6,7 +6,7 @@ export const STRINGS = {
     "skip": "Skip to installer",
     "nav.docs": "Documentation",
     "theme.toggle": "Switch between light and dark theme",
-    "intro.lead": "Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi) on the M5Stack Unit C6L, straight from your browser.",
+    "intro.lead": "Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi + Grove) on the M5Stack Unit C6L, straight from your browser.",
     "intro.unofficial": "Community build · not official MeshCore",
 
     "fw.title": "Firmware",
@@ -40,6 +40,7 @@ export const STRINGS = {
     "qs.4": "Select the serial port in the browser prompt.",
     "qs.5": "Wait until the flasher reports success. Do not unplug during flashing.",
     "qs.download": "Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.",
+    "qs.grove": "<strong>Grove mode (v1.19.1+):</strong> the C6L can be the MeshCore radio of a host such as an M5Stack Tab5 through its Grove port (Settings → Interfaces → Mode → Grove). <strong>⚠ Electrical safety:</strong> UART signals are 3.3&nbsp;V and not 5&nbsp;V tolerant. Do not connect USB-C while the C6L is powered through Grove: unplug the Grove cable before flashing.",
 
     "st.download": "Downloading {file}…",
     "st.verifyFile": "Checking file integrity (SHA-256)…",
@@ -100,7 +101,7 @@ export const STRINGS = {
     "skip": "Aller à l'installation",
     "nav.docs": "Documentation",
     "theme.toggle": "Basculer entre thème clair et sombre",
-    "intro.lead": "Installez ou mettez à jour le firmware compagnon MeshCore (BLE + USB + Wi-Fi) sur le M5Stack Unit C6L, directement depuis votre navigateur.",
+    "intro.lead": "Installez ou mettez à jour le firmware compagnon MeshCore (BLE + USB + Wi-Fi + Grove) sur le M5Stack Unit C6L, directement depuis votre navigateur.",
     "intro.unofficial": "Build communautaire · non officiel",
 
     "fw.title": "Firmware",
@@ -134,6 +135,7 @@ export const STRINGS = {
     "qs.4": "Sélectionnez le port série dans la fenêtre du navigateur.",
     "qs.5": "Attendez le message de réussite. Ne débranchez pas pendant l'écriture.",
     "qs.download": "Non détecté ? Refaites l'étape 2 (appui de 2 s sur <strong>Reset</strong>), puis réessayez.",
+    "qs.grove": "<strong>Mode Grove (v1.19.1+) :</strong> le C6L peut servir de radio MeshCore à un appareil hôte, comme un M5Stack Tab5, via son port Grove (Réglages → Interfaces → Mode → Grove). <strong>⚠ Sécurité électrique :</strong> les signaux UART sont en 3,3&nbsp;V et ne tolèrent pas le 5&nbsp;V. Ne branchez pas l'USB-C quand le C6L est alimenté par le Grove : débranchez le câble Grove avant de flasher.",
 
     "st.download": "Téléchargement de {file}…",
     "st.verifyFile": "Vérification de l'intégrité du fichier (SHA-256)…",

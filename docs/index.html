@@ -69,7 +69,7 @@
       <img class="thumb" src="assets/unit-c6l-thumb.png" width="72" height="72" alt="" />
       <div>
         <h1 id="title">MeshCore C6L <span class="dim">— One-Click Flasher</span></h1>
-        <p class="lead" data-i18n="intro.lead">Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi) on the M5Stack Unit C6L, straight from your browser.</p>
+        <p class="lead" data-i18n="intro.lead">Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi + Grove) on the M5Stack Unit C6L, straight from your browser.</p>
         <ul class="chips" aria-label="Hardware">
           <li class="chip mono">ESP32-C6</li>
           <li class="chip mono">SX1262 LoRa</li>
@@ -163,6 +163,7 @@
           <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
         </ol>
         <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.</span></p>
+        <p class="hint hint-grove"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.grove"><strong>Grove mode (v1.19.1+):</strong> the C6L can be the MeshCore radio of a host such as an M5Stack Tab5 through its Grove port (Settings → Interfaces → Mode → Grove). <strong>⚠ Electrical safety:</strong> UART signals are 3.3&nbsp;V and not 5&nbsp;V tolerant. Do not connect USB-C while the C6L is powered through Grove: unplug the Grove cable before flashing.</span></p>
       </section>
     </div>
 
