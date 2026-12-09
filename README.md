@@ -274,10 +274,24 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 | Yellow | GPIO 5 = **TX** | host **RX** |
 | White | GPIO 4 = **RX** | host **TX** |
 
+> [!CAUTION]
+> **⚠ IMPORTANT — ELECTRICAL SAFETY**
+>
+> 🔌 **UART signals use 3.3 V logic and are not 5 V tolerant.**
+> A 5 V microcontroller (e.g. Arduino Uno) needs a level shifter.
+>
+> 🚫 **Do not connect USB-C simultaneously when the Unit C6L is powered through the Grove port.**
+
+> [!CAUTION]
+> **⚠ IMPORTANT — SÉCURITÉ ÉLECTRIQUE**
+>
+> 🔌 **Les signaux UART sont en logique 3,3 V et ne tolèrent pas le 5 V.**
+> Un microcontrôleur 5 V (par ex. Arduino Uno) nécessite un adaptateur de niveau.
+>
+> 🚫 **Ne branchez pas l'USB-C en même temps lorsque l'Unit C6L est alimentée par le port Grove.**
+
 - Serial settings: **115200 baud, 8N1**, no flow control.
-- Logic level is **3.3 V** (not 5 V tolerant). A 5 V microcontroller needs a level shifter.
 - With an M5Stack Tab5, a standard Grove cable links C6L G5 ↔ Tab5 G53 and C6L G4 ↔ Tab5 G54, so the Tab5 opens a UART with RX = G53, TX = G54 (instead of the default I²C on that port).
-- The host powers the C6L through the red wire: do not plug the C6L's USB-C at the same time.
 - Enable it with **Settings → Interfaces → Mode → Grove** (the device reboots). **USB Debug** still keeps USB/CDC active alongside it.
 
 ## Backup & recovery
