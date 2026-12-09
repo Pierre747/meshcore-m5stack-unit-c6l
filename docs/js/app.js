@@ -2,6 +2,7 @@
 import { setLang, getLang, t, tText } from "./i18n.js";
 import { initTheme } from "./theme.js";
 import { flash, isSupported, FlashError } from "./flasher.js";
+import { initCounter, countFlash, relabelCounter } from "./counter.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { releases: [], channel: "stable", selected: null, busy: false, lastStatus: null };
@@ -191,6 +192,7 @@ async function run(mode) {
     });
     setProgress(100);
     setStatus(mode === "update" ? "st.doneUpdate" : "st.doneFresh", { version: release.tag }, "ok");
+    countFlash(); // only reached after the MD5 read-back matched
   } catch (e) {
     console.error(e);
     if (e instanceof FlashError) {
@@ -227,6 +229,7 @@ function init() {
 
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
     setLang(b.dataset.lang);
+    relabelCounter();
     if (state.selected) { renderSelect(); renderDetails(); }
     const err = $("fw-error");
     if (!err.hidden) err.innerHTML = t("fw.loadError", { error: err.dataset.error });
@@ -257,6 +260,7 @@ function init() {
   if (!isSupported()) $("unsupported").hidden = false;
   updateButtons();
   loadReleases();
+  initCounter();
 }
 
 init();
