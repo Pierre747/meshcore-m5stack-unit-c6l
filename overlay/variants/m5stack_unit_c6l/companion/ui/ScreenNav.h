@@ -30,7 +30,7 @@ enum class C6lScreen : uint8_t {
   LoRaSettings,  // Settings → LoRa
   PresetList,
   PathHash,
-  ModeSetup,  // first-boot companion Mode (BLE/USB/WiFi)
+  ModeSetup,  // first-boot companion Mode (BLE/USB/WiFi/Grove)
 };
 
 enum class ModalKind : uint8_t {
@@ -83,8 +83,12 @@ static const char* C6L_HASH_LABELS[3] = {
 static const char* c6lSerialModeLabel(uint8_t mode) {
   if (mode == 1) return "USB";
   if (mode == 2) return "WiFi";
+  if (mode == 3) return "Grove";
   return "BLE";
 }
+
+/** Mode pick-list labels (BLE/USB/WiFi[/Grove]); count = C6L_SERIAL_MODE_COUNT. */
+static const char* C6L_SERIAL_MODE_ITEMS[4] = {"BLE", "USB", "WiFi", "Grove"};
 
 
 /**
@@ -129,7 +133,7 @@ public:
     flash_active = false;
     modal = ModalKind::PickMode;
     modal_cursor = (int)ui.serial_mode;
-    if (modal_cursor < 0 || modal_cursor > 2) modal_cursor = 0;
+    if (modal_cursor < 0 || modal_cursor > C6L_SERIAL_MODE_MAX) modal_cursor = 0;
   }
 
   void openPickUsbDbg(UiPrefs& ui) {
@@ -658,7 +662,7 @@ public:
 
     if (modal == ModalKind::PickMode) {
       if (!select) {
-        modal_cursor = (modal_cursor + 1) % 3;
+        modal_cursor = (modal_cursor + 1) % C6L_SERIAL_MODE_COUNT;
         return false;
       }
       ui.serial_mode = (uint8_t)modal_cursor;
@@ -997,7 +1001,7 @@ public:
 
     if (screen == C6lScreen::ModeSetup) {
       if (!select) {
-        mode_cursor = (mode_cursor + 1) % 3;
+        mode_cursor = (mode_cursor + 1) % C6L_SERIAL_MODE_COUNT;
         return false;
       }
       if (applied_mode) *applied_mode = true;
@@ -1059,8 +1063,8 @@ public:
         TinyListDraw::drawBorderedOverlay(d, "Reset all? double=OK hold=back");
         break;
       case ModalKind::PickMode: {
-        static const char* items[3] = {"BLE", "USB", "WiFi"};
-        TinyListDraw::drawBorderedPickList(d, items, 3, modal_cursor, lit);
+        TinyListDraw::drawBorderedPickList(d, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT,
+                                           modal_cursor, lit);
         break;
       }
       case ModalKind::PickUsbDbg: {
@@ -1390,8 +1394,7 @@ public:
     }
 
     if (screen == C6lScreen::ModeSetup) {
-      static const char* items[3] = {"BLE", "USB", "WiFi"};
-      TinyListDraw::renderList(d, items, 3, mode_cursor,
+      TinyListDraw::renderList(d, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT, mode_cursor,
                                TinyListDraw::MAX_ROWS, lit);
       return;
     }
