@@ -104,7 +104,7 @@ Sur le C6L : **Settings → Interfaces → Mode → Grove**. La liaison tourne �
 
 ### 📚 Envie de tous les détails ?
 
-Menus, réglages radio, Wi-Fi, sauvegarde, compilation : tout est dans la **[Documentation](https://pierre747.github.io/meshcore-m5stack-unit-c6l/documentation/)** (en anglais, aussi lisible [sur GitHub](DOCUMENTATION.md)).
+Menus, réglages radio, Wi-Fi, sauvegarde, compilation : tout est dans la **[Documentation en français](https://pierre747.github.io/meshcore-m5stack-unit-c6l/documentation/fr/)** (aussi lisible [sur GitHub](DOCUMENTATION.fr.md)).
 
 ---
 
