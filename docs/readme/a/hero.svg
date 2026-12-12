@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img" aria-label="MeshCore for M5Stack Unit C6L">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b8891c"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#a87a12"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0f1f"/><stop offset="1" stop-color="#1a1240"/></linearGradient>
+    <linearGradient id="neon" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <style>
+    .edge{fill:none;stroke:url(#neon);stroke-width:1.6;stroke-opacity:.55;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s ease-out forwards}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    .node{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.6,.6,1) forwards, breathe 3s 1.5s ease-in-out infinite}
+    @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+    @keyframes breathe{50%{opacity:.65}}
+    .ring{fill:none;stroke:#22d3ee;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite;opacity:0}
+    @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+    .typing{animation:flick 4s steps(1) infinite}
+    @keyframes flick{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.2}52%{opacity:1}}
+    .chip{animation:chip 2s ease-in-out infinite}
+    @keyframes chip{0%,100%{opacity:.75}50%{opacity:1}}
+    .title{animation:hue 6s ease-in-out infinite alternate}
+    @keyframes hue{to{filter:hue-rotate(40deg)}}
+  </style>
+  <rect width="900" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="900" height="320" rx="20" fill="url(#grid)"/>
+  <g transform="translate(141 46)">
+    <circle class="ring" r="18"/><circle class="ring" r="18" style="animation-delay:.8s"/><circle class="ring" r="18" style="animation-delay:1.6s"/>
+  </g>
+  <g transform="translate(92 56)">
+  <g>
+    <!-- SMA antenna connectors -->
+    <g fill="url(#gold)" stroke="#7a5b12" stroke-width="1">
+      <rect x="20" y="0" width="16" height="30" rx="3"/>
+      <rect x="64" y="0" width="16" height="30" rx="3"/>
+    </g>
+    <g stroke="#9c7618" stroke-width="1.2" opacity=".7">
+      <path d="M20 7h16M20 12h16M20 17h16M64 7h16M64 12h16M64 17h16"/>
+    </g>
+    <!-- side reset button (left) -->
+    <rect x="-5" y="146" width="8" height="20" rx="2" fill="#5b6270"/>
+    <!-- body -->
+    <rect x="0" y="24" width="100" height="208" rx="14" fill="#2f333a" stroke="#4a505a" stroke-width="1.5"/>
+    <rect x="3" y="27" width="94" height="202" rx="12" fill="none" stroke="#ffffff10"/>
+    <!-- label -->
+    <rect x="12" y="36" width="76" height="40" rx="3" fill="#f4f6f8"/>
+    <text x="17" y="54" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="800" fill="#16181d">UNIT-<tspan fill="#e0399b">C6</tspan><tspan fill="#1aa7d8">L</tspan></text>
+    <rect x="17" y="60" width="44" height="10" rx="1" fill="#3b3f46"/>
+    <text x="20" y="68" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="8" fill="#fff">868-923</text>
+    <!-- OLED -->
+    <rect x="24" y="88" width="52" height="44" rx="4" fill="#07090d" stroke="#555c66"/>
+    <text class="typing" x="50" y="114" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="9.5" font-weight="800" letter-spacing=".4" fill="#5ee7f5" filter="url(#glow)">MESHCORE</text>
+    <!-- user button -->
+    <rect x="30" y="146" width="40" height="28" rx="5" fill="#262a30" stroke="#59606b"/>
+    <path d="M38 160h24" stroke="#6b7380" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="22" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
+    <circle cx="78" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
+    <!-- Grove port -->
+    <rect x="34" y="210" width="32" height="22" rx="2" fill="#f1f1ee" stroke="#c9c9c2"/>
+    <rect x="40" y="216" width="20" height="10" rx="1" fill="#d6d6cf"/>
+  </g></g>
+  <g font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif">
+    <text class="title" x="258" y="128" font-size="66" font-weight="900" fill="url(#neon)" letter-spacing="-1">MeshCore</text>
+    <text x="262" y="170" font-size="26" font-weight="600" fill="#e2e8f0">for M5Stack Unit C6L</text>
+    <text x="262" y="197" font-size="15" fill="#94a3b8">One firmware · off-grid LoRa messaging</text>
+  </g>
+  <g class="chip" style="animation-delay:0.0s"><rect x="262" y="212" width="44" height="28" rx="14" fill="#ffffff0d" stroke="url(#neon)" stroke-width="1.5"/><text x="284.0" y="231" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">BLE</text></g><g class="chip" style="animation-delay:0.5s"><rect x="316" y="212" width="44" height="28" rx="14" fill="#ffffff0d" stroke="url(#neon)" stroke-width="1.5"/><text x="338.0" y="231" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">USB</text></g><g class="chip" style="animation-delay:1.0s"><rect x="370" y="212" width="64" height="28" rx="14" fill="#ffffff0d" stroke="url(#neon)" stroke-width="1.5"/><text x="402.0" y="231" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Wi-Fi</text></g><g class="chip" style="animation-delay:1.5s"><rect x="444" y="212" width="64" height="28" rx="14" fill="#ffffff0d" stroke="url(#neon)" stroke-width="1.5"/><text x="476.0" y="231" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Grove</text></g>
+  <path class="edge" style="animation-delay:0.00s" d="M620 70L740 52" pathLength="1"/><path class="edge" style="animation-delay:0.15s" d="M740 52L852 110" pathLength="1"/><path class="edge" style="animation-delay:0.30s" d="M620 70L700 160" pathLength="1"/><path class="edge" style="animation-delay:0.45s" d="M740 52L700 160" pathLength="1"/><path class="edge" style="animation-delay:0.60s" d="M700 160L820 220" pathLength="1"/><path class="edge" style="animation-delay:0.75s" d="M852 110L820 220" pathLength="1"/><path class="edge" style="animation-delay:0.90s" d="M700 160L640 255" pathLength="1"/><path class="edge" style="animation-delay:1.05s" d="M640 255L560 150" pathLength="1"/><path class="edge" style="animation-delay:1.20s" d="M620 70L560 150" pathLength="1"/><path class="edge" style="animation-delay:1.35s" d="M820 220L760 290" pathLength="1"/><path class="edge" style="animation-delay:1.50s" d="M640 255L760 290" pathLength="1"/>
+  <circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="1.80s;p0.end+2.2s" id="p0" path="M620 70L740 52" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="1.80s;p0.end+2.2s"/></circle><circle r="3.5" fill="#f472b6" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="2.35s;p1.end+2.9s" id="p1" path="M740 52L852 110" keyPoints="1;0" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="2.35s;p1.end+2.9s"/></circle><circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="2.90s;p2.end+3.6s" id="p2" path="M620 70L700 160" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="2.90s;p2.end+3.6s"/></circle><circle r="3.5" fill="#f472b6" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="3.45s;p3.end+2.2s" id="p3" path="M740 52L700 160" keyPoints="1;0" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="3.45s;p3.end+2.2s"/></circle><circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="4.00s;p4.end+2.9s" id="p4" path="M700 160L820 220" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="4.00s;p4.end+2.9s"/></circle><circle r="3.5" fill="#f472b6" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="4.55s;p5.end+3.6s" id="p5" path="M852 110L820 220" keyPoints="1;0" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="4.55s;p5.end+3.6s"/></circle><circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="5.10s;p6.end+2.2s" id="p6" path="M700 160L640 255" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="5.10s;p6.end+2.2s"/></circle><circle r="3.5" fill="#f472b6" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="5.65s;p7.end+2.9s" id="p7" path="M640 255L560 150" keyPoints="1;0" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="5.65s;p7.end+2.9s"/></circle><circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="6.20s;p8.end+3.6s" id="p8" path="M620 70L560 150" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="6.20s;p8.end+3.6s"/></circle><circle r="3.5" fill="#f472b6" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="6.75s;p9.end+2.2s" id="p9" path="M820 220L760 290" keyPoints="1;0" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="6.75s;p9.end+2.2s"/></circle><circle r="3.5" fill="#22d3ee" filter="url(#glow)" opacity="0"><animateMotion dur="1.6s" begin="7.30s;p10.end+2.9s" id="p10" path="M640 255L760 290" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="7.30s;p10.end+2.9s"/></circle>
+  <g class="node" style="animation-delay:0.20s"><circle cx="620" cy="70" r="16" fill="#22d3ee" opacity=".12"/><circle cx="620" cy="70" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.32s"><circle cx="740" cy="52" r="16" fill="#22d3ee" opacity=".12"/><circle cx="740" cy="52" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.44s"><circle cx="852" cy="110" r="16" fill="#22d3ee" opacity=".12"/><circle cx="852" cy="110" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.56s"><circle cx="700" cy="160" r="16" fill="#22d3ee" opacity=".12"/><circle cx="700" cy="160" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.68s"><circle cx="820" cy="220" r="16" fill="#22d3ee" opacity=".12"/><circle cx="820" cy="220" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.80s"><circle cx="640" cy="255" r="16" fill="#22d3ee" opacity=".12"/><circle cx="640" cy="255" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:0.92s"><circle cx="560" cy="150" r="16" fill="#22d3ee" opacity=".12"/><circle cx="560" cy="150" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g><g class="node" style="animation-delay:1.04s"><circle cx="760" cy="290" r="16" fill="#22d3ee" opacity=".12"/><circle cx="760" cy="290" r="6" fill="#0a0f1f" stroke="#22d3ee" stroke-width="2.5"/></g>
+</svg>

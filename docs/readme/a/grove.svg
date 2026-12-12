@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-label="Grove cable between the Unit C6L and an M5Stack Tab5">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b8891c"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#a87a12"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0f1f"/><stop offset="1" stop-color="#1a1240"/></linearGradient>
+    <linearGradient id="neon" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <style>
+    .wire{fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:wire 8s ease-in-out infinite}
+    @keyframes wire{0%,10%{stroke-dashoffset:1;opacity:1}36%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+    .plugA{animation:plugA 8s ease-in-out infinite}
+    @keyframes plugA{0%{transform:translateY(34px);opacity:0}4%{opacity:1}10%,92%{transform:none;opacity:1}100%{opacity:0}}
+    .plugB{opacity:0;animation:plugB 8s ease-in-out infinite}
+    @keyframes plugB{0%,35%{transform:translateY(30px);opacity:0}36%{opacity:1}42%,92%{transform:none;opacity:1}100%{opacity:0}}
+    .spark{opacity:0;transform-box:fill-box;transform-origin:center;animation:spark 8s ease-out infinite}
+    @keyframes spark{0%,41%{opacity:0;transform:scale(.3)}43%{opacity:1}50%,100%{opacity:0;transform:scale(2.2)}}
+    .status{animation:status 8s steps(1) infinite}
+    @keyframes status{0%,42%{fill:#f59e0b}43%,100%{fill:#34d399}}
+    .stxt1{animation:s1 8s steps(1) infinite}.stxt2{animation:s2 8s steps(1) infinite}
+    @keyframes s1{0%,42%{opacity:1}43%,100%{opacity:0}}
+    @keyframes s2{0%,42%{opacity:0}43%,100%{opacity:1}}
+    .bub{opacity:0;animation-duration:8s;animation-iteration-count:infinite}
+    @keyframes b0{0%,52%{opacity:0;transform:translateY(8px)}56%,93%{opacity:1;transform:none}100%{opacity:0}}@keyframes b1{0%,62%{opacity:0;transform:translateY(8px)}66%,93%{opacity:1;transform:none}100%{opacity:0}}@keyframes b2{0%,72%{opacity:0;transform:translateY(8px)}76%,93%{opacity:1;transform:none}100%{opacity:0}}
+    .led{animation:led .5s steps(1) infinite}@keyframes led{50%{opacity:.2}}
+  </style>
+  <rect width="900" height="380" rx="20" fill="url(#bg)"/>
+  <rect width="900" height="380" rx="20" fill="url(#grid)"/>
+
+  <!-- Tab5 (stylised) -->
+  <g>
+    <rect x="410" y="40" width="440" height="262" rx="20" fill="#1f232a" stroke="#4a505a" stroke-width="2"/>
+    <rect x="428" y="56" width="404" height="230" rx="8" fill="#0d1222"/>
+    <rect x="428" y="56" width="404" height="34" rx="8" fill="#151b33"/>
+    <circle class="status" cx="448" cy="73" r="6"/>
+    <text x="462" y="78" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">MeshCore</text>
+    <text class="stxt1" x="814" y="78" text-anchor="end" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" fill="#fbbf24">waiting for Grove…</text>
+    <text class="stxt2" x="814" y="78" text-anchor="end" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" fill="#34d399">UART 115200 · connected</text>
+    <g class="bub" style="animation-name:b0"><rect x="520" y="110" width="150" height="28" rx="12" fill="#22d3ee33" stroke="#ffffff22"/><text x="532" y="129" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#e2e8f0">Hello mesh!</text></g><g class="bub" style="animation-name:b1"><rect x="600" y="150" width="170" height="28" rx="12" fill="#f472b633" stroke="#ffffff22"/><text x="612" y="169" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#e2e8f0">Node C6L online</text></g><g class="bub" style="animation-name:b2"><rect x="520" y="190" width="140" height="28" rx="12" fill="#22d3ee33" stroke="#ffffff22"/><text x="532" y="209" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#e2e8f0">73 de Tab5</text></g>
+    <text x="630" y="326" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#94a3b8">M5Stack Tab5 · Port A</text>
+    <rect x="460" y="300" width="36" height="12" rx="2" fill="#f1f1ee" stroke="#c9c9c2"/>
+  </g>
+
+  <!-- C6L -->
+  <g transform="translate(100 40)">
+  <g>
+    <!-- SMA antenna connectors -->
+    <g fill="url(#gold)" stroke="#7a5b12" stroke-width="1">
+      <rect x="20" y="0" width="16" height="30" rx="3"/>
+      <rect x="64" y="0" width="16" height="30" rx="3"/>
+    </g>
+    <g stroke="#9c7618" stroke-width="1.2" opacity=".7">
+      <path d="M20 7h16M20 12h16M20 17h16M64 7h16M64 12h16M64 17h16"/>
+    </g>
+    <!-- side reset button (left) -->
+    <rect x="-5" y="146" width="8" height="20" rx="2" fill="#5b6270"/>
+    <!-- body -->
+    <rect x="0" y="24" width="100" height="208" rx="14" fill="#2f333a" stroke="#4a505a" stroke-width="1.5"/>
+    <rect x="3" y="27" width="94" height="202" rx="12" fill="none" stroke="#ffffff10"/>
+    <!-- label -->
+    <rect x="12" y="36" width="76" height="40" rx="3" fill="#f4f6f8"/>
+    <text x="17" y="54" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="800" fill="#16181d">UNIT-<tspan fill="#e0399b">C6</tspan><tspan fill="#1aa7d8">L</tspan></text>
+    <rect x="17" y="60" width="44" height="10" rx="1" fill="#3b3f46"/>
+    <text x="20" y="68" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="8" fill="#fff">868-923</text>
+    <!-- OLED -->
+    <rect x="24" y="88" width="52" height="44" rx="4" fill="#07090d" stroke="#555c66"/>
+    <text x="50" y="114" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="9" font-weight="800" fill="#5ee7f5">GROVE</text><circle class="led" cx="50" cy="123" r="2.2" fill="#34d399"/>
+    <!-- user button -->
+    <rect x="30" y="146" width="40" height="28" rx="5" fill="#262a30" stroke="#59606b"/>
+    <path d="M38 160h24" stroke="#6b7380" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="22" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
+    <circle cx="78" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
+    <!-- Grove port -->
+    <rect x="34" y="210" width="32" height="22" rx="2" fill="#f1f1ee" stroke="#c9c9c2"/>
+    <rect x="40" y="216" width="20" height="10" rx="1" fill="#d6d6cf"/>
+  </g></g>
+  <text x="150" y="30" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#94a3b8">Unit C6L</text>
+
+  <!-- cable: concentric strokes = the 4 Grove wires -->
+  <g>
+    <path class="wire" d="M150 284C150 352 478 352 478 314" pathLength="1" stroke="#111" stroke-width="14"/>
+    <path class="wire" d="M150 284C150 352 478 352 478 314" pathLength="1" stroke="#ef4444" stroke-width="10"/>
+    <path class="wire" d="M150 284C150 352 478 352 478 314" pathLength="1" stroke="#facc15" stroke-width="6"/>
+    <path class="wire" d="M150 284C150 352 478 352 478 314" pathLength="1" stroke="#f8fafc" stroke-width="2.5"/>
+  </g>
+  <g class="plugA"><rect x="136" y="270" width="28" height="18" rx="3" fill="#fafaf7" stroke="#bdbdb5"/></g>
+  <g class="plugB"><rect x="464" y="306" width="28" height="18" rx="3" fill="#fafaf7" stroke="#bdbdb5"/></g>
+  <circle class="spark" cx="150" cy="272" r="14" fill="none" stroke="#22d3ee" stroke-width="3"/>
+  <circle class="spark" cx="478" cy="308" r="14" fill="none" stroke="#f472b6" stroke-width="3"/>
+
+  <!-- data packets -->
+  <path id="cab" d="M150 284C150 352 478 352 478 314" fill="none"/>
+  <circle r="5" fill="#22d3ee" filter="url(#glow)"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;0;1;0;1;1" keyTimes="0;.45;.55;.551;.68;.681;.82;1" calcMode="linear"><mpath href="#cab"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.449;.45;.82;.821;1" dur="8s" repeatCount="indefinite"/></circle>
+  <circle r="5" fill="#f472b6" filter="url(#glow)"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="1;1;0;1;0;1;1" keyTimes="0;.5;.6;.601;.74;.741;1" calcMode="linear"><mpath href="#cab"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.499;.5;.88;.881;1" dur="8s" repeatCount="indefinite"/></circle>
+
+  <!-- legend -->
+  <g font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" fill="#cbd5e1">
+    <circle cx="246" cy="366" r="6" fill="#111" stroke="#666"/><text x="258" y="371">GND</text>
+    <circle cx="316" cy="366" r="6" fill="#ef4444"/><text x="328" y="371">5V</text>
+    <circle cx="372" cy="366" r="6" fill="#facc15"/><text x="384" y="371">G5 TX → RX</text>
+    <circle cx="488" cy="366" r="6" fill="#f8fafc"/><text x="500" y="371">G4 RX ← TX</text>
+  </g>
+</svg>
