@@ -19,7 +19,7 @@ function setLinks(repo) {
   const base = `https://github.com/${repo}`;
   const links = {
     repo: base,
-    docs: `${base}#readme`,
+    docs: "documentation/",
     releases: `${base}/releases`,
     issues: `${base}/issues/new`,
     license: `${base}/blob/main/LICENSE`,

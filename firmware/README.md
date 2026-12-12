@@ -12,4 +12,4 @@ Hybrid **companion** only (BLE + USB + Wi-Fi Mode in one image). Same files as t
 
 Easiest: the [web flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/). Command line: [`../scripts/flash.sh`](../scripts/flash.sh). Always use `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`.
 
-**Wi-Fi:** no SSID is baked in. Since MeshCore 1.19, set it at runtime from the companion CLI (`set wifi.ssid …`, `set wifi.pwd …`), no rebuild needed. See the main [README](../README.md#wi-fi-configuration).
+**Wi-Fi:** no SSID is baked in. Since MeshCore 1.19, set it at runtime from the companion CLI (`set wifi.ssid …`, `set wifi.pwd …`), no rebuild needed. See the main [README](../DOCUMENTATION.md#wi-fi-configuration).

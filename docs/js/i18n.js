@@ -93,7 +93,7 @@ export const STRINGS = {
     "ts.recover.q": "Recovering a bricked device",
     "ts.recover.a": "Enter download mode and run <strong>Fresh install / Recovery</strong>. It rewrites the bootloader, partition table and app. Afterwards restore your identity from a backup (MeshCore app → export / import private key).",
     "ts.more": "Advanced procedures (command line, esptool, rebuilding):",
-    "ts.readme": "README",
+    "ts.readme": "Documentation",
 
     "foot.releases": "Releases",
     "foot.issue": "Report an issue",
@@ -192,7 +192,7 @@ export const STRINGS = {
     "ts.recover.q": "Récupérer un appareil bloqué",
     "ts.recover.a": "Passez en mode téléchargement et lancez <strong>Installation complète / Récupération</strong>. Elle réécrit le bootloader, la table de partitions et l'application. Restaurez ensuite votre identité depuis une sauvegarde (appli MeshCore → export / import de la clé privée).",
     "ts.more": "Procédures avancées (ligne de commande, esptool, recompilation) :",
-    "ts.readme": "README",
+    "ts.readme": "Documentation",
 
     "foot.releases": "Releases",
     "foot.issue": "Signaler un problème",

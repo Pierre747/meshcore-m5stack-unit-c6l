@@ -27,6 +27,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/build_site_data.py --repo "$GITHUB_REPOSITORY" --out docs/firmware
+      # Full documentation page of the site, generated from DOCUMENTATION.md.
+      - name: Build the documentation page
+        run: |
+          pip install --quiet markdown==3.7 pymdown-extensions==10.12
+          python3 scripts/build_docs_page.py --repo "$GITHUB_REPOSITORY"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
