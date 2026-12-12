@@ -1,5 +1,7 @@
 # MeshCore for M5Stack Unit C6L: documentation
 
+*[Version française](DOCUMENTATION.fr.md)*
+
 Everything about the community MeshCore firmware for the [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L): installation, OLED menus, radio and Wi-Fi settings, Grove mode, backup, architecture and building from source.
 
 Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the Unit C6L (ESP32-C6 + SX1262) on [MeshCore](https://github.com/meshcore-dev/MeshCore). One image does **BLE + USB + Wi-Fi + Grove** (pick the Mode on the OLED). This repository does **not** vendor MeshCore's source tree.
@@ -293,8 +295,8 @@ overlay/
     target.cpp/.h      radio + board objects
     companion/         UITask + ui/ (ScreenNav, gestures, presets, message ring, LED)
 patches/               small hooks applied to MeshCore with git apply
-scripts/               setup-and-build.sh, flash.sh, build_site_data.py, gen-ux-mockups.py
-docs/                  the web flasher (GitHub Pages)
+scripts/               setup-and-build.sh, flash.sh, build_site_data.py, build_docs_page.py, gen-ux-mockups.py
+docs/                  the web flasher site and this documentation (GitHub Pages)
 firmware/              current release images for flash.sh
 ```
 
@@ -302,12 +304,13 @@ firmware/              current release images for flash.sh
 
 **Release pipeline (GitHub Actions):** `release.yml` builds on every push and PR. On a `v*` tag it publishes the Release with both images and `firmware-metadata.json`, then triggers `pages.yml`.
 
-**Web flasher:** `pages.yml` runs `scripts/build_site_data.py`, which downloads the last 10 Releases, validates them (ESP32-C6 image, merged image contains the app, partition table fits 4 MB, app fits `app0`, embedded version matches the tag, SHA-256 matches `firmware-metadata.json` when present), and writes `docs/firmware/releases.json`. The static site (`docs/index.html`, `docs/css/`, `docs/js/`) reads that file; no version number is written by hand. Flashing uses a vendored copy of [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0) in `docs/vendor/`.
+**Web flasher:** `pages.yml` runs `scripts/build_site_data.py`, which downloads the last 10 Releases, validates them (ESP32-C6 image, merged image contains the app, partition table fits 4 MB, app fits `app0`, embedded version matches the tag, SHA-256 matches `firmware-metadata.json` when present), and writes `docs/firmware/releases.json`. The static site (`docs/index.html`, `docs/css/`, `docs/js/`) reads that file; no version number is written by hand. Flashing uses a vendored copy of [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0) in `docs/vendor/`. `pages.yml` also renders this documentation with `scripts/build_docs_page.py`, from `DOCUMENTATION.md` and its French version `DOCUMENTATION.fr.md` (keep both in step).
 
 Preview the site locally:
 
 ```bash
 python3 scripts/build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs/firmware   # needs gh auth
+python3 scripts/build_docs_page.py   # needs: pip install markdown pymdown-extensions
 python3 -m http.server -d docs 8000   # open http://localhost:8000 in Chrome
 ```
 
