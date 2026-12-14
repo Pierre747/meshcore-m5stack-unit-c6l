@@ -13,6 +13,27 @@ and keep both languages in step (same sections, same order).
 
 Relative links to repository files become GitHub links; images under docs/
 are served from the site itself. GitHub alerts (> [!NOTE] …) become callouts.
+
+Console commands: put one block per operating system between two markers,
+each under a bold label (Windows, macOS or Linux, the shell in brackets).
+GitHub shows the labelled blocks one after the other; the site turns them
+into a Windows / macOS / Linux switch, shared by all blocks and remembered
+(localStorage "c6l-os", default: the visitor's system).
+
+    <!-- os-tabs -->
+    **Windows** (PowerShell)
+
+    ```powershell
+    ...
+    ```
+
+    **macOS** (Terminal, zsh)
+    ...
+    **Linux** (bash)
+    ...
+    <!-- /os-tabs -->
+
+Every code block gets a Copy button.
 """
 from __future__ import annotations
 
@@ -36,11 +57,11 @@ ALERTS = {
 UI = {
     "en": {"title": "Documentation", "desc": "Full documentation of the community MeshCore firmware for the M5Stack Unit C6L.",
            "skip": "Skip to content", "contents": "Contents", "want": "I want to…", "more": "More", "top": "Back to top",
-           "theme": "Toggle theme", "lang": "Language",
+           "theme": "Toggle theme", "lang": "Language", "os": "Operating system", "copy": "Copy", "copied": "Copied",
            "foot": 'This page is generated from <a href="{src_url}">{src}</a>. Community project, not affiliated with MeshCore, M5Stack or Espressif.'},
     "fr": {"title": "Documentation", "desc": "Documentation complète du firmware communautaire MeshCore pour le M5Stack Unit C6L.",
            "skip": "Aller au contenu", "contents": "Sommaire", "want": "Je veux…", "more": "Autres", "top": "Revenir en haut",
-           "theme": "Changer de thème", "lang": "Langue",
+           "theme": "Changer de thème", "lang": "Langue", "os": "Système d'exploitation", "copy": "Copier", "copied": "Copié",
            "foot": 'Cette page est générée à partir de <a href="{src_url}">{src}</a>. Projet communautaire, non affilié à MeshCore, M5Stack ou Espressif.'},
 }
 
@@ -64,6 +85,34 @@ def fix_links(body: str, repo: str, branch: str, root: str) -> str:
             return f'{attr}="https://raw.githubusercontent.com/{repo}/{branch}/{url}"'
         return f'{attr}="https://github.com/{repo}/{kind}/{branch}/{url}"'
     return re.sub(r'(href|src)="([^"]+)"', repl, body)
+
+
+OS_NAMES = {"windows": "Windows", "macos": "macOS", "linux": "Linux"}
+OS_BLOCK = re.compile(r"^<!-- os-tabs -->\n(.*?)\n<!-- /os-tabs -->$", re.S | re.M)
+OS_LABEL = re.compile(r"^\*\*(Windows|macOS|Linux)\*\*[ \t]*(?:\((.*)\))?[ \t]*$", re.M)
+
+
+def os_tabs(text: str, lang: str) -> tuple[str, dict[str, str]]:
+    """Replace each <!-- os-tabs --> block with a placeholder; return the HTML to put back."""
+    blocks: dict[str, str] = {}
+
+    def repl(m: re.Match) -> str:
+        parts = OS_LABEL.split(m.group(1))  # [before, name, shell, content, name, shell, content, ...]
+        panels = [(parts[i].lower(), parts[i + 1] or "", parts[i + 2]) for i in range(1, len(parts), 3)]
+        if parts[0].strip() or [p[0] for p in panels] != list(OS_NAMES):
+            raise SystemExit("os-tabs block needs exactly **Windows**, **macOS**, **Linux** labels, in that order:\n" + m.group(0)[:300])
+        buttons = "".join(f'<button type="button" class="seg-btn" data-os="{key}" aria-pressed="false">{OS_NAMES[key]}</button>'
+                          for key, _, _ in panels)
+        out = [f'<div class="os-tabs"><div class="seg os-seg" role="group" aria-label="{html.escape(UI[lang]["os"])}">{buttons}</div>']
+        for key, shell, content in panels:
+            inner = markdown.markdown(content.strip(), extensions=["extra", "pymdownx.superfences"])
+            label = html.escape(OS_NAMES[key] + (f" · {shell}" if shell else ""))
+            out.append(f'<div class="os-panel" data-os="{key}"><p class="os-label">{label}</p>{inner}</div>')
+        out.append("</div>")
+        token = f"C6LOSTABS{len(blocks)}X"
+        blocks[token] = "".join(out)
+        return token
+    return OS_BLOCK.sub(repl, text), blocks
 
 
 def fix_alerts(body: str, lang: str) -> str:
@@ -161,6 +210,14 @@ TEMPLATE = """<!DOCTYPE html>
       // Same language as the flasher (saved choice, else the browser language).
       if (l !== "en" && l !== "fr") l = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
       if (l !== "{lang}") location.replace(l === "fr" ? "{fr_href}" : "{en_href}");
+      // Operating system of the console commands: saved choice, else this computer's.
+      var o = null;
+      try { o = localStorage.getItem("c6l-os"); } catch (e) {}
+      if (o !== "windows" && o !== "macos" && o !== "linux") {
+        var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "").toLowerCase();
+        o = /mac|iphone|ipad/.test(p) ? "macos" : /win/.test(p) ? "windows" : "linux";
+      }
+      d.dataset.os = o;
     })();
   </script>
   <link rel="stylesheet" href="{root}css/site.css" />
@@ -223,6 +280,37 @@ TEMPLATE = """<!DOCTYPE html>
     document.querySelectorAll(".seg-btn[data-lang]").forEach(function (a) {
       a.addEventListener("click", function () { try { localStorage.setItem("c6l-lang", a.dataset.lang); } catch (e) {} });
     });
+    // Windows / macOS / Linux switch above the console commands: one choice for all blocks, remembered.
+    (function () {
+      var d = document.documentElement;
+      function show(os) {
+        d.dataset.os = os;
+        document.querySelectorAll(".os-seg .seg-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
+      }
+      document.querySelectorAll(".os-seg .seg-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var top = b.getBoundingClientRect().top;
+          show(b.dataset.os);
+          try { localStorage.setItem("c6l-os", b.dataset.os); } catch (e) {}
+          scrollBy(0, b.getBoundingClientRect().top - top);  // keep the clicked switch in place
+        });
+      });
+      show(d.dataset.os || "linux");
+    })();
+    // Copy button on every code block.
+    document.querySelectorAll(".doc pre").forEach(function (pre) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "copy-btn"; btn.textContent = "{ui_copy}";
+      btn.addEventListener("click", function () {
+        var text = pre.querySelector("code") ? pre.querySelector("code").innerText : pre.innerText;
+        function done() { btn.textContent = "{ui_copied}"; btn.classList.add("ok"); setTimeout(function () { btn.textContent = "{ui_copy}"; btn.classList.remove("ok"); }, 1500); }
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text.replace(/\\n$/, "")).then(done); return; }
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} ta.remove();
+      });
+      var box = document.createElement("div"); box.className = "codebox";
+      pre.parentNode.insertBefore(box, pre); box.appendChild(pre); box.appendChild(btn);
+    });
     // Highlight the section being read in the menu.
     (function () {
       var links = {};
@@ -260,7 +348,12 @@ def build(lang: str, repo: str, branch: str) -> None:
     text = re.sub(r"\n\n(?=> \[!)", "\n\n<!-- -->\n\n", text)
     # Markdown inside <details> (GitHub renders it).
     text = text.replace("<details>", '<details markdown="1">')
+    text, tab_blocks = os_tabs(text, lang)
     body = md.convert(text)
+    for token, block in tab_blocks.items():
+        body = body.replace(f"<p>{token}</p>", block)
+        if token in body:
+            raise SystemExit(f"os-tabs block not placed: {token}")
     # The "Version française / English version" line is for GitHub; the site has the EN / FR switch.
     body = re.sub(r'<p><em><a href="DOCUMENTATION(\.fr)?\.md">[^<]*</a></em></p>\s*', "", body, count=1)
     body = fix_alerts(fix_links(body, repo, branch, cfg["root"]), lang)
@@ -278,6 +371,7 @@ def build(lang: str, repo: str, branch: str) -> None:
         "en_on": str(lang == "en").lower(), "fr_on": str(lang == "fr").lower(),
         "ui_title": ui["title"], "ui_desc": ui["desc"], "ui_skip": ui["skip"], "ui_contents": ui["contents"],
         "ui_top": ui["top"], "ui_theme": ui["theme"], "ui_lang": ui["lang"],
+        "ui_copy": ui["copy"], "ui_copied": ui["copied"],
         "ui_foot": ui["foot"].format(src=cfg["src"], src_url=f"https://github.com/{repo}/blob/{branch}/{cfg['src']}"),
         "repo": html.escape(repo), "branch": html.escape(branch),
     }
