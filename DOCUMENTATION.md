@@ -74,11 +74,34 @@ Only needed if you do not use the web flasher:
 
 ### Flash with the script
 
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# flash.sh is a bash script: it does not run in PowerShell.
+# Get the firmware files, then use the web flasher (Chrome / Edge)
+# or the esptool commands below (Windows tab).
+# If git is missing: winget install --id Git.Git -e
+git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
+cd meshcore-m5stack-unit-c6l
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
+cd meshcore-m5stack-unit-c6l
+./scripts/flash.sh
+```
+
+**Linux** (bash)
+
 ```bash
 git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
 cd meshcore-m5stack-unit-c6l
 ./scripts/flash.sh
 ```
+<!-- /os-tabs -->
 
 Menu:
 
@@ -90,22 +113,80 @@ The script flashes the images found in `firmware/`. It runs on Linux and macOS (
 
 ### Manual flashing with esptool
 
-Always pass `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`. Replace `PORT` with your port (`/dev/ttyACM0`, `/dev/cu.usbmodem1101`, `COM5`…) and `vX.Y.Z` with the version.
+Always pass `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`. Replace the port of the examples (`COM5`, `/dev/cu.usbmodem1101`, `/dev/ttyACM0`) with yours and `vX.Y.Z` with the version. Run the commands from the cloned repository folder.
 
-```bash
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# Install esptool once (needs Python from python.org)
+py -m pip install --user esptool
+
+# List the serial ports (e.g. COM5)
+[System.IO.Ports.SerialPort]::GetPortNames()
+
 # Erase everything
-esptool --chip esp32c6 -p PORT erase-flash
+py -m esptool --chip esp32c6 -p COM5 erase-flash
 
 # Full install (merged image)
-esptool --chip esp32c6 -p PORT write-flash \
+py -m esptool --chip esp32c6 -p COM5 write-flash `
+  --flash-mode dio --flash-freq 80m --flash-size 4MB `
+  0x0 firmware\m5stack_unit_c6l_companion-vX.Y.Z-merged.bin
+
+# App-only update (keeps data)
+py -m esptool --chip esp32c6 -p COM5 write-flash `
+  --flash-mode dio --flash-freq 80m --flash-size 4MB `
+  0x10000 firmware\m5stack_unit_c6l_companion-vX.Y.Z.bin
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+# Install esptool once (Homebrew)
+brew install esptool
+
+# List the serial ports (e.g. /dev/cu.usbmodem1101)
+ls /dev/cu.usbmodem* /dev/cu.usbserial*
+
+# Erase everything
+esptool --chip esp32c6 -p /dev/cu.usbmodem1101 erase-flash
+
+# Full install (merged image)
+esptool --chip esp32c6 -p /dev/cu.usbmodem1101 write-flash \
   --flash-mode dio --flash-freq 80m --flash-size 4MB \
   0x0 firmware/m5stack_unit_c6l_companion-vX.Y.Z-merged.bin
 
 # App-only update (keeps data)
-esptool --chip esp32c6 -p PORT write-flash \
+esptool --chip esp32c6 -p /dev/cu.usbmodem1101 write-flash \
   --flash-mode dio --flash-freq 80m --flash-size 4MB \
   0x10000 firmware/m5stack_unit_c6l_companion-vX.Y.Z.bin
 ```
+
+**Linux** (bash)
+
+```bash
+# Install esptool once (Debian / Ubuntu: sudo apt install pipx first)
+pipx install esptool
+# Allow your user to open serial ports (once, then log out and back in)
+sudo usermod -aG dialout "$USER"
+
+# List the serial ports (e.g. /dev/ttyACM0)
+ls /dev/ttyACM* /dev/ttyUSB*
+
+# Erase everything
+esptool --chip esp32c6 -p /dev/ttyACM0 erase-flash
+
+# Full install (merged image)
+esptool --chip esp32c6 -p /dev/ttyACM0 write-flash \
+  --flash-mode dio --flash-freq 80m --flash-size 4MB \
+  0x0 firmware/m5stack_unit_c6l_companion-vX.Y.Z-merged.bin
+
+# App-only update (keeps data)
+esptool --chip esp32c6 -p /dev/ttyACM0 write-flash \
+  --flash-mode dio --flash-freq 80m --flash-size 4MB \
+  0x10000 firmware/m5stack_unit_c6l_companion-vX.Y.Z.bin
+```
+<!-- /os-tabs -->
 
 If the device boot-loops after an app-only update, flash the **merged** image at `0x0`.
 
@@ -308,11 +389,39 @@ firmware/              current release images for flash.sh
 
 Preview the site locally:
 
-```bash
-python3 scripts/build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs/firmware   # needs gh auth
-python3 scripts/build_docs_page.py   # needs: pip install markdown pymdown-extensions
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# Once: Python packages, and the GitHub CLI signed in (gh auth login)
+py -m pip install --user markdown==3.7 pymdown-extensions==10.12
+py scripts\build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs\firmware
+py scripts\build_docs_page.py
+py -m http.server -d docs 8000   # open http://localhost:8000 in Chrome
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+# Once: a virtual environment, and the GitHub CLI signed in (gh auth login)
+python3 -m venv .venv && source .venv/bin/activate
+pip install markdown==3.7 pymdown-extensions==10.12
+python3 scripts/build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs/firmware
+python3 scripts/build_docs_page.py
 python3 -m http.server -d docs 8000   # open http://localhost:8000 in Chrome
 ```
+
+**Linux** (bash)
+
+```bash
+# Once: a virtual environment, and the GitHub CLI signed in (gh auth login)
+python3 -m venv .venv && source .venv/bin/activate
+pip install markdown==3.7 pymdown-extensions==10.12
+python3 scripts/build_site_data.py --repo Pierre747/meshcore-m5stack-unit-c6l --out docs/firmware
+python3 scripts/build_docs_page.py
+python3 -m http.server -d docs 8000   # open http://localhost:8000 in Chrome
+```
+<!-- /os-tabs -->
 
 ## How it was done / what was used
 
@@ -329,9 +438,39 @@ This keeps board-specific (and AI-assisted) overlay work separate from MeshCore'
 
 ## Rebuild from source
 
-```bash
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# setup-and-build.sh needs bash, rsync and PlatformIO: build inside WSL (Ubuntu).
+wsl --install -d Ubuntu   # once, as administrator, then restart Windows
+wsl                       # opens the Ubuntu shell: then follow the Linux tab
+# The images land in firmware/, reachable from Windows under \\wsl$\Ubuntu\home\
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+# Once: tools (Homebrew) and the repository
+brew install git python platformio
+git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
+cd meshcore-m5stack-unit-c6l
+
 ./scripts/setup-and-build.sh
 ```
+
+**Linux** (bash, also inside WSL)
+
+```bash
+# Once: tools (Debian / Ubuntu) and the repository
+sudo apt install -y git python3 rsync pipx
+pipx install platformio && pipx ensurepath   # then open a new terminal
+git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
+cd meshcore-m5stack-unit-c6l
+
+./scripts/setup-and-build.sh
+```
+<!-- /os-tabs -->
 
 Needs `git`, `python3` and PlatformIO (`pio`); missing tools print install hints. The result goes to `firmware/` (and `out/`). Set `FIRMWARE_VERSION=vX.Y.Z` to control the public file names.
 
