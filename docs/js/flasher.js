@@ -107,7 +107,6 @@ export async function flash({ mode, release, status, progress, log }) {
   const transport = new Transport(port, false);
   const terminal = { clean() {}, writeLine: (l) => log(l), write: (l) => log(l) };
   let connected = false;
-  let boot = "unknown";
 
   try {
     // 3. Connect and identify the chip.
@@ -167,10 +166,21 @@ export async function flash({ mode, release, status, progress, log }) {
     log(`flash md5 ${md5}, expected ${file.md5}`);
     if (md5 !== file.md5) throw new FlashError("err.verify");
 
-    // 7. Reboot into the new firmware while esptool's transport is still open
-    //    (reopening the port toggles DTR/RTS and left the chip in download mode).
+    // 7. Reboot into the new firmware. esptool-js 0.7.1's hard_reset only
+    //    releases RTS, which never resets the ESP32-C6 through its
+    //    USB-Serial-JTAG, so we pulse it ourselves: DTR low, RTS high = reset.
+    //    Exactly the PR 18 sequence, the only one that rebooted on hardware:
+    //    no reading on the port afterwards and close it right away (keeping it
+    //    open, or reopening it, left the chip in DOWNLOAD mode).
     status("st.reset");
-    boot = await rebootAndWatch(transport, log);
+    try {
+      log("Hard resetting via RTS pulse (USB-Serial-JTAG)...");
+      await transport.setDTR(false);
+      await transport.setRTS(true);
+      await sleep(200);
+      await transport.setRTS(false);
+      await sleep(100);
+    } catch (e) { log(`reset: ${e.message || e}`); }
   } catch (e) {
     if (e instanceof FlashError) throw e;
     throw new FlashError(connected ? "err.generic" : "err.connect", { error: String(e && e.message || e) }, e);
@@ -178,48 +188,10 @@ export async function flash({ mode, release, status, progress, log }) {
     try { await transport.disconnect(); } catch (e) { /* already closed */ }
   }
 
-  return { boot }; // "app" | "download" | "unknown"
+  // Give the C6L a moment to start before announcing success.
+  log("port closed, device restarting");
+  await sleep(1500);
+  return { boot: "unknown" };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * esptool-js 0.7.1's after("hard_reset") only releases RTS, which never
- * resets the ESP32-C6 through its USB-Serial-JTAG. We pulse it like Python
- * esptool (DTR low so GPIO9 is not forced, RTS high = reset) and read the ROM
- * boot line from esptool's own receive buffer: the USB device stays
- * enumerated across this reset. If the chip comes back in DOWNLOAD mode we
- * pulse again, at most 3 times in all, so the whole step stays a few seconds.
- */
-async function rebootAndWatch(transport, log) {
-  const decoder = new TextDecoder();
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      transport.buffer = new Uint8Array(0);
-      log(`Hard resetting via RTS pulse (USB-Serial-JTAG)${attempt > 1 ? `, try ${attempt}` : ""}...`);
-      await transport.setDTR(false);
-      if (attempt > 1) await sleep(100);
-      await transport.setRTS(true);
-      await sleep(200);
-      await transport.setRTS(false);
-    } catch (e) {
-      log(`reset: ${e.message || e}`);
-      return "unknown";
-    }
-    // Wait for the ROM line "rst:0x15 (...),boot:0x.. (...)", at most 1.5 s.
-    let line = "";
-    const t0 = Date.now();
-    while (Date.now() - t0 < 1500) {
-      await sleep(100);
-      const m = decoder.decode(transport.buffer || new Uint8Array(0)).match(/rst:[^\r\n]*boot:0x[0-9a-f]+[^\r\n]*/i);
-      if (m) { line = m[0].trim(); break; }
-    }
-    if (line) log(line);
-    if (!/DOWNLOAD/i.test(line)) {
-      log(line ? "device rebooted into the firmware" : "no boot line seen (the reset was sent)");
-      return line ? "app" : "unknown";
-    }
-    log("device is still in download mode");
-  }
-  return "download";
-}
