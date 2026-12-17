@@ -20,7 +20,7 @@ Un **overlay** (fichiers ajoutés par-dessus MeshCore) et un **firmware compagno
 
 1. Branche le C6L avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
 2. Reste appuyé **2 secondes** sur le bouton **Reset**, sur le côté gauche du C6L, pour le mettre en mode téléchargement (DFU).
-3. Choisis une version (la dernière version stable est déjà sélectionnée), puis **Mettre à jour** ou **Installation complète / Récupération**.
+3. La dernière version stable est affichée (active **Anciennes versions** pour revenir à une version précédente), puis clique sur **Mettre à jour** ou **Installation complète**.
 4. Sélectionne le port série dans la fenêtre du navigateur.
 5. Attends le message de réussite. Ne débranche pas pendant l'écriture.
 

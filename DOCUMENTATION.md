@@ -20,7 +20,7 @@ Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the Unit 
 
 1. Connect the C6L with a USB **data** cable (many cables are charge-only).
 2. Hold the **Reset** button on the left side of the C6L for **2 seconds** to put it in download (DFU) mode.
-3. Pick a version (latest stable is preselected), then **Update firmware** or **Fresh install / Recovery**.
+3. The latest stable version is shown (switch on **Older versions** to go back to a previous one), then click **Update** or **Fresh install**.
 4. Select the serial port in the browser prompt.
 5. Wait for the success message. Do not unplug while it writes.
 

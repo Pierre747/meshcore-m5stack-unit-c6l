@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 // Beta (pre-release) builds are test versions: hidden from the public page.
 // Testers open the flasher with "?beta" in the address to see the Beta channel.
 const SHOW_BETA = new URLSearchParams(location.search).has("beta");
-const state = { releases: [], channel: "stable", selected: null, busy: false, lastStatus: null };
+const state = { releases: [], channel: "stable", selected: null, showOld: false, busy: false, lastStatus: null };
 
 /* ---------- links (derived from the repo, never hard-coded per release) ---------- */
 
@@ -43,20 +43,28 @@ function inChannel() {
   return state.releases.filter((r) => r.channel === state.channel);
 }
 
+// Only the latest release is shown; the "Older versions" switch reveals the rest.
+function visible() {
+  const list = inChannel();
+  return state.showOld ? list : list.slice(0, 1);
+}
+
 function renderChannel() {
   const hasBeta = state.releases.some((r) => r.channel === "beta");
   const hasStable = state.releases.some((r) => r.channel === "stable");
   $("channel").hidden = !(hasBeta && hasStable);
+  $("old-toggle").hidden = inChannel().length < 2;
+  $("old-toggle").setAttribute("aria-checked", String(state.showOld));
   document.querySelectorAll("[data-channel]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.channel === state.channel)));
 }
 
 function renderSelect() {
   const box = $("fw-versions");
   box.textContent = "";
-  inChannel().forEach((r, i) => {
+  visible().forEach((r, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "v";
+    b.className = i === 0 ? "v" : "v old";
     b.setAttribute("role", "radio");
     b.dataset.tag = r.tag;
     b.textContent = r.tag;
@@ -168,6 +176,7 @@ function updateButtons() {
   document.querySelectorAll("#fw-versions .v").forEach((b) => { b.disabled = state.busy; });
   if (state.busy) document.body.dataset.busy = ""; else delete document.body.dataset.busy;
   document.querySelectorAll("[data-channel]").forEach((b) => { b.disabled = state.busy; });
+  $("old-toggle").disabled = state.busy;
 }
 
 function log(line) {
@@ -270,6 +279,14 @@ function init() {
     renderChannel();
     selectTag(inChannel()[0]?.tag);
   }));
+
+  $("old-toggle").addEventListener("click", () => {
+    if (state.busy) return;
+    state.showOld = !state.showOld;
+    renderChannel();
+    // Hiding older versions always comes back to the latest one.
+    selectTag(state.showOld ? state.selected?.tag : inChannel()[0]?.tag);
+  });
 
   // Footer shortcuts: open a folded section and scroll to it.
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {

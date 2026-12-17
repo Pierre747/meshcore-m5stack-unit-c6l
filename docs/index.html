@@ -81,11 +81,14 @@
         </div>
 
         <div class="label">
-          <span data-i18n="fw.choose">Pick your version</span>
+          <span data-i18n="fw.choose">Your version</span>
+          <span class="label-tools">
+          <button type="button" class="switch" id="old-toggle" role="switch" aria-checked="false" hidden><span class="knob" aria-hidden="true"></span><span data-i18n="fw.old">Older versions</span></button>
           <div class="seg" role="radiogroup" id="channel" hidden data-i18n-attr="aria-label:fw.channel">
             <button type="button" class="seg-btn" role="radio" data-channel="stable" data-i18n="fw.stable">Stable</button>
             <button type="button" class="seg-btn" role="radio" data-channel="beta" data-i18n="fw.beta">Beta</button>
           </div>
+          </span>
         </div>
 
         <div id="fw-loading" class="versions"><span class="v v-skel"></span><span class="v v-skel"></span><span class="v v-skel"></span></div>
