@@ -61,7 +61,7 @@ Every [GitHub Release](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/re
 | `m5stack_unit_c6l_companion-vX.Y.Z-merged.bin` | Full flash @ `0x0` (bootloader + partition table + app) |
 | `firmware-metadata.json` | Version, commit, build date, MeshCore tag, SHA-256 of both images |
 
-The current release images are also checked into [`firmware/`](firmware/) for the flash script. Releases marked as *pre-release* on GitHub appear in the web flasher under the **Beta** channel.
+The current release images are also checked into [`firmware/`](firmware/) for the flash script. Releases marked as *pre-release* on GitHub are test builds: they are hidden from the web flasher. Testers can see them in a **Beta** channel by adding `?beta` to the address: <https://pierre747.github.io/meshcore-m5stack-unit-c6l/?beta>.
 
 ### Prerequisites (command line)
 
@@ -544,7 +544,7 @@ To move to a new MeshCore version: change `meshcore_tag` in `COMPAT.json`, rebui
 
 - Open an [issue](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/issues) for bugs (include the version from the web flasher or `ver` in the CLI, and what you did).
 - Pull requests are welcome. CI builds every PR; please keep changes to MeshCore as small patches in `patches/`.
-- To publish a release: push a `vX.Y.Z` tag (or create it in the GitHub UI). Mark it as *pre-release* to put it in the Beta channel of the web flasher.
+- To publish a release: push a `vX.Y.Z` tag (or create it in the GitHub UI). Mark it as *pre-release* to keep it as a test build: it then only shows in the web flasher's hidden Beta channel (`?beta` at the end of the address).
 
 ## Maintenance & community
 

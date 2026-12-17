@@ -5,6 +5,9 @@ import { flash, isSupported, FlashError } from "./flasher.js";
 import { initCounter, countFlash, relabelCounter } from "./counter.js";
 
 const $ = (id) => document.getElementById(id);
+// Beta (pre-release) builds are test versions: hidden from the public page.
+// Testers open the flasher with "?beta" in the address to see the Beta channel.
+const SHOW_BETA = new URLSearchParams(location.search).has("beta");
 const state = { releases: [], channel: "stable", selected: null, busy: false, lastStatus: null };
 
 /* ---------- links (derived from the repo, never hard-coded per release) ---------- */
@@ -137,8 +140,9 @@ async function loadReleases() {
     const res = await fetch("firmware/releases.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (!Array.isArray(data.releases) || !data.releases.length) throw new Error("empty");
-    state.releases = data.releases;
+    if (!Array.isArray(data.releases)) throw new Error("empty");
+    state.releases = SHOW_BETA ? data.releases : data.releases.filter((r) => r.channel === "stable");
+    if (!state.releases.length) throw new Error("empty");
     if (data.repo) setLinks(data.repo);
     state.channel = state.releases.some((r) => r.channel === "stable") ? "stable" : "beta";
     $("fw-loading").hidden = true;
