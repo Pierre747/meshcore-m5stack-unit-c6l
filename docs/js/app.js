@@ -48,15 +48,33 @@ function renderChannel() {
 }
 
 function renderSelect() {
-  const sel = $("fw-select");
-  sel.textContent = "";
+  const box = $("fw-versions");
+  box.textContent = "";
   inChannel().forEach((r, i) => {
-    const o = document.createElement("option");
-    o.value = r.tag;
-    o.textContent = i === 0 ? `${r.tag} (${tText("fw.latest")})` : r.tag;
-    sel.append(o);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "v";
+    b.setAttribute("role", "radio");
+    b.dataset.tag = r.tag;
+    b.textContent = r.tag;
+    if (i === 0) {
+      const n = document.createElement("span");
+      n.className = "new";
+      n.textContent = tText("fw.new");
+      b.append(n);
+    }
+    b.setAttribute("aria-checked", String(state.selected === r));
+    b.disabled = state.busy;
+    b.addEventListener("click", () => { if (!state.busy) selectTag(r.tag); });
+    box.append(b);
   });
-  if (state.selected && inChannel().includes(state.selected)) sel.value = state.selected.tag;
+}
+
+function renderRibbonRelease() {
+  const latest = state.releases.find((r) => r.channel === "stable") || state.releases[0];
+  if (!latest) return;
+  $("rib-version").textContent = latest.tag;
+  $("rib-release").hidden = false;
 }
 
 function linkify(container, text) {
@@ -126,6 +144,7 @@ async function loadReleases() {
     $("fw-loading").hidden = true;
     $("fw-body").hidden = false;
     renderChannel();
+    renderRibbonRelease();
     selectTag(inChannel()[0].tag);
   } catch (e) {
     $("fw-loading").hidden = true;
@@ -142,7 +161,8 @@ function updateButtons() {
   const ok = isSupported() && !!state.selected && !state.busy;
   $("btn-update").disabled = !ok;
   $("btn-fresh").disabled = !ok;
-  $("fw-select").disabled = state.busy;
+  document.querySelectorAll("#fw-versions .v").forEach((b) => { b.disabled = state.busy; });
+  if (state.busy) document.body.dataset.busy = ""; else delete document.body.dataset.busy;
   document.querySelectorAll("[data-channel]").forEach((b) => { b.disabled = state.busy; });
 }
 
@@ -247,7 +267,12 @@ function init() {
     selectTag(inChannel()[0]?.tag);
   }));
 
-  $("fw-select").addEventListener("change", (e) => selectTag(e.target.value));
+  // Footer shortcuts: open a folded section and scroll to it.
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
+    const d = $(b.dataset.open);
+    d.open = true;
+    d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }));
   $("cf-ack").addEventListener("change", (e) => { $("cf-ok").disabled = !e.target.checked; });
 
   $("btn-update").addEventListener("click", () => run("update"));
