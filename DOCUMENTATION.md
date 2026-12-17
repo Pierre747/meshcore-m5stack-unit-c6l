@@ -20,7 +20,7 @@ Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the Unit 
 
 1. Connect the C6L with a USB **data** cable (many cables are charge-only).
 2. Hold the **Reset** button on the left side of the C6L for **2 seconds** to put it in download (DFU) mode.
-3. Pick a version (latest stable is preselected), then **Update firmware** or **Fresh install / Recovery**.
+3. The latest stable version is shown (switch on **Older versions** to go back to a previous one), then click **Update** or **Fresh install**.
 4. Select the serial port in the browser prompt.
 5. Wait for the success message. Do not unplug while it writes.
 
@@ -61,7 +61,7 @@ Every [GitHub Release](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/re
 | `m5stack_unit_c6l_companion-vX.Y.Z-merged.bin` | Full flash @ `0x0` (bootloader + partition table + app) |
 | `firmware-metadata.json` | Version, commit, build date, MeshCore tag, SHA-256 of both images |
 
-The current release images are also checked into [`firmware/`](firmware/) for the flash script. Releases marked as *pre-release* on GitHub appear in the web flasher under the **Beta** channel.
+The current release images are also checked into [`firmware/`](firmware/) for the flash script. Releases marked as *pre-release* on GitHub are test builds: they are hidden from the web flasher. Testers can see them in a **Beta** channel by adding `?beta` to the address: <https://pierre747.github.io/meshcore-m5stack-unit-c6l/?beta>.
 
 ### Prerequisites (command line)
 
@@ -544,7 +544,7 @@ To move to a new MeshCore version: change `meshcore_tag` in `COMPAT.json`, rebui
 
 - Open an [issue](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/issues) for bugs (include the version from the web flasher or `ver` in the CLI, and what you did).
 - Pull requests are welcome. CI builds every PR; please keep changes to MeshCore as small patches in `patches/`.
-- To publish a release: push a `vX.Y.Z` tag (or create it in the GitHub UI). Mark it as *pre-release* to put it in the Beta channel of the web flasher.
+- To publish a release: push a `vX.Y.Z` tag (or create it in the GitHub UI). Mark it as *pre-release* to keep it as a test build: it then only shows in the web flasher's hidden Beta channel (`?beta` at the end of the address).
 
 ## Maintenance & community
 

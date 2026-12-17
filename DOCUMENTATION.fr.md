@@ -10,7 +10,7 @@ Un **overlay** (fichiers ajoutés par-dessus MeshCore) et un **firmware compagno
 > Projet communautaire, **pas** une version officielle de MeshCore ni de M5Stack. Version de MeshCore utilisée : **`companion-v1.19.0`** (voir [`COMPAT.json`](COMPAT.json)). Une version plus récente de MeshCore peut casser les patchs.
 
 > [!TIP]
-> **Le plus simple pour installer ou mettre à jour :** ouvrez **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>** dans Chrome ou Edge (Windows, macOS, Linux, ChromeOS), branchez le C6L en USB et cliquez sur **Mettre à jour**. Rien à installer sur l'ordinateur.
+> **Le plus simple pour installer ou mettre à jour :** ouvre **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>** dans Chrome ou Edge (Windows, macOS, Linux, ChromeOS), branche le C6L en USB et clique sur **Mettre à jour**. Rien à installer sur l'ordinateur.
 
 ## Installation et mise à jour
 
@@ -18,15 +18,15 @@ Un **overlay** (fichiers ajoutés par-dessus MeshCore) et un **firmware compagno
 
 **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>**
 
-1. Branchez le C6L avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
-2. Restez appuyé **2 secondes** sur le bouton **Reset**, sur le côté gauche du C6L, pour le mettre en mode téléchargement (DFU).
-3. Choisissez une version (la dernière version stable est déjà sélectionnée), puis **Mettre à jour** ou **Installation complète / Récupération**.
-4. Sélectionnez le port série dans la fenêtre du navigateur.
-5. Attendez le message de réussite. Ne débranchez pas pendant l'écriture.
+1. Branche le C6L avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
+2. Reste appuyé **2 secondes** sur le bouton **Reset**, sur le côté gauche du C6L, pour le mettre en mode téléchargement (DFU).
+3. La dernière version stable est affichée (active **Anciennes versions** pour revenir à une version précédente), puis clique sur **Mettre à jour** ou **Installation complète**.
+4. Sélectionne le port série dans la fenêtre du navigateur.
+5. Attends le message de réussite. Ne débranche pas pendant l'écriture.
 
 Fonctionne dans les navigateurs Chromium sur ordinateur (Chrome, Edge, Opera…), car il faut [Web Serial](https://developer.mozilla.org/docs/Web/API/Web_Serial_API). Firefox, Safari et les téléphones ne sont pas pris en charge. L'ESP32-C6 utilise son port USB natif : aucun pilote n'est nécessaire sous Windows ou macOS.
 
-Si le port n'apparaît pas ou si la connexion échoue, refaites l'étape 2 (appui de 2 s sur **Reset**), puis réessayez. Sous Linux, votre utilisateur doit peut-être faire partie du groupe `dialout`.
+Si le port n'apparaît pas ou si la connexion échoue, refais l'étape 2 (appui de 2 s sur **Reset**), puis réessaie. Sous Linux, ton utilisateur doit peut-être faire partie du groupe `dialout`.
 
 ### Mise à jour ou installation complète
 
@@ -49,7 +49,7 @@ Vérifications faites par le Web Flasher avant d'écrire quoi que ce soit :
 Après l'écriture, le flasher demande à la puce le MD5 de la zone écrite et le compare au MD5 attendu.
 
 > [!WARNING]
-> L'installation complète efface la **clé privée** de votre nœud (son identité). Exportez-la d'abord depuis l'application MeshCore si vous voulez garder la même identité (voir [Sauvegarde et récupération](#sauvegarde-et-récupération)).
+> L'installation complète efface la **clé privée** de ton nœud (son identité). Exporte-la d'abord depuis l'application MeshCore si tu veux garder la même identité (voir [Sauvegarde et récupération](#sauvegarde-et-récupération)).
 
 ### Téléchargements / Releases
 
@@ -61,11 +61,11 @@ Chaque [Release GitHub](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/r
 | `m5stack_unit_c6l_companion-vX.Y.Z-merged.bin` | Flash complet à `0x0` (bootloader + table de partitions + application) |
 | `firmware-metadata.json` | Version, commit, date de compilation, version de MeshCore, SHA-256 des deux images |
 
-Les images de la version actuelle sont aussi enregistrées dans [`firmware/`](firmware/) pour le script de flash. Les versions marquées *pre-release* sur GitHub apparaissent dans le Web Flasher sous le canal **Bêta**.
+Les images de la version actuelle sont aussi enregistrées dans [`firmware/`](firmware/) pour le script de flash. Les versions marquées *pre-release* sur GitHub sont des versions de test : elles sont masquées dans le Web Flasher. Les testeurs peuvent les voir dans un canal **Bêta** en ajoutant `?beta` à l'adresse : <https://pierre747.github.io/meshcore-m5stack-unit-c6l/?beta>.
 
 ### Prérequis (ligne de commande)
 
-Seulement si vous n'utilisez pas le Web Flasher :
+Seulement si tu n'utilises pas le Web Flasher :
 
 - `git`
 - [`esptool`](https://docs.espressif.com/projects/esptool/) (s'il manque, `./scripts/flash.sh` affiche comment l'installer avec `brew` / `apt` / `pipx` ; il ne lance jamais `sudo` lui-même)
@@ -79,7 +79,7 @@ Seulement si vous n'utilisez pas le Web Flasher :
 
 ```powershell
 # flash.sh est un script bash : il ne fonctionne pas dans PowerShell.
-# Récupérez les fichiers du firmware, puis utilisez le Web Flasher (Chrome / Edge)
+# Récupère les fichiers du firmware, puis utilise le Web Flasher (Chrome / Edge)
 # ou les commandes esptool ci-dessous (onglet Windows).
 # Si git manque : winget install --id Git.Git -e
 git clone https://github.com/Pierre747/meshcore-m5stack-unit-c6l.git
@@ -109,11 +109,11 @@ Menu :
 - **[2] Full flash** : effacement, puis image complète à `0x0`
 - **[3] Erase only** : effacement seul
 
-Le script flashe les images présentes dans `firmware/`. Il fonctionne sous Linux et macOS (bash). Sous Windows, utilisez le Web Flasher ou les commandes esptool ci-dessous.
+Le script flashe les images présentes dans `firmware/`. Il fonctionne sous Linux et macOS (bash). Sous Windows, utilise le Web Flasher ou les commandes esptool ci-dessous.
 
 ### Flasher à la main avec esptool
 
-Ajoutez toujours `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`. Remplacez le port des exemples (`COM5`, `/dev/cu.usbmodem1101`, `/dev/ttyACM0`) par le vôtre et `vX.Y.Z` par la version. Lancez les commandes depuis le dossier du dépôt cloné.
+Ajoute toujours `--chip esp32c6 --flash-mode dio --flash-freq 80m --flash-size 4MB`. Remplace le port des exemples (`COM5`, `/dev/cu.usbmodem1101`, `/dev/ttyACM0`) par le tien et `vX.Y.Z` par la version. Lance les commandes depuis le dossier du dépôt cloné.
 
 <!-- os-tabs -->
 **Windows** (PowerShell)
@@ -167,7 +167,7 @@ esptool --chip esp32c6 -p /dev/cu.usbmodem1101 write-flash \
 ```bash
 # Installer esptool une fois (Debian / Ubuntu : d'abord sudo apt install pipx)
 pipx install esptool
-# Autoriser votre utilisateur à ouvrir les ports série (une fois, puis se déconnecter et se reconnecter)
+# Autoriser ton utilisateur à ouvrir les ports série (une fois, puis se déconnecter et se reconnecter)
 sudo usermod -aG dialout "$USER"
 
 # Lister les ports série (ex. /dev/ttyACM0)
@@ -188,7 +188,7 @@ esptool --chip esp32c6 -p /dev/ttyACM0 write-flash \
 ```
 <!-- /os-tabs -->
 
-Si l'appareil redémarre en boucle après une mise à jour de l'application seule, flashez l'image **complète** à `0x0`.
+Si l'appareil redémarre en boucle après une mise à jour de l'application seule, flashe l'image **complète** à `0x0`.
 
 ## Présentation
 
@@ -257,7 +257,7 @@ Pour les régénérer : [`scripts/gen-ux-mockups.py`](scripts/gen-ux-mockups.py)
 
 ## Configuration radio
 
-Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 62,5 kHz, CR 5). Choisissez votre région au premier démarrage, ou plus tard dans **Settings → LoRa → Radio preset**, ou depuis l'application MeshCore. Tout votre réseau maillé doit utiliser les mêmes réglages.
+Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 62,5 kHz, CR 5). Choisis ta région au premier démarrage, ou plus tard dans **Settings → LoRa → Radio preset**, ou depuis l'application MeshCore. Tout ton réseau maillé doit utiliser les mêmes réglages.
 
 <details>
 <summary>Préréglages intégrés (depuis <code>RadioPresets.h</code>)</summary>
@@ -287,14 +287,14 @@ Autres réglages radio fixés à la compilation : puissance d'émission 22 dBm, 
 Le Mode **USB** fait passer la liaison compagnon MeshCore par le câble USB-C : pas d'appairage Bluetooth, pas de réseau Wi-Fi, et le C6L est alimenté par le même câble. C'est le **Mode par défaut** au premier démarrage.
 
 1. Sur l'appareil : **Settings → Interfaces → Mode → USB** (l'appareil redémarre).
-2. Branchez le C6L à l'ordinateur, au téléphone ou à la tablette avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
-3. Connectez une application compagnon MeshCore en USB / série et choisissez le port du C6L :
+2. Branche le C6L à l'ordinateur, au téléphone ou à la tablette avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
+3. Connecte une application compagnon MeshCore en USB / série et choisis le port du C6L :
 
-    - l'**application web MeshCore** dans Chrome ou Edge sur un ordinateur (choisissez la connexion USB / série, puis le port) ;
+    - l'**application web MeshCore** dans Chrome ou Edge sur un ordinateur (choisis la connexion USB / série, puis le port) ;
     - l'**application MeshCore sur Android** avec un câble ou un adaptateur USB-C (OTG) ;
     - ou **meshcore-cli** depuis un terminal (commandes ci-dessous).
 
-Aucun réglage série particulier n'est nécessaire (USB CDC, la vitesse est ignorée). Un seul programme peut ouvrir le port à la fois : fermez d'abord le Web Flasher, un moniteur série ou l'IDE Arduino.
+Aucun réglage série particulier n'est nécessaire (USB CDC, la vitesse est ignorée). Un seul programme peut ouvrir le port à la fois : ferme d'abord le Web Flasher, un moniteur série ou l'IDE Arduino.
 
 <!-- os-tabs -->
 **Windows** (PowerShell)
@@ -344,13 +344,13 @@ meshcli -s /dev/ttyACM0
 <!-- /os-tabs -->
 
 > [!TIP]
-> Envie de l'USB **et** d'une autre liaison ? Laissez le Mode sur BLE, Wi-Fi ou Grove et activez **Settings → Interfaces → USB Debug** : la liaison compagnon USB reste alors active en parallèle.
+> Envie de l'USB **et** d'une autre liaison ? Laisse le Mode sur BLE, Wi-Fi ou Grove et active **Settings → Interfaces → USB Debug** : la liaison compagnon USB reste alors active en parallèle.
 
 ## Configuration Wi-Fi
 
 Depuis MeshCore 1.19, les identifiants Wi-Fi sont enregistrés dans les préférences du nœud : **pas besoin de recompiler** (les anciennes versions 1.17.1 demandaient de les intégrer à la compilation).
 
-1. Connectez-vous avec l'application MeshCore (BLE ou USB), ouvrez la **CLI** du compagnon (protocole d'application v14 ou plus) et tapez :
+1. Connecte-toi avec l'application MeshCore (BLE ou USB), ouvre la **CLI** du compagnon (protocole d'application v14 ou plus) et tape :
 
    ```
    set wifi.ssid VotreReseau
@@ -358,8 +358,8 @@ Depuis MeshCore 1.19, les identifiants Wi-Fi sont enregistrés dans les préfér
    ```
 
 2. Sur l'appareil : **Settings → Interfaces → Mode → WiFi** (l'appareil redémarre ; le Mode active aussi `wifi.enabled`).
-3. Ouvrez **Settings → Interfaces → WiFi** pour lire `IP:port` (port TCP par défaut **5000**).
-4. Connectez une application compagnon MeshCore en TCP à cette adresse.
+3. Ouvre **Settings → Interfaces → WiFi** pour lire `IP:port` (port TCP par défaut **5000**).
+4. Connecte une application compagnon MeshCore en TCP à cette adresse.
 5. Facultatif : **USB Debug** garde l'USB/CDC actif quand le Mode est BLE ou Wi-Fi.
 
 Sans SSID enregistré, le Mode Wi-Fi affiche `no SSID`.
@@ -367,7 +367,7 @@ Sans SSID enregistré, le Mode Wi-Fi affiche `no SSID`.
 <details>
 <summary>Facultatif : valeurs par défaut à la compilation</summary>
 
-Utilisées seulement quand aucun SSID n'est enregistré. Ajoutez-les à l'environnement compagnon dans `overlay/variants/m5stack_unit_c6l/platformio.ini`, puis [recompilez](#recompiler-depuis-les-sources) :
+Utilisées seulement quand aucun SSID n'est enregistré. Ajoute-les à l'environnement compagnon dans `overlay/variants/m5stack_unit_c6l/platformio.ini`, puis [recompile](#recompiler-depuis-les-sources) :
 
 ```ini
 -D WIFI_SSID='"VotreReseau"'
@@ -376,7 +376,7 @@ Utilisées seulement quand aucun SSID n'est enregistré. Ajoutez-les à l'enviro
 ```
 
 > [!CAUTION]
-> Ne publiez jamais de vrais identifiants Wi-Fi, de clés privées ou de sauvegardes personnelles dans ce dépôt ou dans un fork.
+> Ne publie jamais de vrais identifiants Wi-Fi, de clés privées ou de sauvegardes personnelles dans ce dépôt ou dans un fork.
 
 </details>
 
@@ -397,7 +397,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 > 🔌 **Les signaux UART sont en logique 3,3 V et ne tolèrent pas le 5 V.**
 > Un microcontrôleur 5 V (par ex. Arduino Uno) nécessite un adaptateur de niveau.
 >
-> 🚫 **Ne branchez pas l'USB-C en même temps lorsque l'Unit C6L est alimentée par le port Grove.**
+> 🚫 **Ne branche pas l'USB-C en même temps lorsque l'Unit C6L est alimentée par le port Grove.**
 
 - Réglages série : **115200 bauds, 8N1**, sans contrôle de flux.
 - Avec une M5Stack Tab5, un câble Grove standard relie C6L G5 ↔ Tab5 G53 et C6L G4 ↔ Tab5 G54 : la Tab5 ouvre donc un UART avec RX = G53 et TX = G54 (au lieu de l'I²C prévu par défaut sur ce port).
@@ -405,7 +405,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 
 ## Sauvegarde et récupération
 
-**Où sont vos données** (table de partitions `huge_app.csv`, identique dans toutes les versions jusqu'ici) :
+**Où sont tes données** (table de partitions `huge_app.csv`, identique dans toutes les versions jusqu'ici) :
 
 | Partition | Adresse | Taille | Contenu | Touchée par la mise à jour | Touchée par l'installation complète |
 |-----------|--------|------|---------|:---:|:---:|
@@ -416,9 +416,9 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 | `spiffs` | `0x310000` | 896 Ko | clé d'identité, contacts, canaux, préférences | non | effacée |
 | `coredump` | `0x3F0000` | 64 Ko | rapports de plantage | non | effacée |
 
-**Sauvegarder votre identité :** ce firmware active l'export et l'import de la clé privée (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Utilisez l'application MeshCore pour exporter la clé privée et gardez-la en lieu sûr. Les contacts et les canaux peuvent être repartagés ou rajoutés depuis l'application.
+**Sauvegarder ton identité :** ce firmware active l'export et l'import de la clé privée (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Utilise l'application MeshCore pour exporter la clé privée et garde-la en lieu sûr. Les contacts et les canaux peuvent être repartagés ou rajoutés depuis l'application.
 
-**Récupérer un appareil qui ne démarre plus :** passez en mode téléchargement (appui de 2 s sur **Reset**, côté gauche) et lancez **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importez ensuite votre clé privée depuis l'application.
+**Récupérer un appareil qui ne démarre plus :** passe en mode téléchargement (appui de 2 s sur **Reset**, côté gauche) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
 
 **Réinitialiser sans reflasher :** **Settings → Factory reset** sur l'appareil.
 
@@ -500,9 +500,9 @@ Cela garde le travail propre à la carte (et assisté par IA) séparé du code d
 **Windows** (PowerShell)
 
 ```powershell
-# setup-and-build.sh a besoin de bash, rsync et PlatformIO : compilez dans WSL (Ubuntu).
+# setup-and-build.sh a besoin de bash, rsync et PlatformIO : compile dans WSL (Ubuntu).
 wsl --install -d Ubuntu   # une fois, en administrateur, puis redémarrer Windows
-wsl                       # ouvre le terminal Ubuntu : suivez ensuite l'onglet Linux
+wsl                       # ouvre le terminal Ubuntu : suis ensuite l'onglet Linux
 # Les images arrivent dans firmware/, accessible depuis Windows dans \\wsl$\Ubuntu\home\
 ```
 
@@ -530,15 +530,15 @@ cd meshcore-m5stack-unit-c6l
 ```
 <!-- /os-tabs -->
 
-Il faut `git`, `python3` et PlatformIO (`pio`) ; s'il manque un outil, le script explique comment l'installer. Le résultat va dans `firmware/` (et `out/`). Définissez `FIRMWARE_VERSION=vX.Y.Z` pour choisir le nom des fichiers publiés.
+Il faut `git`, `python3` et PlatformIO (`pio`) ; s'il manque un outil, le script explique comment l'installer. Le résultat va dans `firmware/` (et `out/`). Définis `FIRMWARE_VERSION=vX.Y.Z` pour choisir le nom des fichiers publiés.
 
-Pour passer à une nouvelle version de MeshCore : changez `meshcore_tag` dans `COMPAT.json`, recompilez et corrigez les patchs qui ne s'appliquent plus.
+Pour passer à une nouvelle version de MeshCore : change `meshcore_tag` dans `COMPAT.json`, recompile et corrige les patchs qui ne s'appliquent plus.
 
 ## Contribuer
 
-- Ouvrez une [issue](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/issues) pour signaler un bug (indiquez la version affichée par le Web Flasher ou par `ver` dans la CLI, et ce que vous avez fait).
-- Les pull requests sont les bienvenues. Chaque PR est compilée automatiquement ; gardez les modifications de MeshCore sous forme de petits patchs dans `patches/`.
-- Pour publier une version : poussez un tag `vX.Y.Z` (ou créez-le dans l'interface GitHub). Marquez-la *pre-release* pour la mettre dans le canal Bêta du Web Flasher.
+- Ouvre une [issue](https://github.com/Pierre747/meshcore-m5stack-unit-c6l/issues) pour signaler un bug (indique la version affichée par le Web Flasher ou par `ver` dans la CLI, et ce que tu as fait).
+- Les pull requests sont les bienvenues. Chaque PR est compilée automatiquement ; garde les modifications de MeshCore sous forme de petits patchs dans `patches/`.
+- Pour publier une version : pousse un tag `vX.Y.Z` (ou crée-le dans l'interface GitHub). Marque-la *pre-release* pour en faire une version de test : elle n'apparaît alors que dans le canal Bêta caché du Web Flasher (`?beta` à la fin de l'adresse).
 
 ## Maintenance et communauté
 
