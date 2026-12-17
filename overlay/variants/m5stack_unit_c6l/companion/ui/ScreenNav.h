@@ -1163,6 +1163,8 @@ public:
 #if defined(C6L_HAS_BLE)
         if (!c6lBleStackOk()) {
           snprintf(line, sizeof(line), "BLE error see BLE info");
+        } else if (interface_manager.isConnected()) {
+          snprintf(line, sizeof(line), "connected hold=back");
         } else
 #endif
         if (pin != 0)
