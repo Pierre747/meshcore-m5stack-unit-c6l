@@ -216,7 +216,7 @@ async function run(mode) {
   addEventListener("beforeunload", guardUnload);
   try {
     log(`${mode} ${release.tag} (${release.build_stamp})`);
-    await flash({
+    const result = await flash({
       mode,
       release,
       status: (k, v) => setStatus(k, v),
@@ -224,7 +224,10 @@ async function run(mode) {
       log,
     });
     setProgress(100);
-    setStatus(mode === "update" ? "st.doneUpdate" : "st.doneFresh", { version: release.tag }, "ok");
+    const key = mode === "update" ? "st.doneUpdate" : "st.doneFresh";
+    setStatus(result && result.rebooted ? key : `${key}NoReboot`, { version: release.tag }, "ok");
+    celebrate(!!(result && result.rebooted));
+    $("status").scrollIntoView({ block: "nearest", behavior: "smooth" });
     countFlash(); // only reached after the MD5 read-back matched
   } catch (e) {
     console.error(e);
@@ -239,6 +242,57 @@ async function run(mode) {
     state.busy = false;
     updateButtons();
   }
+}
+
+/* ---------- success animation ---------- */
+
+function celebrate(rebooted) {
+  const body = document.body;
+  body.dataset.done = rebooted ? "rebooted" : "flashed";
+  setTimeout(() => { delete body.dataset.done; }, 6000);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Confetti burst from the Update button, in the page colours.
+  const from = $("btn-update").getBoundingClientRect();
+  const cv = document.createElement("canvas");
+  cv.className = "confetti";
+  cv.width = innerWidth; cv.height = innerHeight;
+  body.append(cv);
+  const g = cv.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const cols = ["--b1", "--b2", "--b3", "--ok"].map((v) => css.getPropertyValue(v).trim()).concat("#ffffff");
+  const parts = Array.from({ length: 150 }, () => ({
+    x: from.left + from.width / 2, y: from.top + from.height / 2,
+    vx: (Math.random() - 0.5) * 18, vy: -Math.random() * 16 - 4,
+    r: Math.random() * 5 + 3, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6,
+  }));
+  let n = 0;
+  (function frame() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (const p of parts) {
+      p.vy += 0.45; p.x += p.vx; p.y += p.vy; p.a += 0.2;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore();
+    }
+    if (++n < 120) requestAnimationFrame(frame); else cv.remove();
+  })();
+}
+
+/** "Hold Reset 2 s" reminder. Resolves true when the user is ready.
+ *  The dialog's button click is a user gesture, so the port picker can open right after. */
+const PREP_KEY = "c6l-skip-dfu-tip";
+function prepareDevice() {
+  let skip = false;
+  try { skip = localStorage.getItem(PREP_KEY) === "1"; } catch (e) { /* private mode */ }
+  if (skip) return Promise.resolve(true);
+  const dlg = $("prep");
+  dlg.returnValue = "";
+  dlg.showModal();
+  return new Promise((resolve) => {
+    dlg.addEventListener("close", () => {
+      const ok = dlg.returnValue === "go";
+      if (ok && $("prep-skip").checked) { try { localStorage.setItem(PREP_KEY, "1"); } catch (e) { /* ignore */ } }
+      resolve(ok);
+    }, { once: true });
+  });
 }
 
 function confirmFresh() {
@@ -296,10 +350,13 @@ function init() {
   }));
   $("cf-ack").addEventListener("change", (e) => { $("cf-ok").disabled = !e.target.checked; });
 
-  $("btn-update").addEventListener("click", () => run("update"));
+  $("btn-update").addEventListener("click", async () => {
+    if (state.busy) return;
+    if (await prepareDevice()) run("update");
+  });
   $("btn-fresh").addEventListener("click", async () => {
     if (state.busy) return;
-    if (await confirmFresh()) run("fresh");
+    if (await confirmFresh() && await prepareDevice()) run("fresh");
     else setStatus("st.cancelled", {}, "idle");
   });
 

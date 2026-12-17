@@ -69,6 +69,7 @@
         <span class="wave l"></span><span class="wave l"></span><span class="wave l"></span>
         <span class="wave r"></span><span class="wave r"></span><span class="wave r"></span>
         <img class="device" src="assets/unit-c6l-hero.png" width="894" height="894" alt="" />
+        <svg class="done-badge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M38 62l15 15 30-32"/></svg>
       </div>
 
       <div class="panel" id="install">
@@ -202,6 +203,20 @@
     </nav>
     <p class="small" data-i18n="foot.credits">Board port and OLED UX originally by Gilles Bolland. MeshCore © MeshCore contributors (MIT). Community project, not affiliated with MeshCore or M5Stack.</p>
   </footer>
+
+  <dialog id="prep" class="prep" aria-labelledby="prep-title">
+    <form method="dialog">
+      <div class="press-art" aria-hidden="true"><img src="assets/unit-c6l-hero.png" alt="" /><span class="finger"></span><span class="spot"></span></div>
+      <h2 id="prep-title" data-i18n="prep.title">Put your C6L in flash mode</h2>
+      <p data-i18n="prep.body">Hold the <strong>Reset</strong> button, on the left side, for 2 seconds.</p>
+      <div class="ring" aria-hidden="true"><span>2&nbsp;s</span></div>
+      <button type="submit" value="go" class="prep-go" data-i18n="prep.go">Done, pick the port →</button>
+      <div class="prep-foot">
+        <label><input type="checkbox" id="prep-skip" /> <span data-i18n="prep.skip">Don't remind me again</span></label>
+        <button type="submit" value="cancel" class="linkbtn" data-i18n="cf.cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="confirm-fresh" class="modal" aria-labelledby="cf-title">
     <form method="dialog">
