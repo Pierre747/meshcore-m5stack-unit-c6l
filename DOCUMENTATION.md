@@ -240,7 +240,7 @@ The screen blanks after ~30 s; a click while it is asleep only wakes it.
 Main menu: **Messages · Contacts · Nodes · Status · Settings**.
 
 - **Settings**: LoRa · Interfaces · Path hash · Local advert · Factory reset
-- **Interfaces**: Mode (BLE / USB / Wi-Fi / Grove) · BLE PIN · Wi-Fi status · USB Debug
+- **Interfaces**: Mode (BLE / USB / Wi-Fi / Grove) · BLE (Pair now: discoverable + PIN · Unpair all · BLE info) · Wi-Fi status · USB Debug
 - **Messages**: quick replies (e.g. *On my way*, *Please find me*), favourites
 
 ### OLED captures
