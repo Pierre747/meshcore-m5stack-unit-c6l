@@ -255,14 +255,20 @@ body[data-done="flashed"] .done-badge circle, body[data-done="flashed"] .done-ba
 .press-art .spot::before, .press-art .spot::after { content: ""; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--b3); animation: spotp 2.4s ease-out infinite; }
 .press-art .spot::after { animation-delay: 1.2s; border-color: var(--b1); }
 @keyframes spotp { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
-.press-art .finger { position: absolute; left: calc(31% - 72px); top: calc(61% - 13px); width: 60px; height: 26px; border-radius: 13px 4px 4px 13px; background: linear-gradient(90deg, #f6c7a8, #eab08f); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); animation: push 2.4s ease-in-out infinite; }
+.press-art .finger { position: absolute; left: calc(31% - 72px); top: calc(61% - 13px); width: 60px; height: 26px; border-radius: 13px 4px 4px 13px; background: linear-gradient(90deg, #f6c7a8, #eab08f); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); animation: push 4.4s ease-in-out infinite; }
 .press-art .finger::after { content: ""; position: absolute; right: 4px; top: 5px; width: 12px; height: 16px; border-radius: 4px 6px 6px 4px; background: #fbe3d4; opacity: .85; }
-@keyframes push { 0%, 8% { transform: translateX(-24px); } 18%, 86% { transform: translateX(0); } 100% { transform: translateX(-24px); } }
+@keyframes push { 0%, 6% { transform: translateX(-24px); } 12%, 80% { transform: translateX(0); } 90%, 100% { transform: translateX(-24px); } }
+/* Status LED behind the front button: green while running, red once in flash mode (after 3 s). */
+.press-art .led { position: absolute; left: 50%; top: 63%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px 4px rgba(52, 211, 153, .75), 0 0 26px 10px rgba(52, 211, 153, .35); animation: led 4.4s steps(1) infinite; }
+@keyframes led { 0% { background: #34d399; box-shadow: 0 0 10px 4px rgba(52, 211, 153, .75), 0 0 26px 10px rgba(52, 211, 153, .35); } 80% { background: #f43f5e; box-shadow: 0 0 10px 4px rgba(244, 63, 94, .8), 0 0 26px 10px rgba(244, 63, 94, .4); } }
+.led-g { color: #34d399; font-weight: 700; }
+.led-r { color: #f43f5e; font-weight: 700; }
 @property --k { syntax: "<number>"; inherits: false; initial-value: 0; }
-.ring { position: relative; width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--b2) calc(var(--k) * 1turn), var(--glass-2) 0); animation: fill 2.4s linear infinite; }
+.ring { position: relative; width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c, #34d399) calc(var(--k) * 1turn), var(--glass-2) 0); animation: fill 4.4s linear infinite; }
 .ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--bg); }
 .ring span { position: relative; font: 700 16px var(--mono); white-space: nowrap; }
-@keyframes fill { 0%, 8% { --k: 0; } 86%, 100% { --k: 1; } }
+@property --c { syntax: "<color>"; inherits: false; initial-value: #34d399; }
+@keyframes fill { 0%, 12% { --k: 0; --c: #34d399; } 79.9% { --k: 1; --c: #34d399; } 80%, 100% { --k: 1; --c: #f43f5e; } }
 .prep-go { width: 100%; min-height: 54px; border: 0; border-radius: 16px; font: 700 17px var(--font); color: #fff; cursor: pointer; background: linear-gradient(120deg, var(--b1), var(--b2) 55%, var(--b3)); box-shadow: 0 12px 30px color-mix(in srgb, var(--b2) 45%, transparent); }
 .prep-go:hover { filter: brightness(1.08); }
 .prep-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--dim); }
