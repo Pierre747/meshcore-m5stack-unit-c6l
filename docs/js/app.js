@@ -225,8 +225,10 @@ async function run(mode) {
     });
     setProgress(100);
     const key = mode === "update" ? "st.doneUpdate" : "st.doneFresh";
-    setStatus(result && result.rebooted ? key : `${key}NoReboot`, { version: release.tag }, "ok");
-    celebrate(!!(result && result.rebooted));
+    // Only ask for a manual reset when the boot log says it is still in download mode.
+    const stuck = result && result.boot === "download";
+    setStatus(stuck ? `${key}NoReboot` : key, { version: release.tag }, "ok");
+    celebrate(!stuck);
     $("status").scrollIntoView({ block: "nearest", behavior: "smooth" });
     countFlash(); // only reached after the MD5 read-back matched
   } catch (e) {
