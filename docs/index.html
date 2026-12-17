@@ -123,7 +123,7 @@
 
         <ol class="steps">
           <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span><span data-i18n="step.1">Plug in USB</span></li>
-          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span data-i18n="step.2">Hold Reset 2 s</span></li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span data-i18n="step.2">Hold Reset 3 s</span></li>
           <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><span data-i18n="step.3">Click!</span></li>
         </ol>
 
@@ -164,12 +164,12 @@
           <h3 data-i18n="more.steps">Step by step</h3>
           <ol class="qs">
             <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
-            <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>2 seconds</strong> to put it in download (DFU) mode.</li>
+            <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>3 seconds</strong>, until the LED turns from green to red, to put it in download (DFU) mode.</li>
             <li data-i18n="qs.3">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
             <li data-i18n="qs.4">Select the serial port in the browser prompt.</li>
             <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
           </ol>
-          <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.</span></p>
+          <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 3 s), then try again.</span></p>
           <p class="hint hint-grove"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.grove">Grove mode: unplug the Grove cable before flashing.</span></p>
 
           <h3 data-i18n="ts.title">Troubleshooting</h3>
@@ -179,7 +179,7 @@
             <dt data-i18n="ts.port.q">No serial port in the list</dt>
             <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port.</dd>
             <dt data-i18n="ts.dl.q">Download mode</dt>
-            <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 2 seconds.</dd>
+            <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 3 seconds, until the LED turns from green to red.</dd>
             <dt data-i18n="ts.connect.q">Connection fails</dt>
             <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry.</dd>
             <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
@@ -206,10 +206,10 @@
 
   <dialog id="prep" class="prep" aria-labelledby="prep-title">
     <form method="dialog">
-      <div class="press-art" aria-hidden="true"><img src="assets/unit-c6l-hero.png" alt="" /><span class="finger"></span><span class="spot"></span></div>
+      <div class="press-art" aria-hidden="true"><img src="assets/unit-c6l-hero.png" alt="" /><span class="led"></span><span class="finger"></span><span class="spot"></span></div>
       <h2 id="prep-title" data-i18n="prep.title">Put your C6L in flash mode</h2>
-      <p data-i18n="prep.body">Hold the <strong>Reset</strong> button, on the left side, for 2 seconds.</p>
-      <div class="ring" aria-hidden="true"><span>2&nbsp;s</span></div>
+      <p data-i18n="prep.body">Hold the <strong>Reset</strong> button, on the left side, for 3 seconds: the LED turns from <span class="led-g">green</span> to <span class="led-r">red</span>.</p>
+      <div class="ring" aria-hidden="true"><span>3&nbsp;s</span></div>
       <button type="submit" value="go" class="prep-go" data-i18n="prep.go">Done, pick the port →</button>
       <div class="prep-foot">
         <label><input type="checkbox" id="prep-skip" /> <span data-i18n="prep.skip">Don't remind me again</span></label>

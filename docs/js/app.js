@@ -225,9 +225,12 @@ async function run(mode) {
     });
     setProgress(100);
     const key = mode === "update" ? "st.doneUpdate" : "st.doneFresh";
-    // Only ask for a manual reset when the boot log says it is still in download mode.
-    const stuck = result && result.boot === "download";
-    setStatus(stuck ? `${key}NoReboot` : key, { version: release.tag }, "ok");
+    // The boot log tells us whether the C6L restarted ("app") or stayed in
+    // flash mode ("download"); without it, keep the short Reset hint.
+    const boot = result && result.boot;
+    const stuck = boot === "download";
+    const suffix = boot === "app" ? "" : stuck ? "NoReboot" : "Maybe";
+    setStatus(key + suffix, { version: release.tag }, "ok");
     celebrate(!stuck);
     $("status").scrollIntoView({ block: "nearest", behavior: "smooth" });
     countFlash(); // only reached after the MD5 read-back matched
@@ -278,7 +281,7 @@ function celebrate(rebooted) {
   })();
 }
 
-/** "Hold Reset 2 s" reminder. Resolves true when the user is ready.
+/** "Hold Reset 3 s" reminder. Resolves true when the user is ready.
  *  The dialog's button click is a user gesture, so the port picker can open right after. */
 const PREP_KEY = "c6l-skip-dfu-tip";
 function prepareDevice() {

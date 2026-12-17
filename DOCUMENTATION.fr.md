@@ -19,14 +19,14 @@ Un **overlay** (fichiers ajoutés par-dessus MeshCore) et un **firmware compagno
 **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>**
 
 1. Branche le C6L avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
-2. Reste appuyé **2 secondes** sur le bouton **Reset**, sur le côté gauche du C6L, pour le mettre en mode téléchargement (DFU).
+2. Reste appuyé **3 secondes** sur le bouton **Reset**, sur le côté gauche du C6L, jusqu'à ce que la LED passe du vert au rouge, pour le mettre en mode téléchargement (DFU).
 3. La dernière version stable est affichée (active **Anciennes versions** pour revenir à une version précédente), puis clique sur **Mettre à jour** ou **Installation complète**.
 4. Sélectionne le port série dans la fenêtre du navigateur.
 5. Attends le message de réussite. Ne débranche pas pendant l'écriture.
 
 Fonctionne dans les navigateurs Chromium sur ordinateur (Chrome, Edge, Opera…), car il faut [Web Serial](https://developer.mozilla.org/docs/Web/API/Web_Serial_API). Firefox, Safari et les téléphones ne sont pas pris en charge. L'ESP32-C6 utilise son port USB natif : aucun pilote n'est nécessaire sous Windows ou macOS.
 
-Si le port n'apparaît pas ou si la connexion échoue, refais l'étape 2 (appui de 2 s sur **Reset**), puis réessaie. Sous Linux, ton utilisateur doit peut-être faire partie du groupe `dialout`.
+Si le port n'apparaît pas ou si la connexion échoue, refais l'étape 2 (appui de 3 s sur **Reset**), puis réessaie. Sous Linux, ton utilisateur doit peut-être faire partie du groupe `dialout`.
 
 ### Mise à jour ou installation complète
 
@@ -418,7 +418,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 
 **Sauvegarder ton identité :** ce firmware active l'export et l'import de la clé privée (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Utilise l'application MeshCore pour exporter la clé privée et garde-la en lieu sûr. Les contacts et les canaux peuvent être repartagés ou rajoutés depuis l'application.
 
-**Récupérer un appareil qui ne démarre plus :** passe en mode téléchargement (appui de 2 s sur **Reset**, côté gauche) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
+**Récupérer un appareil qui ne démarre plus :** passe en mode téléchargement (appui de 3 s sur **Reset**, côté gauche, la LED passe au rouge) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
 
 **Réinitialiser sans reflasher :** **Settings → Factory reset** sur l'appareil.
 

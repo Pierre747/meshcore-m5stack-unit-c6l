@@ -31,10 +31,10 @@
 | | |
 |:---:|---|
 | **1** | Plug the C6L into your computer with a USB **data** cable. |
-| **2** | Hold the **Reset** button (left side) for **2 seconds**. |
+| **2** | Hold the **Reset** button (left side) for **3 seconds** (the LED turns from green to red). |
 | **3** | In the [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome or Edge), click **Update firmware** and pick the port. Done! |
 
-<p align="center"><img src="docs/readme/dfu.svg" alt="Hold the left Reset button for 2 seconds" width="520"></p>
+<p align="center"><img src="docs/readme/dfu.svg" alt="Hold the left Reset button for 3 seconds" width="520"></p>
 
 <details>
 <summary>🖼️ What the Web Flasher looks like</summary>
@@ -80,10 +80,10 @@ Menus, radio settings, Wi-Fi, backup, building from source: everything is in the
 | | |
 |:---:|---|
 | **1** | Branche le C6L à l'ordinateur avec un câble USB **de données**. |
-| **2** | Reste appuyé **2 secondes** sur le bouton **Reset** (côté gauche). |
+| **2** | Reste appuyé **3 secondes** sur le bouton **Reset** (côté gauche) : la LED passe du vert au rouge. |
 | **3** | Dans le [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome ou Edge), clique sur **Mettre à jour** et choisis le port. C'est fini ! |
 
-<p align="center"><img src="docs/readme/dfu.svg" alt="Rester appuyé 2 secondes sur le bouton Reset à gauche" width="520"></p>
+<p align="center"><img src="docs/readme/dfu.svg" alt="Rester appuyé 3 secondes sur le bouton Reset à gauche" width="520"></p>
 
 <details>
 <summary>🖼️ À quoi ressemble le Web Flasher</summary>
