@@ -69,8 +69,11 @@ export const STRINGS = {
     "st.writing": "Writing firmware… {pct}%",
     "st.verifyFlash": "Verifying what was written…",
     "st.reset": "Restarting the device…",
-    "st.doneUpdate": "Update to {version} complete. Your data was kept. The device is restarting.",
-    "st.doneFresh": "Fresh install of {version} complete. The device is restarting into first-boot setup.",
+    "st.rebooting": "Waiting for the C6L to restart…",
+    "st.doneUpdate": "All done! {version} is installed, your data was kept and your C6L has restarted.",
+    "st.doneUpdateNoReboot": "{version} is installed and your data was kept. Briefly press <strong>Reset</strong> (left side) to start your C6L.",
+    "st.doneFresh": "All done! {version} is installed and your C6L has restarted into first-boot setup.",
+    "st.doneFreshNoReboot": "{version} is installed. Briefly press <strong>Reset</strong> (left side) to start your C6L.",
     "st.cancelled": "Cancelled. Nothing was written.",
 
     "err.noPort": "No port selected. Nothing was written.",
@@ -85,6 +88,11 @@ export const STRINGS = {
     "err.verify": "Verification failed: the flash content does not match the firmware. Retry; if the device no longer boots use Fresh install / Recovery.",
     "err.generic": "Flashing failed: {error}",
     "err.leave": "Flashing in progress. Leaving now may brick the device.",
+
+    "prep.title": "Put your C6L in flash mode",
+    "prep.body": "Hold the <strong>Reset</strong> button, on the left side, for 2 seconds.",
+    "prep.go": "Done, pick the port →",
+    "prep.skip": "Don't remind me again",
 
     "cf.title": "Erase the whole device?",
     "cf.body": "Fresh install erases the entire flash: your private key (node identity), contacts, channels, messages, Wi-Fi and radio settings will be lost. Back up your private key first from the MeshCore app if you want to keep your identity.",
@@ -181,8 +189,11 @@ export const STRINGS = {
     "st.writing": "Écriture du firmware… {pct} %",
     "st.verifyFlash": "Vérification de ce qui a été écrit…",
     "st.reset": "Redémarrage de l'appareil…",
-    "st.doneUpdate": "Mise à jour vers {version} terminée. Tes données sont conservées. L'appareil redémarre.",
-    "st.doneFresh": "Installation complète de {version} terminée. L'appareil redémarre sur la configuration initiale.",
+    "st.rebooting": "On attend que ta C6L redémarre…",
+    "st.doneUpdate": "C'est flashé ! {version} est installée, tes données sont conservées et ta C6L a redémarré.",
+    "st.doneUpdateNoReboot": "{version} est installée et tes données sont conservées. Appuie brièvement sur <strong>Reset</strong> (côté gauche) pour démarrer ta C6L.",
+    "st.doneFresh": "C'est flashé ! {version} est installée et ta C6L a redémarré sur la configuration initiale.",
+    "st.doneFreshNoReboot": "{version} est installée. Appuie brièvement sur <strong>Reset</strong> (côté gauche) pour démarrer ta C6L.",
     "st.cancelled": "Annulé. Rien n'a été écrit.",
 
     "err.noPort": "Aucun port sélectionné. Rien n'a été écrit.",
@@ -197,6 +208,11 @@ export const STRINGS = {
     "err.verify": "Échec de la vérification : le contenu de la mémoire ne correspond pas au firmware. Réessaie ; si l'appareil ne démarre plus, utilise Installation complète / Récupération.",
     "err.generic": "Échec du flashage : {error}",
     "err.leave": "Flashage en cours. Quitter maintenant peut rendre l'appareil inutilisable.",
+
+    "prep.title": "Mets ta C6L en mode flash",
+    "prep.body": "Maintiens le bouton <strong>Reset</strong>, sur le côté gauche, pendant 2 secondes.",
+    "prep.go": "C'est fait, choisir le port →",
+    "prep.skip": "Ne plus me le rappeler",
 
     "cf.title": "Effacer tout l'appareil ?",
     "cf.body": "L'installation complète efface toute la mémoire : ta clé privée (identité du nœud), contacts, canaux, messages, réglages Wi-Fi et radio seront perdus. Sauvegarde d'abord ta clé privée depuis l'application MeshCore si tu veux garder ton identité.",
