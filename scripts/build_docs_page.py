@@ -131,13 +131,13 @@ GROUPS = [
                       "fr": ("Installer et mettre à jour", "Flasher ou mettre à jour le firmware depuis le navigateur ou en ligne de commande.")}),
     ("use", [1, 2, 3], {"en": ("Use the C6L", "What it is, the hardware, the OLED screen, buttons and menus."),
                         "fr": ("Utiliser le C6L", "Ce que c'est, le matériel, l'écran OLED, le bouton et les menus.")}),
-    ("configure", [4, 5, 6], {"en": ("Configure", "Radio presets, Wi-Fi and the Grove link to a Tab5 or another host."),
-                              "fr": ("Configurer", "Préréglages radio, Wi-Fi et liaison Grove vers une Tab5 ou un autre hôte.")}),
-    ("rescue", [7], {"en": ("Backup & rescue", "Where your data lives, how to keep your identity, how to recover."),
+    ("configure", [4, 5, 6, 7], {"en": ("Configure", "Radio presets, and the USB, Wi-Fi or Grove link to your app, a Tab5 or another host."),
+                              "fr": ("Configurer", "Préréglages radio, et liaison USB, Wi-Fi ou Grove vers votre application, une Tab5 ou un autre hôte.")}),
+    ("rescue", [8], {"en": ("Backup & rescue", "Where your data lives, how to keep your identity, how to recover."),
                      "fr": ("Sauvegarde et dépannage", "Où sont vos données, comment garder votre identité, comment récupérer l'appareil.")}),
-    ("dev", [8, 9, 10, 11, 12, 13], {"en": ("For developers", "Architecture, how it was built, rebuilding from source, contributing."),
+    ("dev", [9, 10, 11, 12, 13, 14], {"en": ("For developers", "Architecture, how it was built, rebuilding from source, contributing."),
                                      "fr": ("Pour les développeurs", "Architecture, fabrication, compilation depuis les sources, contribution.")}),
-    ("about", [14], {"en": ("Credits", "Who made it and the licences."),
+    ("about", [15], {"en": ("Credits", "Who made it and the licences."),
                      "fr": ("Crédits", "Qui l'a fait et les licences.")}),
 ]
 ICONS = {  # Lucide paths (ISC)

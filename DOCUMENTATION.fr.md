@@ -2,7 +2,7 @@
 
 *[English version](DOCUMENTATION.md)*
 
-Tout sur le firmware communautaire MeshCore pour le [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L) : installation, menus de l'écran OLED, réglages radio et Wi-Fi, mode Grove, sauvegarde, architecture et compilation.
+Tout sur le firmware communautaire MeshCore pour le [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L) : installation, menus de l'écran OLED, réglages radio, connexions USB, Wi-Fi et Grove, sauvegarde, architecture et compilation.
 
 Un **overlay** (fichiers ajoutés par-dessus MeshCore) et un **firmware compagnon hybride précompilé** pour l'Unit C6L (ESP32-C6 + SX1262), basés sur [MeshCore](https://github.com/meshcore-dev/MeshCore). Une seule image gère **BLE + USB + Wi-Fi + Grove** (choix du Mode sur l'écran OLED). Ce dépôt ne contient **pas** le code source de MeshCore.
 
@@ -281,6 +281,70 @@ Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 
 </details>
 
 Autres réglages radio fixés à la compilation : puissance d'émission 22 dBm, limite de courant 140 mA, jusqu'à 500 contacts et 40 canaux de groupe, file d'attente hors ligne de 512 messages.
+
+## Connexion USB
+
+Le Mode **USB** fait passer la liaison compagnon MeshCore par le câble USB-C : pas d'appairage Bluetooth, pas de réseau Wi-Fi, et le C6L est alimenté par le même câble. C'est le **Mode par défaut** au premier démarrage.
+
+1. Sur l'appareil : **Settings → Interfaces → Mode → USB** (l'appareil redémarre).
+2. Branchez le C6L à l'ordinateur, au téléphone ou à la tablette avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
+3. Connectez une application compagnon MeshCore en USB / série et choisissez le port du C6L :
+
+    - l'**application web MeshCore** dans Chrome ou Edge sur un ordinateur (choisissez la connexion USB / série, puis le port) ;
+    - l'**application MeshCore sur Android** avec un câble ou un adaptateur USB-C (OTG) ;
+    - ou **meshcore-cli** depuis un terminal (commandes ci-dessous).
+
+Aucun réglage série particulier n'est nécessaire (USB CDC, la vitesse est ignorée). Un seul programme peut ouvrir le port à la fois : fermez d'abord le Web Flasher, un moniteur série ou l'IDE Arduino.
+
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# Installer meshcore-cli une fois (nécessite Python depuis python.org)
+py -m pip install --user meshcore-cli
+
+# Lister les ports série (par ex. COM5)
+[System.IO.Ports.SerialPort]::GetPortNames()
+
+# Afficher les infos du nœud, puis ouvrir la console interactive
+py -m meshcore_cli -s COM5 infos
+py -m meshcore_cli -s COM5
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+# Installer meshcore-cli une fois (Homebrew)
+brew install pipx && pipx ensurepath
+pipx install meshcore-cli
+
+# Lister les ports série (par ex. /dev/cu.usbmodem1101)
+ls /dev/cu.usbmodem*
+
+# Afficher les infos du nœud, puis ouvrir la console interactive
+meshcli -s /dev/cu.usbmodem1101 infos
+meshcli -s /dev/cu.usbmodem1101
+```
+
+**Linux** (bash)
+
+```bash
+# Installer meshcore-cli une fois (Debian / Ubuntu : sudo apt install pipx avant)
+pipx install meshcore-cli
+# Autoriser l'accès aux ports série (une fois, puis se reconnecter)
+sudo usermod -aG dialout "$USER"
+
+# Lister les ports série (par ex. /dev/ttyACM0)
+ls /dev/ttyACM*
+
+# Afficher les infos du nœud, puis ouvrir la console interactive
+meshcli -s /dev/ttyACM0 infos
+meshcli -s /dev/ttyACM0
+```
+<!-- /os-tabs -->
+
+> [!TIP]
+> Envie de l'USB **et** d'une autre liaison ? Laissez le Mode sur BLE, Wi-Fi ou Grove et activez **Settings → Interfaces → USB Debug** : la liaison compagnon USB reste alors active en parallèle.
 
 ## Configuration Wi-Fi
 

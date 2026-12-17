@@ -2,7 +2,7 @@
 
 *[Version française](DOCUMENTATION.fr.md)*
 
-Everything about the community MeshCore firmware for the [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L): installation, OLED menus, radio and Wi-Fi settings, Grove mode, backup, architecture and building from source.
+Everything about the community MeshCore firmware for the [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit_C6L): installation, OLED menus, radio settings, USB, Wi-Fi and Grove connections, backup, architecture and building from source.
 
 Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the Unit C6L (ESP32-C6 + SX1262) on [MeshCore](https://github.com/meshcore-dev/MeshCore). One image does **BLE + USB + Wi-Fi + Grove** (pick the Mode on the OLED). This repository does **not** vendor MeshCore's source tree.
 
@@ -279,6 +279,70 @@ The build default is the **US/Canada recommended** preset (910.525 MHz, SF7, BW 
 </details>
 
 Other build-time radio settings: TX power 22 dBm, current limit 140 mA, up to 500 contacts and 40 group channels, offline queue 512.
+
+## USB connection
+
+Mode **USB** carries the MeshCore companion link over the USB-C cable: no Bluetooth pairing, no Wi-Fi network, and the C6L is powered by the same cable. It is the **default Mode** at first boot.
+
+1. On the device: **Settings → Interfaces → Mode → USB** (the device reboots).
+2. Plug the C6L into the computer, phone or tablet with a USB **data** cable (many cables are charge-only).
+3. Connect a MeshCore companion app over USB / serial and pick the C6L's port:
+
+    - the **MeshCore web app** in Chrome or Edge on a computer (choose the USB / serial connection, then the port);
+    - the **MeshCore app on Android** with a USB-C (OTG) cable or adapter;
+    - or **meshcore-cli** from a terminal (commands below).
+
+No special serial settings are needed (USB CDC, the baud rate is ignored). Only one program can open the port at a time: close the web flasher, a serial monitor or the Arduino IDE first.
+
+<!-- os-tabs -->
+**Windows** (PowerShell)
+
+```powershell
+# Install meshcore-cli once (needs Python from python.org)
+py -m pip install --user meshcore-cli
+
+# List the serial ports (e.g. COM5)
+[System.IO.Ports.SerialPort]::GetPortNames()
+
+# Show the node info, then open the interactive console
+py -m meshcore_cli -s COM5 infos
+py -m meshcore_cli -s COM5
+```
+
+**macOS** (Terminal, zsh)
+
+```zsh
+# Install meshcore-cli once (Homebrew)
+brew install pipx && pipx ensurepath
+pipx install meshcore-cli
+
+# List the serial ports (e.g. /dev/cu.usbmodem1101)
+ls /dev/cu.usbmodem*
+
+# Show the node info, then open the interactive console
+meshcli -s /dev/cu.usbmodem1101 infos
+meshcli -s /dev/cu.usbmodem1101
+```
+
+**Linux** (bash)
+
+```bash
+# Install meshcore-cli once (Debian / Ubuntu: sudo apt install pipx first)
+pipx install meshcore-cli
+# Allow your user to open serial ports (once, then log out and back in)
+sudo usermod -aG dialout "$USER"
+
+# List the serial ports (e.g. /dev/ttyACM0)
+ls /dev/ttyACM*
+
+# Show the node info, then open the interactive console
+meshcli -s /dev/ttyACM0 infos
+meshcli -s /dev/ttyACM0
+```
+<!-- /os-tabs -->
+
+> [!TIP]
+> Want USB **and** another link? Keep the Mode on BLE, Wi-Fi or Grove and turn on **Settings → Interfaces → USB Debug**: the USB companion link then stays active alongside it.
 
 ## Wi-Fi configuration
 
