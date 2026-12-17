@@ -524,6 +524,19 @@ void UITask::loop() {
     _need_refresh = true;
   }
 
+  // Companion link came up or dropped: redraw (Status PIN line), and leave the
+  // BLE pairing screen with a confirmation once the app is connected.
+  const bool conn = hasConnection();
+  if (conn != _was_connected) {
+    _was_connected = conn;
+    if (conn && _nav->modal == ModalKind::BlePin) {
+      _nav->closeModal();
+      _nav->showFlash("connected", 1500, now);
+      wake(now);
+    }
+    _need_refresh = true;
+  }
+
   if (!_asleep && !_hold_back_active && _nav->tickMarquee(_display, _msgs, now)) {
     _need_refresh = true;
   }

@@ -97,6 +97,7 @@ private:
   bool _asleep = false;
   uint32_t _last_activity = 0;
   bool _need_refresh = true;
+  bool _was_connected = false;   // companion link state seen by the last loop()
   bool _booted = false;
   uint32_t _reboot_at = 0;
 
