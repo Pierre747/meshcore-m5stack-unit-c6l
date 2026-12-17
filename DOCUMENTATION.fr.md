@@ -240,7 +240,7 @@ L'écran s'éteint après environ 30 s ; un clic pendant qu'il est éteint ne fa
 Menu principal : **Messages · Contacts · Nodes · Status · Settings**.
 
 - **Settings** : LoRa · Interfaces · Path hash · Local advert · Factory reset
-- **Interfaces** : Mode (BLE / USB / Wi-Fi / Grove) · BLE PIN · Wi-Fi status · USB Debug
+- **Interfaces** : Mode (BLE / USB / Wi-Fi / Grove) · BLE (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · Wi-Fi status · USB Debug
 - **Messages** : réponses rapides (par ex. *On my way*, *Please find me*), favoris
 
 Les menus de l'appareil sont en anglais.

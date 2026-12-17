@@ -12,6 +12,51 @@
 #if defined(ENABLE_WIFI_INTERFACE)
   #include <WiFi.h>
 #endif
+#if defined(BLE_PIN_CODE) && defined(ESP32)
+  #include <BLEDevice.h>
+  #include <esp_bt.h>
+  #include <esp_bt_main.h>
+  #include <esp_gap_ble_api.h>
+  #include <helpers/MultiSerialInterface.h>
+  // Companion link manager, defined in examples/companion_radio/main.cpp
+  extern MultiSerialInterface interface_manager;
+  #define C6L_HAS_BLE 1
+#endif
+
+#if defined(C6L_HAS_BLE)
+/** True when the BT controller and the Bluedroid host both started (fails e.g. when heap is short). */
+static inline bool c6lBleStackOk() {
+  return esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED &&
+         esp_bluedroid_get_status() == ESP_BLUEDROID_STATUS_ENABLED;
+}
+
+/** Make the C6L discoverable now: turn the BLE link on (until reboot) and (re)start advertising. */
+static inline void c6lBlePairNow(bool connected) {
+  if (!c6lBleStackOk()) return;
+  if (!interface_manager.isBluetoothEnabled()) {
+    interface_manager.enableBluetooth();   // enable() starts advertising
+  } else if (!connected) {
+    BLEDevice::startAdvertising();
+  }
+}
+
+static inline int c6lBleBondCount() {
+  return c6lBleStackOk() ? esp_ble_get_bond_device_num() : 0;
+}
+
+/** Forget every phone/tablet paired with the C6L (fixes stale pairings after a PIN change). */
+static inline int c6lBleUnpairAll() {
+  if (!c6lBleStackOk()) return -1;
+  int n = esp_ble_get_bond_device_num();
+  if (n <= 0) return 0;
+  esp_ble_bond_dev_t* list = (esp_ble_bond_dev_t*)malloc(sizeof(esp_ble_bond_dev_t) * n);
+  if (!list) return -1;
+  esp_ble_get_bond_device_list(&n, list);
+  for (int i = 0; i < n; i++) esp_ble_remove_bond_device(list[i].bd_addr);
+  free(list);
+  return n;
+}
+#endif
 
 enum class C6lScreen : uint8_t {
   GestureHelp = 0,  // first-boot button instructions
@@ -39,6 +84,8 @@ enum class ModalKind : uint8_t {
   PickMode,
   PickUsbDbg,
   BlePin,
+  BleMenu,   // Interfaces → BLE: Pair now · Unpair all · BLE info
+  BleInfo,
   WifiStatus,
   Factory,
 };
@@ -89,6 +136,10 @@ static const char* c6lSerialModeLabel(uint8_t mode) {
 
 /** Mode pick-list labels (BLE/USB/WiFi[/Grove]); count = C6L_SERIAL_MODE_COUNT. */
 static const char* C6L_SERIAL_MODE_ITEMS[4] = {"BLE", "USB", "WiFi", "Grove"};
+
+/** Interfaces → BLE pick-list. */
+static const char* C6L_BLE_MENU_ITEMS[3] = {"Pair now", "Unpair all", "BLE info"};
+static const int C6L_BLE_MENU_N = 3;
 
 
 /**
@@ -145,6 +196,12 @@ public:
   void openBlePinModal() {
     flash_active = false;
     modal = ModalKind::BlePin;
+    modal_cursor = 0;
+  }
+
+  void openBleMenu() {
+    flash_active = false;
+    modal = ModalKind::BleMenu;
     modal_cursor = 0;
   }
 
@@ -688,12 +745,40 @@ public:
       return true;
     }
 
-    if (modal == ModalKind::BlePin) {
+    if (modal == ModalKind::BlePin || modal == ModalKind::BleInfo) {
       if (select) {
         closeModal();
         return true;
       }
       return false;
+    }
+
+    if (modal == ModalKind::BleMenu) {
+      if (!select) {
+        modal_cursor = (modal_cursor + 1) % C6L_BLE_MENU_N;
+        return false;
+      }
+#if defined(C6L_HAS_BLE)
+      if (modal_cursor == 0) {          // Pair now
+        c6lBlePairNow(connected);
+        modal = ModalKind::BlePin;
+        modal_cursor = 0;
+      } else if (modal_cursor == 1) {   // Unpair all
+        int n = c6lBleUnpairAll();
+        closeModal();
+        char line[16];
+        if (n < 0) snprintf(line, sizeof(line), "BLE error");
+        else snprintf(line, sizeof(line), "%d unpaired", n);
+        showFlash(line, 1200, now);
+      } else {                          // BLE info
+        modal = ModalKind::BleInfo;
+        modal_cursor = 0;
+      }
+#else
+      closeModal();
+      showFlash("no BLE", 900, now);
+#endif
+      return true;
     }
 
     if (modal == ModalKind::WifiStatus) {
@@ -940,7 +1025,7 @@ public:
           openPickMode(ui);
           break;
         case 1:
-          openBlePinModal();
+          openBleMenu();
           break;
         case 2:
           openWifiStatusModal(ui);
@@ -1073,12 +1158,34 @@ public:
         break;
       }
       case ModalKind::BlePin: {
-        char line[28];
+        char line[40];
         uint32_t pin = mesh.getBLEPin();
+#if defined(C6L_HAS_BLE)
+        if (!c6lBleStackOk()) {
+          snprintf(line, sizeof(line), "BLE error see BLE info");
+        } else
+#endif
         if (pin != 0)
-          snprintf(line, sizeof(line), "PIN:%06lu hold=back", (unsigned long)pin);
+          snprintf(line, sizeof(line), "PIN:%06lu pairing.. hold=back", (unsigned long)pin);
         else
           snprintf(line, sizeof(line), "PIN:------ hold=back");
+        TinyListDraw::drawBorderedOverlay(d, line);
+        break;
+      }
+      case ModalKind::BleMenu:
+        TinyListDraw::drawBorderedPickList(d, C6L_BLE_MENU_ITEMS, C6L_BLE_MENU_N,
+                                           modal_cursor, lit);
+        break;
+      case ModalKind::BleInfo: {
+        char line[48];
+#if defined(C6L_HAS_BLE)
+        snprintf(line, sizeof(line), "BT:%s %s heap:%luk bond:%d hold=back",
+                 c6lBleStackOk() ? "ok" : "ERR",
+                 interface_manager.isBluetoothEnabled() ? "on" : "off",
+                 (unsigned long)(ESP.getFreeHeap() / 1024), c6lBleBondCount());
+#else
+        snprintf(line, sizeof(line), "no BLE hold=back");
+#endif
         TinyListDraw::drawBorderedOverlay(d, line);
         break;
       }
