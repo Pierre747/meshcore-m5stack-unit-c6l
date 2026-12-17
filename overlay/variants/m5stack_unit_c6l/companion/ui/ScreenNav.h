@@ -18,8 +18,10 @@
   #include <esp_bt_main.h>
   #include <esp_gap_ble_api.h>
   #include <helpers/MultiSerialInterface.h>
-  // Companion link manager, defined in examples/companion_radio/main.cpp
+  #include <helpers/esp32/SerialBLEInterface.h>
+  // Companion link manager + BLE link, defined in examples/companion_radio/main.cpp
   extern MultiSerialInterface interface_manager;
+  extern SerialBLEInterface bluetooth_interface;
   #define C6L_HAS_BLE 1
 #endif
 
@@ -38,6 +40,16 @@ static inline void c6lBlePairNow(bool connected) {
   } else if (!connected) {
     BLEDevice::startAdvertising();
   }
+}
+
+/**
+ * True once a phone/tablet is connected over BLE *and* has entered the PIN (the BLE
+ * link only reports connected after authentication succeeds). Do not use
+ * interface_manager.isConnected() here: USB and Grove serial links always report
+ * "connected", even when disabled.
+ */
+static inline bool c6lBleConnected() {
+  return interface_manager.isBluetoothEnabled() && bluetooth_interface.isConnected();
 }
 
 static inline int c6lBleBondCount() {
@@ -1163,7 +1175,7 @@ public:
 #if defined(C6L_HAS_BLE)
         if (!c6lBleStackOk()) {
           snprintf(line, sizeof(line), "BLE error see BLE info");
-        } else if (interface_manager.isConnected()) {
+        } else if (c6lBleConnected()) {
           snprintf(line, sizeof(line), "connected hold=back");
         } else
 #endif
