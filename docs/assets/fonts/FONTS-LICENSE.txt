@@ -1,0 +1,10 @@
+Fonts bundled with the web flasher (self-hosted, no request to Google):
+
+- Space Grotesk (SpaceGrotesk.woff2), Copyright 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk)
+- JetBrains Mono (JetBrainsMono.woff2), Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+
+Both are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+Latin subsets taken from Google Fonts.

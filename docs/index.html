@@ -17,7 +17,8 @@
       d.dataset.theme = t; d.lang = l;
     })();
   </script>
-  <link rel="stylesheet" href="css/site.css" />
+  <link rel="preload" href="assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/flasher.css" />
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -32,32 +33,28 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
   </svg>
 
   <a class="skip" href="#install" data-i18n="skip">Skip to installer</a>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="./" aria-label="MeshCore C6L">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>MeshCore <strong>C6L</strong></span>
-      </a>
-      <nav class="topnav" aria-label="Links">
-        <a class="iconlink" data-link="repo" href="#" target="_blank" rel="noopener">
-          <svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
-        </a>
-        <a class="iconlink" data-link="docs" href="documentation/">
-          <svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="nav.docs">Documentation</span>
-        </a>
+  <header class="ribbon">
+    <div class="rib">
+      <a class="logo" href="./" aria-label="MeshCore C6L"><span class="dot" aria-hidden="true"></span>MeshCore <b>C6L</b></a>
+      <nav class="rib-links" aria-label="Links">
+        <a class="pill" data-link="repo" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span class="txt">GitHub</span></a>
+        <a class="pill" data-link="docs" href="documentation/"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="txt" data-i18n="nav.docs">Documentation</span></a>
+        <a class="pill pill-release" data-link="releases" href="#" target="_blank" rel="noopener" id="rib-release" hidden><span class="new mono" id="rib-version"></span><span class="txt" data-i18n="nav.release">Release</span></a>
         <div class="seg" role="group" aria-label="Language">
           <button type="button" class="seg-btn" data-lang="en" lang="en">EN</button>
           <button type="button" class="seg-btn" data-lang="fr" lang="fr">FR</button>
         </div>
-        <button type="button" class="iconbtn" id="theme-toggle" data-i18n-attr="aria-label:theme.toggle" aria-label="Toggle theme">
+        <button type="button" class="ib" id="theme-toggle" data-i18n-attr="aria-label:theme.toggle" aria-label="Toggle theme">
           <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
@@ -65,91 +62,46 @@
     </div>
   </header>
 
-  <main class="wrap" id="main">
-    <section class="intro" aria-labelledby="title">
-      <img class="thumb" src="assets/unit-c6l-thumb.png" width="72" height="72" alt="" />
-      <div>
-        <h1 id="title">MeshCore C6L <span class="dim">— One-Click Flasher</span></h1>
-        <p class="lead" data-i18n="intro.lead">Install or update the MeshCore companion firmware (BLE + USB + Wi-Fi + Grove) on the M5Stack Unit C6L, straight from your browser.</p>
-        <ul class="chips" aria-label="Hardware">
-          <li class="chip mono">ESP32-C6</li>
-          <li class="chip mono">SX1262 LoRa</li>
-          <li class="chip mono">16 MB flash</li>
-          <li class="chip chip-muted" data-i18n="intro.unofficial">Community build · not official MeshCore</li>
-        </ul>
+  <main id="main">
+    <section class="hero">
+      <div class="stage" aria-hidden="true">
+        <div class="halo"></div>
+        <span class="wave l"></span><span class="wave l"></span><span class="wave l"></span>
+        <span class="wave r"></span><span class="wave r"></span><span class="wave r"></span>
+        <img class="device" src="assets/unit-c6l-hero.png" width="894" height="894" alt="" />
       </div>
-      <!-- Flash counter (js/counter.js). Hidden until the total is loaded. -->
-      <aside class="stat" id="flash-counter" hidden tabindex="0" aria-describedby="flash-count-help">
-        <svg class="ic stat-icon" aria-hidden="true"><use href="#i-zap"/></svg>
-        <div class="stat-body">
-          <span class="stat-value mono" id="flash-count" aria-live="polite">0</span>
-          <span class="stat-label"><span id="flash-count-label">successful flashes</span> <span class="stat-note" data-i18n="count.note">via this site</span></span>
-        </div>
-        <span class="stat-tip" id="flash-count-help" role="tooltip" data-i18n="count.help">Number of Update and Fresh install runs completed and verified with this flasher.</span>
-      </aside>
-    </section>
 
-    <div class="grid">
-      <!-- Firmware selector -->
-      <section class="card" aria-labelledby="fw-title">
-        <div class="card-head">
-          <h2 id="fw-title" data-i18n="fw.title">Firmware</h2>
-          <div class="seg" role="radiogroup" id="channel" hidden data-i18n-attr="aria-label:fw.channel">
-            <button type="button" class="seg-btn" role="radio" data-channel="stable" data-i18n="fw.stable">Stable</button>
-            <button type="button" class="seg-btn" role="radio" data-channel="beta" data-i18n="fw.beta">Beta</button>
-          </div>
-        </div>
-
-        <div id="fw-loading" class="muted" data-i18n="fw.loading">Loading releases…</div>
-        <div id="fw-error" class="alert alert-danger" hidden role="alert"></div>
-
-        <div id="fw-body" hidden>
-          <label class="field">
-            <span class="field-label" data-i18n="fw.version">Version</span>
-            <select id="fw-select"></select>
-          </label>
-          <dl class="meta">
-            <div><dt data-i18n="fw.published">Published</dt><dd id="fw-date">—</dd></div>
-            <div><dt data-i18n="fw.upstream">MeshCore upstream</dt><dd class="mono" id="fw-upstream">—</dd></div>
-            <div><dt data-i18n="fw.build">Build</dt><dd class="mono" id="fw-build">—</dd></div>
-          </dl>
-          <details class="disclosure">
-            <summary><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="fw.downloads">Files &amp; checksums</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <ul class="files" id="fw-files"></ul>
-          </details>
-          <details class="disclosure">
-            <summary><span data-i18n="fw.changelog">Changelog</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="changelog" id="fw-changelog"></div>
-          </details>
-        </div>
-      </section>
-
-      <!-- Installation panel -->
-      <section class="card card-install" id="install" aria-labelledby="install-title">
-        <div class="card-head">
-          <h2 id="install-title" data-i18n="install.title">Install</h2>
-          <span class="badge mono" id="install-version" aria-live="polite"></span>
-        </div>
+      <div class="panel" id="install">
+        <p class="tag" data-i18n="hero.tag">MeshCore firmware for the M5Stack Unit C6L</p>
+        <h1><span data-i18n="hero.title">Flash your</span> <span class="g">C6L</span><small data-i18n="hero.sub">in one click, from your browser</small></h1>
 
         <div id="unsupported" class="alert alert-warn" hidden role="alert">
           <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
           <span data-i18n="install.unsupported">This browser cannot access USB serial ports. Use Chrome or Edge on a computer (Windows, macOS, Linux, ChromeOS).</span>
         </div>
 
+        <div class="label">
+          <span data-i18n="fw.choose">Pick your version</span>
+          <div class="seg" role="radiogroup" id="channel" hidden data-i18n-attr="aria-label:fw.channel">
+            <button type="button" class="seg-btn" role="radio" data-channel="stable" data-i18n="fw.stable">Stable</button>
+            <button type="button" class="seg-btn" role="radio" data-channel="beta" data-i18n="fw.beta">Beta</button>
+          </div>
+        </div>
+
+        <div id="fw-loading" class="versions"><span class="v v-skel"></span><span class="v v-skel"></span><span class="v v-skel"></span></div>
+        <div id="fw-error" class="alert alert-danger" hidden role="alert"></div>
+        <div id="fw-body" hidden>
+          <div class="versions" id="fw-versions" role="radiogroup" data-i18n-attr="aria-label:fw.version"></div>
+        </div>
+
         <div class="actions">
-          <button type="button" class="action action-primary" id="btn-update" disabled>
+          <button type="button" class="btn btn-main" id="btn-update" disabled>
             <svg class="ic ic-lg" aria-hidden="true"><use href="#i-refresh"/></svg>
-            <span class="action-text">
-              <span class="action-title" data-i18n="update.title">Update firmware</span>
-              <span class="action-sub" data-i18n="update.sub">Keeps your keys, contacts and settings · app image at 0x10000</span>
-            </span>
+            <b data-i18n="update.title">Update</b><span data-i18n="update.sub">keeps your contacts and settings</span>
           </button>
-          <button type="button" class="action action-secondary" id="btn-fresh" disabled>
+          <button type="button" class="btn btn-alt" id="btn-fresh" disabled>
             <svg class="ic ic-lg" aria-hidden="true"><use href="#i-hard-drive"/></svg>
-            <span class="action-text">
-              <span class="action-title" data-i18n="fresh.title">Fresh install / Recovery</span>
-              <span class="action-sub" data-i18n="fresh.sub">Erases the whole device · full image at 0x0</span>
-            </span>
+            <b data-i18n="fresh.title">Fresh install</b><span data-i18n="fresh.sub">erases everything</span>
           </button>
         </div>
 
@@ -159,47 +111,85 @@
             <span id="status-text" role="status" aria-live="polite"></span>
           </div>
           <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
-          <details class="disclosure log-wrap">
-            <summary><span data-i18n="install.log">Technical log</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <details class="mini">
+            <summary data-i18n="install.log">Technical log</summary>
             <pre class="log" id="log"></pre>
           </details>
         </div>
 
         <ol class="steps">
-          <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
-          <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>2 seconds</strong> to put it in download (DFU) mode.</li>
-          <li data-i18n="qs.3">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
-          <li data-i18n="qs.4">Select the serial port in the browser prompt.</li>
-          <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span><span data-i18n="step.1">Plug in USB</span></li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span data-i18n="step.2">Hold Reset 2 s</span></li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><span data-i18n="step.3">Click!</span></li>
         </ol>
-        <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.</span></p>
-        <p class="hint hint-grove"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.grove"><strong>Grove mode (v1.19.1+):</strong> the C6L can be the MeshCore radio of a host such as an M5Stack Tab5 through its Grove port (Settings → Interfaces → Mode → Grove). <strong>⚠ Electrical safety:</strong> UART signals are 3.3&nbsp;V and not 5&nbsp;V tolerant. Do not connect USB-C while the C6L is powered through Grove: unplug the Grove cable before flashing.</span></p>
-      </section>
-    </div>
 
-    <section class="card" aria-labelledby="ts-title">
-      <details class="disclosure ts">
-        <summary><h2 id="ts-title" data-i18n="ts.title">Troubleshooting</h2><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-        <dl class="ts-list">
-          <dt data-i18n="ts.browser.q">Browser not supported</dt>
-          <dd data-i18n="ts.browser.a">Web Serial only works in Chrome, Edge, Opera or other Chromium browsers on a computer. Firefox, Safari and phones are not supported.</dd>
-          <dt data-i18n="ts.port.q">No serial port in the list</dt>
-          <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port. Close other apps that use the port (MeshCore app over USB, serial monitors, Arduino IDE). On Linux, your user may need to be in the <code>dialout</code> group.</dd>
-          <dt data-i18n="ts.dl.q">Download mode</dt>
-          <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 2 seconds until the device stops booting, then click the action again and pick the port.</dd>
-          <dt data-i18n="ts.connect.q">Connection fails</dt>
-          <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry. Only one browser tab can use the port at a time.</dd>
-          <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
-          <dd data-i18n="ts.flash.a">Retry the same action; nothing is lost by retrying an update. If the device no longer boots, use <strong>Fresh install / Recovery</strong>.</dd>
-          <dt data-i18n="ts.recover.q">Recovering a bricked device</dt>
-          <dd data-i18n="ts.recover.a">Enter download mode and run <strong>Fresh install / Recovery</strong>. It rewrites the bootloader, partition table and app. Afterwards restore your identity from a backup (MeshCore app → export / import private key).</dd>
-        </dl>
-        <p class="muted"><span data-i18n="ts.more">Advanced procedures (command line, esptool, rebuilding):</span> <a data-link="docs" href="documentation/" data-i18n="ts.readme">Documentation</a></p>
+        <div class="foot">
+          <!-- Flash counter (js/counter.js). Hidden until the total is loaded. -->
+          <span class="stat" id="flash-counter" hidden tabindex="0" aria-describedby="flash-count-help">
+            <svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>
+            <b class="mono" id="flash-count" aria-live="polite">0</b>
+            <span id="flash-count-label">successful flashes</span>
+            <span class="tip" id="flash-count-help" role="tooltip" data-i18n="count.help">Number of Update and Fresh install runs completed and verified with this flasher.</span>
+          </span>
+          <button type="button" class="linkbtn" data-open="info" aria-controls="info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="more.info">Version details</span></button>
+          <button type="button" class="linkbtn" data-open="help" aria-controls="help"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="more.help">Need help?</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Everything below is folded away: the first screen stays simple. -->
+    <section class="more">
+      <details class="fold" id="info">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="more.info">Version details</span> <span class="badge mono" id="install-version"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div class="fold-body">
+          <dl class="meta">
+            <div><dt data-i18n="fw.published">Published</dt><dd id="fw-date">—</dd></div>
+            <div><dt data-i18n="fw.upstream">MeshCore upstream</dt><dd class="mono" id="fw-upstream">—</dd></div>
+            <div><dt data-i18n="fw.build">Build</dt><dd class="mono" id="fw-build">—</dd></div>
+          </dl>
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="fw.downloads">Files &amp; checksums</span></h3>
+          <ul class="files" id="fw-files"></ul>
+          <h3 data-i18n="fw.changelog">Changelog</h3>
+          <div class="changelog" id="fw-changelog"></div>
+        </div>
+      </details>
+
+      <details class="fold" id="help">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="more.help">Need help?</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div class="fold-body">
+          <h3 data-i18n="more.steps">Step by step</h3>
+          <ol class="qs">
+            <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
+            <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>2 seconds</strong> to put it in download (DFU) mode.</li>
+            <li data-i18n="qs.3">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
+            <li data-i18n="qs.4">Select the serial port in the browser prompt.</li>
+            <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
+          </ol>
+          <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 2 s), then try again.</span></p>
+          <p class="hint hint-grove"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.grove">Grove mode: unplug the Grove cable before flashing.</span></p>
+
+          <h3 data-i18n="ts.title">Troubleshooting</h3>
+          <dl class="ts-list">
+            <dt data-i18n="ts.browser.q">Browser not supported</dt>
+            <dd data-i18n="ts.browser.a">Web Serial only works in Chrome, Edge, Opera or other Chromium browsers on a computer. Firefox, Safari and phones are not supported.</dd>
+            <dt data-i18n="ts.port.q">No serial port in the list</dt>
+            <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port.</dd>
+            <dt data-i18n="ts.dl.q">Download mode</dt>
+            <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 2 seconds.</dd>
+            <dt data-i18n="ts.connect.q">Connection fails</dt>
+            <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry.</dd>
+            <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
+            <dd data-i18n="ts.flash.a">Retry the same action.</dd>
+            <dt data-i18n="ts.recover.q">Recovering a bricked device</dt>
+            <dd data-i18n="ts.recover.a">Enter download mode and run <strong>Fresh install / Recovery</strong>.</dd>
+          </dl>
+          <p class="muted"><span data-i18n="ts.more">Advanced procedures (command line, esptool, rebuilding):</span> <a data-link="docs" href="documentation/" data-i18n="ts.readme">Documentation</a></p>
+        </div>
       </details>
     </section>
   </main>
 
-  <footer class="wrap footer">
+  <footer class="footer">
     <nav class="footer-links" aria-label="Project links">
       <a data-link="repo" href="#" target="_blank" rel="noopener">GitHub</a>
       <a data-link="docs" href="documentation/" data-i18n="nav.docs">Documentation</a>
@@ -207,7 +197,7 @@
       <a data-link="issues" href="#" target="_blank" rel="noopener" data-i18n="foot.issue">Report an issue</a>
       <a data-link="license" href="#" target="_blank" rel="noopener" data-i18n="foot.license">MIT licence</a>
     </nav>
-    <p class="muted small" data-i18n="foot.credits">Board port and OLED UX originally by Gilles Bolland. MeshCore © MeshCore contributors (MIT). Community project, not affiliated with MeshCore or M5Stack.</p>
+    <p class="small" data-i18n="foot.credits">Board port and OLED UX originally by Gilles Bolland. MeshCore © MeshCore contributors (MIT). Community project, not affiliated with MeshCore or M5Stack.</p>
   </footer>
 
   <dialog id="confirm-fresh" class="modal" aria-labelledby="cf-title">
@@ -219,12 +209,12 @@
         <span data-i18n="cf.ack">I understand that all data on the device will be erased.</span>
       </label>
       <div class="modal-actions">
-        <button type="submit" value="cancel" class="btn" data-i18n="cf.cancel">Cancel</button>
-        <button type="submit" value="confirm" class="btn btn-danger" id="cf-ok" disabled data-i18n="cf.ok">Erase and install</button>
+        <button type="submit" value="cancel" class="mbtn" data-i18n="cf.cancel">Cancel</button>
+        <button type="submit" value="confirm" class="mbtn mbtn-danger" id="cf-ok" disabled data-i18n="cf.ok">Erase and install</button>
       </div>
     </form>
   </dialog>
 
-  <noscript><p class="wrap alert alert-warn">JavaScript is required for the flasher.</p></noscript>
+  <noscript><p class="alert alert-warn">JavaScript is required for the flasher.</p></noscript>
 </body>
 </html>
