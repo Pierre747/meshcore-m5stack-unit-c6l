@@ -208,6 +208,7 @@ public:
   uint32_t disc_tag = 0;
   uint32_t disc_t0 = 0;
   bool disc_sent = false;
+  bool disc_end_shown = true;   // end-of-scan tick/cross already played
   int about_cursor = 0;
   int preset_cursor = 0;
   int path_cursor = 0;
@@ -1191,6 +1192,7 @@ public:
     mesh.sendZeroHop(req);
     disc_sent = true;
     disc_t0 = now;
+    disc_end_shown = false;
   }
 
   /** Called from UITask::onControlDataRecv for every control packet. */
@@ -1308,6 +1310,15 @@ public:
     if (toast_active) return true;
     if (modal == ModalKind::BlePin) return true;
     if (screen == C6lScreen::Discover && discScanning(now)) return true;
+    if (disc_sent && !disc_end_shown && !discScanning(now)) {
+      // Scan over: tick (replies) or cross (none), then the result list comes back.
+      disc_end_shown = true;
+      if (screen == C6lScreen::Discover && (now - disc_t0) < C6L_DISC_SCAN_MS + 2000) {
+        startRadioAnim(1, false, now - C6lTheme::DISCOVER_ACTIVE_MS);  // jump to the end phase
+        radio_anim_replies = disc_n;
+      }
+      return true;   // one more frame either way so "Scanning..." is replaced
+    }
     if (screen == C6lScreen::Menu || flash_active) {
       // status-bar link glyph blinks while BLE/WiFi waits for the app
       if (now - last_blink_frame >= 350) { last_blink_frame = now; return true; }
