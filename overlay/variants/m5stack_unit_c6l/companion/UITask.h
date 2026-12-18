@@ -52,6 +52,8 @@ public:
   void onControlDataRecv(const mesh::Packet* pkt) override;
   /** App asked for an advert (kind 0) or a node discover (kind 1): play the radio animation. */
   void onAppRadioAction(uint8_t kind, bool flood);
+  /** App sent a text (to a contact or a channel): play the "message sent" animation. */
+  void onAppMessageSent(const char* to, bool is_channel);
 
 private:
   void msgRead(int msgcount);

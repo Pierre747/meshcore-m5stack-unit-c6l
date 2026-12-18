@@ -1216,12 +1216,21 @@ public:
   // ------------------------------------------------------------------ radio animation
 
   bool radio_anim_active = false;
-  uint8_t radio_anim_kind = 0;    // 0 = advert, 1 = discover
+  uint8_t radio_anim_kind = 0;    // 0 = advert, 1 = discover, 2 = message sent
+  char radio_anim_to[24] = "";    // recipient (kind 2)
   bool radio_anim_flood = false;
   uint32_t radio_anim_t0 = 0;
   int radio_anim_replies = 0;
   static constexpr uint32_t RADIO_ANIM_ADVERT_MS = 2200;
   static constexpr uint32_t RADIO_ANIM_DISCOVER_MS = 5000;
+  static constexpr uint32_t RADIO_ANIM_SENT_MS = 2000;
+
+  /** "Message sent" animation (app sent a text to a contact or a channel). */
+  void startSentAnim(const char* to, bool is_channel, uint32_t now) {
+    startRadioAnim(2, is_channel, now);
+    strncpy(radio_anim_to, to ? to : "?", sizeof(radio_anim_to) - 1);
+    radio_anim_to[sizeof(radio_anim_to) - 1] = 0;
+  }
 
   /** Full-screen advert / discover animation (app request or C6L menu). */
   void startRadioAnim(uint8_t kind, bool flood, uint32_t now) {
@@ -1235,7 +1244,8 @@ public:
 
   bool radioAnimRunning(uint32_t now) {
     if (!radio_anim_active) return false;
-    uint32_t dur = radio_anim_kind == 1 ? RADIO_ANIM_DISCOVER_MS : RADIO_ANIM_ADVERT_MS;
+    uint32_t dur = radio_anim_kind == 1 ? RADIO_ANIM_DISCOVER_MS
+                 : radio_anim_kind == 2 ? RADIO_ANIM_SENT_MS : RADIO_ANIM_ADVERT_MS;
     if (now - radio_anim_t0 >= dur) radio_anim_active = false;
     return radio_anim_active;
   }
@@ -1344,8 +1354,11 @@ public:
     }
     drawScreenBody(d, msgs, mesh, connected, prefs, ui, lit, now);
     if (include_modals && radioAnimRunning(now)) {
-      C6lTheme::radioAnim(G(d), radio_anim_kind, radio_anim_flood, now - radio_anim_t0,
-                          radio_anim_replies);
+      if (radio_anim_kind == 2)
+        C6lTheme::sentAnim(G(d), radio_anim_to, radio_anim_flood, now - radio_anim_t0);
+      else
+        C6lTheme::radioAnim(G(d), radio_anim_kind, radio_anim_flood, now - radio_anim_t0,
+                            radio_anim_replies);
       return;
     }
     if (include_modals) {

@@ -569,6 +569,47 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
   }
 }
 
+/**
+ * "Message sent" animation: the envelope takes off from bottom left to top right
+ * with a dotted trail, then "Sent" and the recipient. el = ms since the start.
+ */
+inline void sentAnim(Adafruit_GFX& g, const char* to, bool is_channel, uint32_t el) {
+  g.fillRect(0, 0, W, H, 0);
+  const uint32_t FLY = 900;
+  if (el < FLY) {
+    float u0 = (float)el / FLY;
+    float t = u0 * u0 * 1.25f;   // accelerates like a take-off and leaves the screen
+    // quadratic curve from (2,34) to (66,-14), bulging down-right
+    float x0 = 2, y0 = 34, x1 = 44, y1 = 34, x2 = 66, y2 = -14;
+    auto px = [&](float u) { return (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * x1 + u * u * x2; };
+    auto py = [&](float u) { return (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * y1 + u * u * y2; };
+    for (int k = 1; k <= 8; k++) {   // trail
+      float u = t - k * 0.06f;
+      if (u < 0) break;
+      g.drawPixel((int)px(u) + 8, (int)py(u) + 8, 1);
+      if (k < 4) g.drawPixel((int)px(u) + 6, (int)py(u) + 9, 1);
+    }
+    int ex = (int)px(t), ey = (int)py(t);
+    g.fillRect(ex - 1, ey - 1, 18, 18, 0);
+    g.drawBitmap(ex, ey, ICON16_ENVELOPE_CLOSED, 16, 16, 1);
+    // speed lines
+    g.drawFastHLine(ex - 7, ey + 6, 4, 1);
+    g.drawFastHLine(ex - 9, ey + 10, 5, 1);
+  } else {
+    uint32_t e2 = el - FLY;
+    int level = (int)(e2 / 60);   // fade in over ~240 ms
+    textCentered(g, W / 2, 8, "Sent", C6lFont::Bold);
+    char name[24];
+    char tmp[24];
+    snprintf(tmp, sizeof(tmp), "%s%s", is_channel ? "#" : "", to ? to : "?");
+    fit(name, sizeof(name), tmp, C6lFont::Body, W - 4);
+    textCentered(g, W / 2, 24, name, C6lFont::Body);
+    int w = (int)(30.f * easeOut((float)e2 / 300.f));
+    g.drawFastHLine(W / 2 - w / 2, 20, w, 1);
+    if (level < 4) fade(g, 0, 0, W, H, level);
+  }
+}
+
 /** Boot wordmark; t in [0..1] fades it in and grows the underline. */
 inline void bootFrame(Adafruit_GFX& g, float t, const char* version) {
   g.fillRect(0, 0, W, H, 0);

@@ -1,8 +1,8 @@
 diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
-index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98ff91a64c 100644
+index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..a9add37c5fb9197692acef3ff8689f1a8f9b0c60 100644
 --- a/examples/companion_radio/MyMesh.cpp
 +++ b/examples/companion_radio/MyMesh.cpp
-@@ -13,6 +13,10 @@
+@@ -13,6 +13,12 @@
  #define CMD_GET_DEVICE_TIME           5
  #define CMD_SET_DEVICE_TIME           6
  #define CMD_SEND_SELF_ADVERT          7
@@ -10,10 +10,12 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98
 +// C6L: OLED animation when the app asks for an advert (kind 0) or a node discover (kind 1).
 +// Weak so builds without the C6L companion UI still link.
 +extern void c6lOnAppRadioAction(uint8_t kind, bool flood) __attribute__((weak));
++// C6L: OLED "message sent" animation when the app sends a text (to a contact or a channel).
++extern void c6lOnAppMessageSent(const char* to, bool is_channel) __attribute__((weak));
  #define CMD_SET_ADVERT_NAME           8
  #define CMD_ADD_UPDATE_CONTACT        9
  #define CMD_SYNC_NEXT_MESSAGE         10
-@@ -383,6 +387,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
+@@ -383,6 +389,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
      }
  
      memcpy(p->pubkey_prefix, contact.id.pub_key, sizeof(p->pubkey_prefix));
@@ -22,7 +24,23 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98
      strcpy(p->name, contact.name);
      p->recv_timestamp = getRTCClock()->getCurrentTime();
      p->path_len = mesh::Packet::copyPath(p->path, path, path_len);
-@@ -1302,6 +1308,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+@@ -1158,6 +1166,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+         memcpy(&out_frame[2], &expected_ack, 4);
+         memcpy(&out_frame[6], &est_timeout, 4);
+         _serial->writeFrame(out_frame, 10);
++        if (c6lOnAppMessageSent && txt_type == TXT_TYPE_PLAIN) c6lOnAppMessageSent(recipient->name, false);
+       }
+     } else {
+       writeErrFrame(recipient == NULL
+@@ -1182,6 +1191,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+       bool success = getChannel(channel_idx, channel);
+       if (success && sendGroupMessage(msg_timestamp, channel.channel, _prefs.node_name, text, len - i)) {
+         writeOKFrame();
++        if (c6lOnAppMessageSent) c6lOnAppMessageSent(channel.name, true);
+       } else {
+         writeErrFrame(ERR_CODE_NOT_FOUND); // bad channel_idx
+       }
+@@ -1302,6 +1312,7 @@ void MyMesh::handleCmdFrame(size_t len) {
          sendZeroHop(pkt);
        }
        writeOKFrame();
@@ -30,7 +48,7 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98
      } else {
        writeErrFrame(ERR_CODE_TABLE_FULL);
      }
-@@ -2008,6 +2015,8 @@ void MyMesh::handleCmdFrame(size_t len) {
+@@ -2008,6 +2019,8 @@ void MyMesh::handleCmdFrame(size_t len) {
      if (resp) {
        sendZeroHop(resp);
        writeOKFrame();
@@ -39,7 +57,7 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98
      } else {
        writeErrFrame(ERR_CODE_TABLE_FULL);
      }
-@@ -2612,6 +2621,131 @@ void MyMesh::loop() {
+@@ -2612,6 +2625,131 @@ void MyMesh::loop() {
    }
  }
  

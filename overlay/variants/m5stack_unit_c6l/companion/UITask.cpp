@@ -200,6 +200,18 @@ void c6lOnAppRadioAction(uint8_t kind, bool flood) {
   ui_task.onAppRadioAction(kind, flood);
 }
 
+/** Called by MyMesh (patch 0001) after the app sent a text to a contact or a channel. */
+void c6lOnAppMessageSent(const char* to, bool is_channel) {
+  ui_task.onAppMessageSent(to, is_channel);
+}
+
+void UITask::onAppMessageSent(const char* to, bool is_channel) {
+  uint32_t now = millis();
+  wake(now);
+  _nav->startSentAnim(to, is_channel, now);
+  _need_refresh = true;
+}
+
 void UITask::onAppRadioAction(uint8_t kind, bool flood) {
   uint32_t now = millis();
   wake(now);
