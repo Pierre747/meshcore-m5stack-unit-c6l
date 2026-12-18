@@ -1,5 +1,5 @@
 diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
-index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..a9add37c5fb9197692acef3ff8689f1a8f9b0c60 100644
+index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..9662e79719ada135a051cae06328cd339777c6a1 100644
 --- a/examples/companion_radio/MyMesh.cpp
 +++ b/examples/companion_radio/MyMesh.cpp
 @@ -13,6 +13,12 @@
@@ -11,7 +11,7 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..a9add37c5fb9197692acef3ff8689f1a
 +// Weak so builds without the C6L companion UI still link.
 +extern void c6lOnAppRadioAction(uint8_t kind, bool flood) __attribute__((weak));
 +// C6L: OLED "message sent" animation when the app sends a text (to a contact or a channel).
-+extern void c6lOnAppMessageSent(const char* to, bool is_channel) __attribute__((weak));
++extern void c6lOnAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) __attribute__((weak));
  #define CMD_SET_ADVERT_NAME           8
  #define CMD_ADD_UPDATE_CONTACT        9
  #define CMD_SYNC_NEXT_MESSAGE         10
@@ -28,7 +28,7 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..a9add37c5fb9197692acef3ff8689f1a
          memcpy(&out_frame[2], &expected_ack, 4);
          memcpy(&out_frame[6], &est_timeout, 4);
          _serial->writeFrame(out_frame, 10);
-+        if (c6lOnAppMessageSent && txt_type == TXT_TYPE_PLAIN) c6lOnAppMessageSent(recipient->name, false);
++        if (c6lOnAppMessageSent && txt_type == TXT_TYPE_PLAIN && attempt == 0) c6lOnAppMessageSent(recipient->name, false, msg_timestamp);
        }
      } else {
        writeErrFrame(recipient == NULL
@@ -36,7 +36,7 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..a9add37c5fb9197692acef3ff8689f1a
        bool success = getChannel(channel_idx, channel);
        if (success && sendGroupMessage(msg_timestamp, channel.channel, _prefs.node_name, text, len - i)) {
          writeOKFrame();
-+        if (c6lOnAppMessageSent) c6lOnAppMessageSent(channel.name, true);
++        if (c6lOnAppMessageSent) c6lOnAppMessageSent(channel.name, true, msg_timestamp);
        } else {
          writeErrFrame(ERR_CODE_NOT_FOUND); // bad channel_idx
        }

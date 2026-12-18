@@ -53,7 +53,7 @@ public:
   /** App asked for an advert (kind 0) or a node discover (kind 1): play the radio animation. */
   void onAppRadioAction(uint8_t kind, bool flood);
   /** App sent a text (to a contact or a channel): play the "message sent" animation. */
-  void onAppMessageSent(const char* to, bool is_channel);
+  void onAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp);
 
 private:
   void msgRead(int msgcount);
@@ -107,6 +107,7 @@ private:
   bool _booted = false;
   const char* _version = nullptr;
   uint32_t _last_anim_frame = 0;
+  uint32_t _last_sent_ts = 0;
   uint32_t _reboot_at = 0;
 
   // Long-hold go-back slide (interruptible)

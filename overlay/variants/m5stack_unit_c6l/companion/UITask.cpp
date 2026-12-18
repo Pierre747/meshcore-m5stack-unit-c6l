@@ -200,12 +200,17 @@ void c6lOnAppRadioAction(uint8_t kind, bool flood) {
   ui_task.onAppRadioAction(kind, flood);
 }
 
-/** Called by MyMesh (patch 0001) after the app sent a text to a contact or a channel. */
-void c6lOnAppMessageSent(const char* to, bool is_channel) {
-  ui_task.onAppMessageSent(to, is_channel);
+/** Called by MyMesh (patch 0001) after the app sent a text to a contact or a channel
+ *  (first attempt only for DMs). */
+void c6lOnAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) {
+  ui_task.onAppMessageSent(to, is_channel, msg_timestamp);
 }
 
-void UITask::onAppMessageSent(const char* to, bool is_channel) {
+void UITask::onAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) {
+  // One animation per message: app retries (DM resend, flood fallback) reuse
+  // the same timestamp, so they are ignored here.
+  if (msg_timestamp != 0 && msg_timestamp == _last_sent_ts) return;
+  _last_sent_ts = msg_timestamp;
   uint32_t now = millis();
   wake(now);
   _nav->startSentAnim(to, is_channel, now);
