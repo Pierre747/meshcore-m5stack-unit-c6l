@@ -1,8 +1,21 @@
 diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
-index 2ca0c97c..01c90717 100644
+index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..9662e79719ada135a051cae06328cd339777c6a1 100644
 --- a/examples/companion_radio/MyMesh.cpp
 +++ b/examples/companion_radio/MyMesh.cpp
-@@ -383,6 +383,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
+@@ -13,6 +13,12 @@
+ #define CMD_GET_DEVICE_TIME           5
+ #define CMD_SET_DEVICE_TIME           6
+ #define CMD_SEND_SELF_ADVERT          7
++
++// C6L: OLED animation when the app asks for an advert (kind 0) or a node discover (kind 1).
++// Weak so builds without the C6L companion UI still link.
++extern void c6lOnAppRadioAction(uint8_t kind, bool flood) __attribute__((weak));
++// C6L: OLED "message sent" animation when the app sends a text (to a contact or a channel).
++extern void c6lOnAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) __attribute__((weak));
+ #define CMD_SET_ADVERT_NAME           8
+ #define CMD_ADD_UPDATE_CONTACT        9
+ #define CMD_SYNC_NEXT_MESSAGE         10
+@@ -383,6 +389,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
      }
  
      memcpy(p->pubkey_prefix, contact.id.pub_key, sizeof(p->pubkey_prefix));
@@ -11,7 +24,40 @@ index 2ca0c97c..01c90717 100644
      strcpy(p->name, contact.name);
      p->recv_timestamp = getRTCClock()->getCurrentTime();
      p->path_len = mesh::Packet::copyPath(p->path, path, path_len);
-@@ -2612,6 +2614,124 @@ void MyMesh::loop() {
+@@ -1158,6 +1166,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+         memcpy(&out_frame[2], &expected_ack, 4);
+         memcpy(&out_frame[6], &est_timeout, 4);
+         _serial->writeFrame(out_frame, 10);
++        if (c6lOnAppMessageSent && txt_type == TXT_TYPE_PLAIN && attempt == 0) c6lOnAppMessageSent(recipient->name, false, msg_timestamp);
+       }
+     } else {
+       writeErrFrame(recipient == NULL
+@@ -1182,6 +1191,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+       bool success = getChannel(channel_idx, channel);
+       if (success && sendGroupMessage(msg_timestamp, channel.channel, _prefs.node_name, text, len - i)) {
+         writeOKFrame();
++        if (c6lOnAppMessageSent) c6lOnAppMessageSent(channel.name, true, msg_timestamp);
+       } else {
+         writeErrFrame(ERR_CODE_NOT_FOUND); // bad channel_idx
+       }
+@@ -1302,6 +1312,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+         sendZeroHop(pkt);
+       }
+       writeOKFrame();
++      if (c6lOnAppRadioAction) c6lOnAppRadioAction(0, len >= 2 && cmd_frame[1] == 1);
+     } else {
+       writeErrFrame(ERR_CODE_TABLE_FULL);
+     }
+@@ -2008,6 +2019,8 @@ void MyMesh::handleCmdFrame(size_t len) {
+     if (resp) {
+       sendZeroHop(resp);
+       writeOKFrame();
++      // C6L: node discover request (control type 0x80) sent by the app
++      if (c6lOnAppRadioAction && (cmd_frame[1] & 0xF0) == 0x80) c6lOnAppRadioAction(1, false);
+     } else {
+       writeErrFrame(ERR_CODE_TABLE_FULL);
+     }
+@@ -2612,6 +2625,131 @@ void MyMesh::loop() {
    }
  }
  
@@ -31,7 +77,7 @@ index 2ca0c97c..01c90717 100644
 +  return max_num;
 +}
 +
-+bool MyMesh::advert() {
++bool MyMesh::advert(bool flood) {
 +  // C6L: restored from companion-v1.17.1 (removed upstream in 1.18+)
 +  mesh::Packet* pkt;
 +  if (_prefs.advert_loc_policy == ADVERT_LOC_NONE) {
@@ -40,7 +86,14 @@ index 2ca0c97c..01c90717 100644
 +    pkt = createSelfAdvert(_prefs.node_name, sensors.node_lat, sensors.node_lon);
 +  }
 +  if (!pkt) return false;
-+  sendZeroHop(pkt);
++  if (flood) {
++    // C6L: same as CMD_SEND_SELF_ADVERT with flood=1 (default scope)
++    TransportKey default_scope;
++    memcpy(&default_scope.key, _prefs.default_scope_key, sizeof(default_scope.key));
++    sendFloodScoped(default_scope, pkt, 0);
++  } else {
++    sendZeroHop(pkt);
++  }
 +  return true;
 +}
 +
@@ -137,7 +190,7 @@ index 2ca0c97c..01c90717 100644
  bool MyMesh::hasPendingWork() const {
    return _mgr->getOutboundTotal() > 0 || dirty_contacts_expiry != 0;
 diff --git a/examples/companion_radio/MyMesh.h b/examples/companion_radio/MyMesh.h
-index 28694b8c..274b1305 100644
+index 28694b8c1ea124d9b318b4fa1b8707c881d502b5..f06880d70a1b87798f44c53ae1e31e782edebc4a 100644
 --- a/examples/companion_radio/MyMesh.h
 +++ b/examples/companion_radio/MyMesh.h
 @@ -76,12 +76,16 @@
@@ -161,8 +214,8 @@ index 28694b8c..274b1305 100644
    void loop();
    void handleCmdFrame(size_t len);
  
-+  /** C6L: zero-hop self advert (honours advert_loc_policy). */
-+  bool advert();
++  /** C6L: self advert, zero-hop by default or flooded (honours advert_loc_policy). */
++  bool advert(bool flood = false);
 +  /** C6L: copy of recently-heard adverts, most recent first. */
 +  int  getRecentlyHeard(AdvertPath dest[], int max_num);
 +  /** C6L: Add companion (ADV_TYPE_CHAT) from recently-heard table. Returns 0=fail, 1=added, 2=already known. */

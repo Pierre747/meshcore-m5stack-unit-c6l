@@ -49,6 +49,11 @@ public:
                      uint32_t sender_timestamp, const char* text) override;
   void onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) override;
   void onQueueSizeChanged(int msgcount) override;
+  void onControlDataRecv(const mesh::Packet* pkt) override;
+  /** App asked for an advert (kind 0) or a node discover (kind 1): play the radio animation. */
+  void onAppRadioAction(uint8_t kind, bool flood);
+  /** App sent a text (to a contact or a channel): play the "message sent" animation. */
+  void onAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp);
 
 private:
   void msgRead(int msgcount);
@@ -59,6 +64,7 @@ private:
   void navBeep();
   void playMsgNotify();
   void playStartup();
+  void playBoot();
   void toggleStealth(uint32_t now);
   void doLocalAdvert(uint32_t now);
   void applyRadioPreset(int idx, bool from_setup, uint32_t now);
@@ -95,10 +101,15 @@ private:
 #endif
 
   bool _asleep = false;
+  bool _saver = false;           // Constellation screensaver showing (screen still on)
+  uint32_t _saver_t0 = 0;
   uint32_t _last_activity = 0;
   bool _need_refresh = true;
   bool _was_connected = false;   // BLE link state (paired + connected) seen by the last loop()
   bool _booted = false;
+  const char* _version = nullptr;
+  uint32_t _last_anim_frame = 0;
+  uint32_t _last_sent_ts = 0;
   uint32_t _reboot_at = 0;
 
   // Long-hold go-back slide (interruptible)
@@ -109,7 +120,9 @@ private:
   // Deferred double-click select (after highlight blink)
   bool _select_pending = false;
 
-  static constexpr uint32_t SLEEP_MS = 30000;
+  static constexpr uint32_t SLEEP_MS = 30000;        // idle → screensaver
+  static constexpr uint32_t SAVER_MS = 10UL * 60000; // screensaver → screen off (OLED wear, power)
+  static constexpr uint32_t SAVER_FRAME_MS = 50;
   static constexpr uint32_t HOLD_BACK_FIRST_MS = 1000;
   static constexpr uint32_t HOLD_BACK_MIN_MS = 250;
   static constexpr uint32_t FORWARD_SLIDE_MS = 280;

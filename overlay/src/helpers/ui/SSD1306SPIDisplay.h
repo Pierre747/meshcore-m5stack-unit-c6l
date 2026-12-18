@@ -24,6 +24,10 @@ public:
 
   bool begin();
 
+  /** Raw Adafruit_GFX access for the C6L theme (fonts, rounded shapes, icons). */
+  Adafruit_GFX& gfx() { return display; }
+  bool ready() { return lazyInit(); }
+
   bool isOn() override { return _isOn; }
   void turnOn() override;
   void turnOff() override;

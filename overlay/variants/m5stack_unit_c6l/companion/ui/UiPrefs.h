@@ -29,6 +29,13 @@ struct UiPrefs {
   int8_t  stash_preset = -1;
   // Keep USB companion/CDC active for debug when Interface is BLE or WiFi
   uint8_t usb_debug = 0;
+  // Spare (was the screensaver clock zone in v1.19.3 betas); appended fields keep their
+  // defaults when an older, shorter file is loaded.
+  uint8_t reserved1 = 3;
+  // Buzzer: 0 = all sounds, 1 = message alerts only (no button clicks), 2 = off.
+  uint8_t sound = 0;
+  // Idle screensaver (Constellation): 1 = on, 0 = screen turns off directly.
+  uint8_t saver = 1;
 
   static constexpr const char* PATH = "/c6l_ui.bin";
 
@@ -42,6 +49,8 @@ struct UiPrefs {
     if (n < 4 || tmp.magic != 0xC6) return false;
     *this = tmp;
     if (serial_mode > C6L_SERIAL_MODE_MAX) serial_mode = 0;
+    if (sound > 2) sound = 0;
+    if (saver > 1) saver = 1;
     return true;
   }
 

@@ -16,6 +16,7 @@ struct MsgRingEntry {
   bool has_prefix;
   bool is_dm;
   bool unread;
+  uint32_t rx_ms;    // millis() when the last message of this conversation arrived
 };
 
 class MessageRing {
@@ -59,6 +60,8 @@ public:
       strncpy(e.ch, from_name ? from_name : "#", sizeof(e.ch) - 1);
     }
     strncpy(e.text, text ? text : "", sizeof(e.text) - 1);
+    e.rx_ms = millis();
+    if (e.rx_ms == 0) e.rx_ms = 1;   // 0 = unknown
 
     // Move to front (most recent)
     if (idx > 0) {
@@ -87,6 +90,15 @@ public:
   const MsgRingEntry* get(int idx) const {
     if (idx < 0 || idx >= _count) return nullptr;
     return &_entries[idx];
+  }
+
+  /** Conversations (DM + channel) with unread messages: status-bar envelope and menu badge. */
+  int unreadCount() const {
+    int n = 0;
+    for (int i = 0; i < _count; i++) {
+      if (_entries[i].unread) n++;
+    }
+    return n;
   }
 
   int unreadDmCount() const {

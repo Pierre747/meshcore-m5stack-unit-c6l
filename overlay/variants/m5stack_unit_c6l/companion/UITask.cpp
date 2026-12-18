@@ -3,7 +3,7 @@
 #include <string.h>
 #include "../../../examples/companion_radio/MyMesh.h"
 #include "ui/ScreenNav.h"
-#include "ui/BootLogo.h"
+#include "ui/Theme.h"
 #include "ui/RadioPresets.h"
 #include "ui/TinyListDraw.h"
 
@@ -39,8 +39,8 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   (void)sensors;
   (void)mesh;      // always the_mesh (MyMesh) — C6L UI uses companion-specific helpers
   (void)ble_pin;   // read live via the_mesh.getBLEPin()
-  (void)ver;
   (void)build_date;
+  _version = ver;
   _interfaceManager = serial;
   _display = display;
   _node_prefs = node_prefs;
@@ -76,7 +76,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
     _display->turnOn();
     // Skip logo on first-boot setup gates — it plays after Mode select reboot.
     if (_ui_prefs.radio_setup_done) {
-      BootLogo::play(_display, 1000);
+      playBoot();
       playStartup();
     }
     _booted = true;
@@ -137,20 +137,38 @@ void UITask::syncWifiPref() {
 #endif
 }
 
+/** Boot wordmark: "MeshCore" fades in, underline grows, then the version (about 1.5 s). */
+void UITask::playBoot() {
+  SSD1306SPIDisplay* d = oled();
+  if (!d || !d->ready()) return;
+  d->turnOn();
+  const uint32_t ANIM_MS = 900, HOLD_MS = 600;
+  uint32_t t0 = millis();
+  while (true) {
+    uint32_t el = millis() - t0;
+    if (el >= ANIM_MS + HOLD_MS) break;
+    float t = el >= ANIM_MS ? 1.f : (float)el / (float)ANIM_MS;
+    d->startFrame();
+    C6lTheme::bootFrame(d->gfx(), t, _version);
+    d->endFrame();
+    delay(16);
+  }
+}
+
 void UITask::playStartup() {
 #ifdef PIN_BUZZER
-  if (!_led.stealth()) _buzzer.startup();
+  if (!_led.stealth() && _ui_prefs.sound != 2) _buzzer.startup();
 #endif
 }
 
 void UITask::playMsgNotify() {
 #ifdef PIN_BUZZER
-  if (!_led.stealth()) _buzzer.play("MsgRcv3:d=4,o=6,b=200:32e,32g,32b,16c7");
+  if (!_led.stealth() && _ui_prefs.sound != 2) _buzzer.play("MsgRcv3:d=4,o=6,b=200:32e,32g,32b,16c7");
 #endif
 }
 
 void UITask::navBeep() {
-  if (_led.stealth()) return;
+  if (_led.stealth() || _ui_prefs.sound != 0) return;   // Settings → Sound: clicks only when "On"
 #ifdef PIN_BUZZER
   if (_c6l_board) _c6l_board->playTone(2000, 15);
 #endif
@@ -177,6 +195,41 @@ void UITask::onMessageRecv(mesh::Packet* pkt, const ContactInfo& from, uint8_t t
   _msgs.setPubPrefix(0, from.id.pub_key, 7);
 }
 
+/** Called by MyMesh (patch 0001) when the app sends an advert (kind 0) or a node discover (kind 1). */
+void c6lOnAppRadioAction(uint8_t kind, bool flood) {
+  ui_task.onAppRadioAction(kind, flood);
+}
+
+/** Called by MyMesh (patch 0001) after the app sent a text to a contact or a channel
+ *  (first attempt only for DMs). */
+void c6lOnAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) {
+  ui_task.onAppMessageSent(to, is_channel, msg_timestamp);
+}
+
+void UITask::onAppMessageSent(const char* to, bool is_channel, uint32_t msg_timestamp) {
+  // One animation per message: app retries (DM resend, flood fallback) reuse
+  // the same timestamp, so they are ignored here.
+  if (msg_timestamp != 0 && msg_timestamp == _last_sent_ts) return;
+  _last_sent_ts = msg_timestamp;
+  uint32_t now = millis();
+  wake(now);
+  _nav->startSentAnim(to, is_channel, now);
+  _need_refresh = true;
+}
+
+void UITask::onAppRadioAction(uint8_t kind, bool flood) {
+  uint32_t now = millis();
+  wake(now);
+  _nav->startRadioAnim(kind, flood, now);
+  _need_refresh = true;
+}
+
+void UITask::onControlDataRecv(const mesh::Packet* pkt) {
+  // Nearby → Discover replies (repeaters answering our zero-hop request)
+  _nav->onDiscoverResponse(pkt, the_mesh, radio_driver.getLastSNR());
+  _need_refresh = true;
+}
+
 void UITask::onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) {
   (void)pkt;
   newMsg(channel_details.name, text, false);
@@ -190,6 +243,8 @@ void UITask::newMsg(const char* from_name, const char* text, bool is_dm) {
     playMsgNotify();
     wake(millis());
   }
+  // Banner drops from the top of the screen (only when the screen is on)
+  if (!_asleep && !_saver) _nav->showToast(from_name, is_dm, millis());
 
   _need_refresh = true;
 }
@@ -201,6 +256,10 @@ void UITask::notify(UIEventType t) {
 
 void UITask::wake(uint32_t now) {
   _last_activity = now;
+  if (_saver) {
+    _saver = false;
+    _need_refresh = true;
+  }
   if (_asleep) {
     _asleep = false;
     if (_display) _display->turnOn();
@@ -209,6 +268,7 @@ void UITask::wake(uint32_t now) {
 }
 
 void UITask::sleepScreen() {
+  _saver = false;
   _asleep = true;
   if (_display) _display->turnOff();
   _led.off();
@@ -230,8 +290,10 @@ void UITask::toggleStealth(uint32_t now) {
 }
 
 void UITask::doLocalAdvert(uint32_t now) {
-  the_mesh.advert();
-  _nav->showFlash("local advert", 1200, now);
+  // Nearby → Advert: Local = zero hop (direct range), Flood = relayed by repeaters
+  bool flood = _nav->advert_flood;
+  if (the_mesh.advert(flood)) _nav->startRadioAnim(0, flood, now);
+  else _nav->showFlash("advert failed", 1200, now);
   _need_refresh = true;
 }
 
@@ -353,7 +415,7 @@ void UITask::runPendingSelect(uint32_t now) {
     // Farewell on blank bg, then play the tune while it stays visible
     if (_display) {
       _display->startFrame();
-      TinyListDraw::drawBorderedOverlay(_display, "Andy Kirby is a thief");
+      C6lTheme::messageBox(oled()->gfx(), "Andy Kirby is a thief");
       _display->endFrame();
     }
     playFactoryTune();
@@ -498,6 +560,11 @@ void UITask::playFactoryTune() {
 
 void UITask::renderNow() {
   if (!_display || _asleep) return;
+  if (_saver) {
+    _nav->renderSaver(_display, millis() - _saver_t0);
+    _need_refresh = false;
+    return;
+  }
   if (_hold_back_active) {
     // Hold-back draws via tickHoldBack slide blit; avoid clobbering mid-slide.
     return;
@@ -539,7 +606,13 @@ void UITask::loop() {
   }
 #endif
 
-  if (!_asleep && !_hold_back_active && _nav->tickMarquee(_display, _msgs, now)) {
+  // Animations (gliding pill, carousel, toast, pairing rings): ~60 fps while something moves
+  if (_saver && (now - _last_anim_frame) >= SAVER_FRAME_MS) {
+    _last_anim_frame = now;
+    _need_refresh = true;
+  } else if (!_saver && !_asleep && !_hold_back_active && _nav->animating(now) &&
+             (now - _last_anim_frame) >= 16) {
+    _last_anim_frame = now;
     _need_refresh = true;
   }
 
@@ -559,7 +632,7 @@ void UITask::loop() {
   tickHoldBack(pressed, now);
 
   if (ev != BtnEvent::None) {
-    bool was_asleep = _asleep;
+    bool was_asleep = _asleep || _saver;   // a press on the screensaver only wakes the menus
     wake(now);
 
     if (ev == BtnEvent::Long) {
@@ -597,8 +670,18 @@ void UITask::loop() {
       }
     }
   } else if (!_asleep && !_hold_back_active && !_select_pending &&
+             _nav->modal != ModalKind::BlePin &&   // keep the PIN visible while pairing
              (now - _last_activity) >= SLEEP_MS) {
-    sleepScreen();
+    if (!_saver && !_ui_prefs.saver) {
+      sleepScreen();   // Settings → Device → Screensaver off: blank right away
+    } else if (!_saver) {
+      // Idle: Constellation screensaver first, then the panel goes fully off.
+      _saver = true;
+      _saver_t0 = now;
+      _need_refresh = true;
+    } else if ((now - _saver_t0) >= SAVER_MS) {
+      sleepScreen();
+    }
   }
 
   _led.tick(now, _msgs.unreadDmCount());
