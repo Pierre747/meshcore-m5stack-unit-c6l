@@ -682,6 +682,12 @@ public:
 
     bool select = (ev == BtnEvent::Double);
 
+    // A press during the advert/discover animation just closes it
+    if (radio_anim_active) {
+      radio_anim_active = false;
+      return false;
+    }
+
     // Interactive modals first
     if (modal == ModalKind::Factory) {
       if (select) {
@@ -1173,6 +1179,8 @@ public:
   void onDiscoverResponse(const mesh::Packet* pkt, MyMesh& mesh, float snr_in) {
     if (!pkt || pkt->payload_len < 14) return;
     if ((pkt->payload[0] & 0xF0) != C6L_CTL_NODE_DISCOVER_RESP) return;
+    // replies to a discover started from the app: count them on the radar animation
+    if (radio_anim_active && radio_anim_kind == 1) radio_anim_replies++;
     if (!disc_sent || memcmp(&pkt->payload[2], &disc_tag, 4) != 0) return;
     const uint8_t* prefix = &pkt->payload[6];
     for (int i = 0; i < disc_n; i++) {
@@ -1203,6 +1211,33 @@ public:
     if (!n.name[0]) {
       snprintf(n.name, sizeof(n.name), "%02x%02x%02x%02x", prefix[0], prefix[1], prefix[2], prefix[3]);
     }
+  }
+
+  // ------------------------------------------------------------------ radio animation
+
+  bool radio_anim_active = false;
+  uint8_t radio_anim_kind = 0;    // 0 = advert, 1 = discover
+  bool radio_anim_flood = false;
+  uint32_t radio_anim_t0 = 0;
+  int radio_anim_replies = 0;
+  static constexpr uint32_t RADIO_ANIM_ADVERT_MS = 2200;
+  static constexpr uint32_t RADIO_ANIM_DISCOVER_MS = 5000;
+
+  /** Full-screen advert / discover animation (app request or C6L menu). */
+  void startRadioAnim(uint8_t kind, bool flood, uint32_t now) {
+    radio_anim_active = true;
+    radio_anim_kind = kind;
+    radio_anim_flood = flood;
+    radio_anim_t0 = now;
+    radio_anim_replies = 0;
+    flash_active = false;
+  }
+
+  bool radioAnimRunning(uint32_t now) {
+    if (!radio_anim_active) return false;
+    uint32_t dur = radio_anim_kind == 1 ? RADIO_ANIM_DISCOVER_MS : RADIO_ANIM_ADVERT_MS;
+    if (now - radio_anim_t0 >= dur) radio_anim_active = false;
+    return radio_anim_active;
   }
 
   // ------------------------------------------------------------------ toast
@@ -1239,6 +1274,7 @@ public:
 
   /** True while something on screen moves (pill, carousel, toast, pairing rings). */
   bool animating(uint32_t now) {
+    if (radioAnimRunning(now)) return true;
     if (toast_active) return true;
     if (modal == ModalKind::BlePin) return true;
     if (screen == C6lScreen::Discover && discScanning(now)) return true;
@@ -1307,6 +1343,11 @@ public:
       painted_once = true;
     }
     drawScreenBody(d, msgs, mesh, connected, prefs, ui, lit, now);
+    if (include_modals && radioAnimRunning(now)) {
+      C6lTheme::radioAnim(G(d), radio_anim_kind, radio_anim_flood, now - radio_anim_t0,
+                          radio_anim_replies);
+      return;
+    }
     if (include_modals) {
       paintModal(d, mesh, lit, now);
       if (toast_active) {

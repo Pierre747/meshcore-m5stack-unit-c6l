@@ -1,8 +1,19 @@
 diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
-index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..b4ca5aa53e0260fccb85c1a083e987cd9ec0dfcb 100644
+index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..39fba405c60167fda7548c659c076d98ff91a64c 100644
 --- a/examples/companion_radio/MyMesh.cpp
 +++ b/examples/companion_radio/MyMesh.cpp
-@@ -383,6 +383,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
+@@ -13,6 +13,10 @@
+ #define CMD_GET_DEVICE_TIME           5
+ #define CMD_SET_DEVICE_TIME           6
+ #define CMD_SEND_SELF_ADVERT          7
++
++// C6L: OLED animation when the app asks for an advert (kind 0) or a node discover (kind 1).
++// Weak so builds without the C6L companion UI still link.
++extern void c6lOnAppRadioAction(uint8_t kind, bool flood) __attribute__((weak));
+ #define CMD_SET_ADVERT_NAME           8
+ #define CMD_ADD_UPDATE_CONTACT        9
+ #define CMD_SYNC_NEXT_MESSAGE         10
+@@ -383,6 +387,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
      }
  
      memcpy(p->pubkey_prefix, contact.id.pub_key, sizeof(p->pubkey_prefix));
@@ -11,7 +22,24 @@ index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..b4ca5aa53e0260fccb85c1a083e987cd
      strcpy(p->name, contact.name);
      p->recv_timestamp = getRTCClock()->getCurrentTime();
      p->path_len = mesh::Packet::copyPath(p->path, path, path_len);
-@@ -2612,6 +2614,131 @@ void MyMesh::loop() {
+@@ -1302,6 +1308,7 @@ void MyMesh::handleCmdFrame(size_t len) {
+         sendZeroHop(pkt);
+       }
+       writeOKFrame();
++      if (c6lOnAppRadioAction) c6lOnAppRadioAction(0, len >= 2 && cmd_frame[1] == 1);
+     } else {
+       writeErrFrame(ERR_CODE_TABLE_FULL);
+     }
+@@ -2008,6 +2015,8 @@ void MyMesh::handleCmdFrame(size_t len) {
+     if (resp) {
+       sendZeroHop(resp);
+       writeOKFrame();
++      // C6L: node discover request (control type 0x80) sent by the app
++      if (c6lOnAppRadioAction && (cmd_frame[1] & 0xF0) == 0x80) c6lOnAppRadioAction(1, false);
+     } else {
+       writeErrFrame(ERR_CODE_TABLE_FULL);
+     }
+@@ -2612,6 +2621,131 @@ void MyMesh::loop() {
    }
  }
  

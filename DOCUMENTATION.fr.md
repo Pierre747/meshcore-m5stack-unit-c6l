@@ -245,6 +245,8 @@ Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. 
   - **Discover** : envoie une demande en direct (sans relais) ; les répéteurs à portée répondent en 5 s et s'affichent avec le SNR de leur réponse (double clic pour le SNR aller/retour).
   - **Advert** : annonce ton nœud, en **Local** (portée directe seulement) ou en **Flood** (relayé par les répéteurs).
   - **Heard** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
+
+Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Un clic la ferme.
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug

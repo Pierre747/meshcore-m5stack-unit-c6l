@@ -50,6 +50,8 @@ public:
   void onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) override;
   void onQueueSizeChanged(int msgcount) override;
   void onControlDataRecv(const mesh::Packet* pkt) override;
+  /** App asked for an advert (kind 0) or a node discover (kind 1): play the radio animation. */
+  void onAppRadioAction(uint8_t kind, bool flood);
 
 private:
   void msgRead(int msgcount);

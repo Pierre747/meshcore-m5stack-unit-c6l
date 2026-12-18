@@ -520,6 +520,55 @@ inline void pinScreen(Adafruit_GFX& g, uint32_t pin, int state, uint32_t now) {
   }
 }
 
+/**
+ * Full-screen radio animation, shown when an advert or a node discover is sent
+ * (from the app over BLE/USB/WiFi/Grove, or from the C6L menus).
+ * kind 0 = advert: rings spread out from the node. kind 1 = discover: radar sweep,
+ * one blip per reply received. el = ms since the start.
+ */
+inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int replies) {
+  g.fillRect(0, 0, W, H, 0);
+  const int cx = W / 2, cy = 25;
+  if (kind == 0) {
+    for (int k = 0; k < 3; k++) {
+      int r = 4 + (int)((el / 35 + k * 7) % 21);
+      g.drawCircle(cx, cy, r, 1);
+    }
+    g.fillRect(0, 0, W, 12, 0);
+    g.fillRect(0, 39, W, H - 39, 0);
+    g.fillCircle(cx, cy, 3, 1);
+    textCentered(g, cx, 1, "Advert", C6lFont::Bold);
+    textCentered(g, cx, 41, flood ? "flood" : "local", C6lFont::Tiny);
+  } else {
+    const int R = 13;
+    g.drawCircle(cx, cy, R, 1);
+    for (int a = 0; a < 360; a += 30) {
+      float rad = a * 0.0174533f;
+      g.drawPixel(cx + (int)roundf(7 * cosf(rad)), cy + (int)roundf(7 * sinf(rad)), 1);
+    }
+    float a = (float)el * 0.0063f;   // ~1 turn per second
+    g.drawLine(cx, cy, cx + (int)roundf(R * cosf(a)), cy + (int)roundf(R * sinf(a)), 1);
+    for (int k = 1; k <= 3; k++) {   // dotted trail behind the sweep
+      float b = a - 0.22f * k;
+      for (int r = 3; r < R; r += k + 1)
+        g.drawPixel(cx + (int)roundf(r * cosf(b)), cy + (int)roundf(r * sinf(b)), 1);
+    }
+    int n = replies > 8 ? 8 : replies;
+    for (int i = 0; i < n; i++) {
+      float b = 0.7f + 2.4f * i;
+      int r = 5 + (i * 5) % 7;
+      g.fillRect(cx + (int)roundf(r * cosf(b)) - 1, cy + (int)roundf(r * sinf(b)) - 1, 3, 3, 1);
+    }
+    g.fillRect(0, 0, W, 11, 0);
+    textCentered(g, cx, 1, "Discover", C6lFont::Bold);
+    char b[16];
+    if (replies <= 0) strcpy(b, "listening");
+    else snprintf(b, sizeof(b), replies == 1 ? "%d reply" : "%d replies", replies);
+    g.fillRect(0, 40, W, H - 40, 0);
+    textCentered(g, cx, 42, b, C6lFont::Tiny);
+  }
+}
+
 /** Boot wordmark; t in [0..1] fades it in and grows the underline. */
 inline void bootFrame(Adafruit_GFX& g, float t, const char* version) {
   g.fillRect(0, 0, W, H, 0);

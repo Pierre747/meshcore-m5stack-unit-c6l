@@ -195,6 +195,18 @@ void UITask::onMessageRecv(mesh::Packet* pkt, const ContactInfo& from, uint8_t t
   _msgs.setPubPrefix(0, from.id.pub_key, 7);
 }
 
+/** Called by MyMesh (patch 0001) when the app sends an advert (kind 0) or a node discover (kind 1). */
+void c6lOnAppRadioAction(uint8_t kind, bool flood) {
+  ui_task.onAppRadioAction(kind, flood);
+}
+
+void UITask::onAppRadioAction(uint8_t kind, bool flood) {
+  uint32_t now = millis();
+  wake(now);
+  _nav->startRadioAnim(kind, flood, now);
+  _need_refresh = true;
+}
+
 void UITask::onControlDataRecv(const mesh::Packet* pkt) {
   // Nearby → Discover replies (repeaters answering our zero-hop request)
   _nav->onDiscoverResponse(pkt, the_mesh, radio_driver.getLastSNR());
@@ -258,8 +270,8 @@ void UITask::toggleStealth(uint32_t now) {
 void UITask::doLocalAdvert(uint32_t now) {
   // Nearby → Advert: Local = zero hop (direct range), Flood = relayed by repeaters
   bool flood = _nav->advert_flood;
-  bool ok = the_mesh.advert(flood);
-  _nav->showFlash(!ok ? "advert failed" : (flood ? "flood advert\nsent" : "local advert\nsent"), 1200, now);
+  if (the_mesh.advert(flood)) _nav->startRadioAnim(0, flood, now);
+  else _nav->showFlash("advert failed", 1200, now);
   _need_refresh = true;
 }
 

@@ -245,6 +245,8 @@ Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status
   - **Discover**: sends a zero-hop request; repeaters in direct range answer within 5 s and are listed with the SNR of their reply (double-click one for SNR in/out).
   - **Advert**: announce your node, **Local** (direct range only) or **Flood** (relayed by repeaters).
   - **Heard**: companions heard recently, new ones first; double-click adds one to your contacts.
+
+When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. A click closes it.
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
