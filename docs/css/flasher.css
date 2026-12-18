@@ -1,5 +1,5 @@
 /* MeshCore C6L flasher — "Aurora Neon" design (V3). Dark + light themes.
-   The documentation page keeps its own site.css + doc.css. */
+   The documentation page loads it too, then doc.css. */
 
 @font-face { font-family: "Space Grotesk"; src: url("../assets/fonts/SpaceGrotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
