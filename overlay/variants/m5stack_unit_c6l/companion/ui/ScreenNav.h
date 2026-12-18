@@ -106,6 +106,7 @@ enum class ModalKind : uint8_t {
   WifiStatus,
   Factory,
   AdvertPick,  // Nearby → Advert: Local (zero hop) / Flood
+  PickClock,   // Settings → Device → Clock: screensaver time zone
 };
 
 struct CannedReply {
@@ -139,7 +140,7 @@ static const int C6L_IFACE_N = 4;
 /** Radio submenu: Preset · Repeat · Path hash */
 static const int C6L_LORA_N = 3;
 /** Device submenu: About · Factory reset */
-static const int C6L_DEVICE_N = 2;
+static const int C6L_DEVICE_N = 3;
 /** Nearby submenu: Discover · Advert · Heard */
 static const int C6L_NEARBY_N = 3;
 static const char* C6L_ADVERT_ITEMS[2] = {"Local", "Flood"};
@@ -763,6 +764,18 @@ public:
       return true;
     }
 
+    if (modal == ModalKind::PickClock) {
+      if (!select) {
+        modal_cursor = (modal_cursor + 1) % C6lTheme::CLOCK_ZONE_N;
+        return false;
+      }
+      ui.clock_zone = (uint8_t)modal_cursor;
+      ui.save();
+      closeModal();
+      showFlash(ui.clock_zone ? "clock set" : "clock off", 900, now);
+      return true;
+    }
+
     if (modal == ModalKind::AdvertPick) {
       if (!select) {
         modal_cursor = (modal_cursor + 1) % 2;
@@ -1059,6 +1072,11 @@ public:
           about_cursor = 0;
           break;
         case 1:
+          flash_active = false;
+          modal = ModalKind::PickClock;
+          modal_cursor = ui.clock_zone < C6lTheme::CLOCK_ZONE_N ? ui.clock_zone : 0;
+          break;
+        case 2:
           openFactoryConfirm();
           break;
       }
@@ -1402,6 +1420,9 @@ public:
       case ModalKind::AdvertPick:
         C6lTheme::pickBox(g, C6L_ADVERT_ITEMS, 2, modal_cursor, lit);
         break;
+      case ModalKind::PickClock:
+        C6lTheme::pickBox(g, C6lTheme::CLOCK_ZONE_ITEMS, C6lTheme::CLOCK_ZONE_N, modal_cursor, lit);
+        break;
       case ModalKind::BleInfo: {
         char line[64];
 #if defined(C6L_HAS_BLE)
@@ -1428,6 +1449,18 @@ public:
               UiPrefs& ui) {
     if (!d) return;
     paintFrame(d, msgs, mesh, connected, prefs, ui, true);
+    d->endFrame();
+  }
+
+  /** Screensaver frame (floating clock), shown instead of the menus while idle. */
+  void renderSaver(DisplayDriver* d, MessageRing& msgs, MyMesh& mesh, NodePrefs* prefs,
+                   UiPrefs& ui, uint32_t el) {
+    if (!d) return;
+    d->startFrame();
+    int hh = 0, mm = 0;
+    bool has_time = C6lTheme::localTime(mesh.getRTCClock()->getCurrentTime(), ui.clock_zone, hh, mm);
+    C6lTheme::saverClock(G(d), el, has_time, hh, mm, msgs.unreadCount(),
+                         prefs ? prefs->node_name : nullptr);
     d->endFrame();
   }
 
@@ -1772,6 +1805,8 @@ public:
       bar("Device");
       Row r[C6L_DEVICE_N] = {
         {"About", nullptr, RowMark::More},
+        {"Clock", C6lTheme::CLOCK_ZONE_ITEMS[ui.clock_zone < C6lTheme::CLOCK_ZONE_N ? ui.clock_zone : 0],
+         RowMark::None},
         {"Factory reset", nullptr, RowMark::None},
       };
       list(g, r, C6L_DEVICE_N, device_cursor, lit, now);

@@ -29,6 +29,9 @@ struct UiPrefs {
   int8_t  stash_preset = -1;
   // Keep USB companion/CDC active for debug when Interface is BLE or WiFi
   uint8_t usb_debug = 0;
+  // Screensaver clock zone (C6lTheme::CLOCK_ZONE_ITEMS): 0=Off 1=UTC 2=London 3=Paris 4=Athens.
+  // Appended field: an older, shorter file keeps this default.
+  uint8_t clock_zone = 3;
 
   static constexpr const char* PATH = "/c6l_ui.bin";
 
@@ -42,6 +45,7 @@ struct UiPrefs {
     if (n < 4 || tmp.magic != 0xC6) return false;
     *this = tmp;
     if (serial_mode > C6L_SERIAL_MODE_MAX) serial_mode = 0;
+    if (clock_zone > 4) clock_zone = 3;
     return true;
   }
 

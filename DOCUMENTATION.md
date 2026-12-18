@@ -233,7 +233,7 @@ The first-boot preset also sets a 2-byte path hash. Everything can be changed la
 | Long hold | go back (the screen slides away over ~1 s; releasing early cancels) |
 | Triple-click | stealth (mutes buzzer and LED) |
 
-The screen blanks after ~30 s; a click while it is asleep only wakes it.
+After ~30 s idle a screensaver takes over: a floating clock with the unread message count, drifting slowly so no pixel stays lit. After 10 minutes of screensaver the screen turns fully off. A click on the screensaver or the blank screen only wakes it. The time comes from the app (synced when it connects); choose the time zone in **Settings → Device → Clock** (Off, UTC, London, Paris, Athens, with summer time). With Clock set to Off, or before the first sync, the node name drifts instead.
 
 ### Screens and menus
 
@@ -246,11 +246,11 @@ Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status
   - **Advert**: announce your node, **Local** (direct range only) or **Flood** (relayed by repeaters).
   - **Heard**: companions heard recently, new ones first; double-click adds one to your contacts.
 
-When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. When the app sends a message, an envelope takes off and the screen shows **Sent** with the contact or channel. A click closes these animations.
+When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. Each ends with a tick (or a cross when no repeater replied) and the previous screen comes back by itself. When the app sends a message, an envelope takes off and the screen shows **Sent** with the contact or channel, once per message (app retries do not replay it). A click closes these animations.
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
-  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Factory reset
+  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Clock (screensaver time zone) · Factory reset
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
 

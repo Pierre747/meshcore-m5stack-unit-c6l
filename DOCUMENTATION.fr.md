@@ -233,7 +233,7 @@ Le préréglage choisi au premier démarrage règle aussi un hash de chemin sur 
 | Appui long | retour (l'écran glisse en environ 1 s ; relâcher avant annule) |
 | Triple clic | mode discret (coupe le buzzer et la LED) |
 
-L'écran s'éteint après environ 30 s ; un clic pendant qu'il est éteint ne fait que le rallumer.
+Après environ 30 s sans action, un économiseur d'écran prend le relais : une horloge flottante avec le nombre de messages non lus, qui se déplace lentement pour ne marquer aucun pixel. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. L'heure vient de l'application (synchronisée à la connexion) ; choisis le fuseau dans **Settings → Device → Clock** (Off, UTC, London, Paris, Athens, heure d'été comprise). Avec Clock sur Off, ou avant la première synchro, c'est le nom du nœud qui se déplace.
 
 ### Écrans et menus
 
@@ -246,11 +246,11 @@ Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. 
   - **Advert** : annonce ton nœud, en **Local** (portée directe seulement) ou en **Flood** (relayé par les répéteurs).
   - **Heard** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
 
-Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal. Un clic ferme ces animations.
+Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Chacune se termine par une coche (ou une croix si aucun répéteur n'a répondu), puis l'écran précédent revient tout seul. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal, une seule fois par message (les renvois de l'appli ne la rejouent pas). Un clic ferme ces animations.
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
-  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Factory reset
+  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Clock (fuseau de l'économiseur) · Factory reset
 
 L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.
 

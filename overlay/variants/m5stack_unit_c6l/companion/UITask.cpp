@@ -244,7 +244,7 @@ void UITask::newMsg(const char* from_name, const char* text, bool is_dm) {
     wake(millis());
   }
   // Banner drops from the top of the screen (only when the screen is on)
-  if (!_asleep) _nav->showToast(from_name, is_dm, millis());
+  if (!_asleep && !_saver) _nav->showToast(from_name, is_dm, millis());
 
   _need_refresh = true;
 }
@@ -256,6 +256,10 @@ void UITask::notify(UIEventType t) {
 
 void UITask::wake(uint32_t now) {
   _last_activity = now;
+  if (_saver) {
+    _saver = false;
+    _need_refresh = true;
+  }
   if (_asleep) {
     _asleep = false;
     if (_display) _display->turnOn();
@@ -264,6 +268,7 @@ void UITask::wake(uint32_t now) {
 }
 
 void UITask::sleepScreen() {
+  _saver = false;
   _asleep = true;
   if (_display) _display->turnOff();
   _led.off();
@@ -555,6 +560,11 @@ void UITask::playFactoryTune() {
 
 void UITask::renderNow() {
   if (!_display || _asleep) return;
+  if (_saver) {
+    _nav->renderSaver(_display, _msgs, the_mesh, _node_prefs, _ui_prefs, millis() - _saver_t0);
+    _need_refresh = false;
+    return;
+  }
   if (_hold_back_active) {
     // Hold-back draws via tickHoldBack slide blit; avoid clobbering mid-slide.
     return;
@@ -597,7 +607,11 @@ void UITask::loop() {
 #endif
 
   // Animations (gliding pill, carousel, toast, pairing rings): ~60 fps while something moves
-  if (!_asleep && !_hold_back_active && _nav->animating(now) && (now - _last_anim_frame) >= 16) {
+  if (_saver && (now - _last_anim_frame) >= SAVER_FRAME_MS) {
+    _last_anim_frame = now;
+    _need_refresh = true;
+  } else if (!_saver && !_asleep && !_hold_back_active && _nav->animating(now) &&
+             (now - _last_anim_frame) >= 16) {
     _last_anim_frame = now;
     _need_refresh = true;
   }
@@ -618,7 +632,7 @@ void UITask::loop() {
   tickHoldBack(pressed, now);
 
   if (ev != BtnEvent::None) {
-    bool was_asleep = _asleep;
+    bool was_asleep = _asleep || _saver;   // a press on the screensaver only wakes the menus
     wake(now);
 
     if (ev == BtnEvent::Long) {
@@ -658,7 +672,14 @@ void UITask::loop() {
   } else if (!_asleep && !_hold_back_active && !_select_pending &&
              _nav->modal != ModalKind::BlePin &&   // keep the PIN visible while pairing
              (now - _last_activity) >= SLEEP_MS) {
-    sleepScreen();
+    if (!_saver) {
+      // Idle: floating clock first, then the panel goes fully off.
+      _saver = true;
+      _saver_t0 = now;
+      _need_refresh = true;
+    } else if ((now - _saver_t0) >= SAVER_MS) {
+      sleepScreen();
+    }
   }
 
   _led.tick(now, _msgs.unreadDmCount());

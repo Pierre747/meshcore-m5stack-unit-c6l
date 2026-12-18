@@ -101,6 +101,8 @@ private:
 #endif
 
   bool _asleep = false;
+  bool _saver = false;           // floating-clock screensaver showing (screen still on)
+  uint32_t _saver_t0 = 0;
   uint32_t _last_activity = 0;
   bool _need_refresh = true;
   bool _was_connected = false;   // BLE link state (paired + connected) seen by the last loop()
@@ -118,7 +120,9 @@ private:
   // Deferred double-click select (after highlight blink)
   bool _select_pending = false;
 
-  static constexpr uint32_t SLEEP_MS = 30000;
+  static constexpr uint32_t SLEEP_MS = 30000;        // idle → screensaver
+  static constexpr uint32_t SAVER_MS = 10UL * 60000; // screensaver → screen off (OLED wear, power)
+  static constexpr uint32_t SAVER_FRAME_MS = 50;
   static constexpr uint32_t HOLD_BACK_FIRST_MS = 1000;
   static constexpr uint32_t HOLD_BACK_MIN_MS = 250;
   static constexpr uint32_t FORWARD_SLIDE_MS = 280;

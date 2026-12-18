@@ -457,14 +457,16 @@ inline void messageBox(Adafruit_GFX& g, const char* msg) {
   for (int i = 0; i < n; i++) textCentered(g, W / 2, y + 2 + i * 10, ls[i], C6lFont::Body);
 }
 
-/** Centred pick list in a rounded box (up to 4 items), with the pill on the cursor. */
+/** Centred pick list in a rounded box (4 rows visible, scrolls past that), pill on the cursor. */
 inline void pickBox(Adafruit_GFX& g, const char* const* items, int n, int cursor, bool lit) {
-  if (n > 4) n = 4;
-  int h = n * ROW_H + 4;
+  const int rows = n > 4 ? 4 : n;
+  const int first = (n > 4 && cursor > 3) ? cursor - 3 : 0;
+  int h = rows * ROW_H + 4;
   int y = (H - h) / 2;
   box(g, 4, y, W - 8, h);
-  for (int i = 0; i < n; i++) {
-    int ry = y + 2 + i * ROW_H;
+  for (int k = 0; k < rows; k++) {
+    int i = first + k;
+    int ry = y + 2 + k * ROW_H;
     bool sel = (i == cursor) && lit;
     if (sel) g.fillRoundRect(6, ry, W - 12, ROW_H, 4, 1);
     textCentered(g, W / 2, ry + 2, items[i], C6lFont::Body, sel ? 0 : 1);
@@ -684,6 +686,101 @@ inline void bootFrame(Adafruit_GFX& g, float t, const char* version) {
     char f2[24];
     fit(f2, sizeof(f2), v, C6lFont::Tiny, W - 2);
     textCentered(g, W / 2, 33, f2, C6lFont::Tiny);
+  }
+}
+
+
+// ---------------------------------------------------------------- screensaver
+
+/** Days since 1970-01-01 for a civil date (proleptic Gregorian). */
+inline int32_t daysFromCivil(int y, unsigned m, unsigned d) {
+  y -= m <= 2;
+  const int era = (y >= 0 ? y : y - 399) / 400;
+  const unsigned yoe = (unsigned)(y - era * 400);
+  const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097 + (int32_t)doe - 719468;
+}
+
+inline int yearFromDays(int32_t z) {
+  z += 719468;
+  const int era = (z >= 0 ? z : z - 146096) / 146097;
+  const unsigned doe = (unsigned)(z - era * 146097);
+  const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+  const unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+  const unsigned mp = (5 * doy + 2) / 153;
+  const unsigned m = mp < 10 ? mp + 3 : mp - 9;
+  return (int)yoe + era * 400 + (m <= 2);
+}
+
+/** UTC epoch of the last Sunday of a 31-day month, 01:00 UTC (EU DST switch). */
+inline uint32_t euSwitch(int y, unsigned m) {
+  int32_t d31 = daysFromCivil(y, m, 31);
+  int wd = (int)((d31 + 4) % 7);  // 0 = Sunday
+  return (uint32_t)(d31 - wd) * 86400u + 3600u;
+}
+
+/** Clock zones offered in Settings → Device → Clock. */
+static const int CLOCK_ZONE_N = 5;
+static const char* const CLOCK_ZONE_ITEMS[CLOCK_ZONE_N] = {"Off", "UTC", "London", "Paris", "Athens"};
+
+/** Local hour/minute from a UTC epoch. Returns false when the clock is off or unknown. */
+inline bool localTime(uint32_t utc, uint8_t zone, int& hh, int& mm) {
+  if (zone == 0 || zone >= CLOCK_ZONE_N || utc < 1704067200u) return false;  // before 2024: never synced
+  int32_t off = 0;
+  if (zone >= 2) {
+    off = (int32_t)(zone - 2) * 3600;               // London 0, Paris +1, Athens +2
+    int y = yearFromDays((int32_t)(utc / 86400u));
+    if (utc >= euSwitch(y, 3) && utc < euSwitch(y, 10)) off += 3600;  // summer time
+  }
+  uint32_t t = utc + off;
+  hh = (int)((t / 3600u) % 24u);
+  mm = (int)((t / 60u) % 60u);
+  return true;
+}
+
+/** Back-and-forth position in [0, range] (DVD-style bounce). */
+inline int bounce(uint32_t el_ms, uint32_t ms_per_px, int range) {
+  if (range <= 0) return 0;
+  uint32_t p = (el_ms / ms_per_px) % (uint32_t)(2 * range);
+  return (int)(p <= (uint32_t)range ? p : 2 * range - p);
+}
+
+/**
+ * Screensaver "floating clock": time (or the node name when no clock) and the
+ * unread count drift slowly around the screen so no pixel stays lit for long.
+ */
+inline void saverClock(Adafruit_GFX& g, uint32_t el, bool has_time, int hh, int mm,
+                       int unread, const char* name) {
+  g.fillScreen(0);
+  char hm[8], mn[4];
+  snprintf(hm, sizeof(hm), "%02d", hh);
+  snprintf(mn, sizeof(mn), "%02d", mm);
+  const C6lFont big = has_time ? C6lFont::Digits : C6lFont::Bold;
+  char nm[16] = "";
+  if (!has_time) fit(nm, sizeof(nm), name ? name : "MeshCore", C6lFont::Bold, W - 2);
+  const int bw = has_time ? textWidth("00:00", big) : textWidth(nm, big);
+  const int bh = capHeight(big) + 5 + 5;  // digits + gap + envelope row
+  const int x = bounce(el, 110, W - bw);
+  const int y = bounce(el + 2400, 170, H - bh);
+  if (has_time) {
+    int cx = x;
+    text(g, cx, y, hm, big);
+    cx += textWidth(hm, big);
+    if ((el / 500) % 2 == 0) text(g, cx, y, ":", big);
+    cx += textWidth(":", big);
+    text(g, cx, y, mn, big);
+  } else {
+    text(g, x, y, nm, big);
+  }
+  if (unread > 0) {
+    const int uy = y + capHeight(big) + 5;
+    g.drawRect(x, uy, 7, 5, 1);
+    g.drawLine(x, uy, x + 3, uy + 2, 1);
+    g.drawLine(x + 6, uy, x + 3, uy + 2, 1);
+    char n[6];
+    snprintf(n, sizeof(n), "%d", unread > 99 ? 99 : unread);
+    text(g, x + 9, uy, n, C6lFont::Tiny);
   }
 }
 
