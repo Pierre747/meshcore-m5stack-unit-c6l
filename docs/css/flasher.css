@@ -258,8 +258,8 @@ body[data-done="flashed"] .done-badge circle, body[data-done="flashed"] .done-ba
 .press-art .finger { position: absolute; left: calc(31% - 72px); top: calc(61% - 13px); width: 60px; height: 26px; border-radius: 13px 4px 4px 13px; background: linear-gradient(90deg, #f6c7a8, #eab08f); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); animation: push 4.4s ease-in-out infinite; }
 .press-art .finger::after { content: ""; position: absolute; right: 4px; top: 5px; width: 12px; height: 16px; border-radius: 4px 6px 6px 4px; background: #fbe3d4; opacity: .85; }
 @keyframes push { 0%, 6% { transform: translateX(-24px); } 12%, 80% { transform: translateX(0); } 90%, 100% { transform: translateX(-24px); } }
-/* Status LED behind the front button: green while running, red once in flash mode (after 3 s). */
-.press-art .led { position: absolute; left: 50%; top: 63%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px 4px rgba(52, 211, 153, .75), 0 0 26px 10px rgba(52, 211, 153, .35); animation: led 4.4s steps(1) infinite; }
+/* Status LED: the small slot right of the Grove port. Green while running, red once in flash mode (after 3 s). */
+.press-art .led { position: absolute; left: 62.6%; top: 94.1%; width: 5px; height: 13px; margin: -6.5px 0 0 -2.5px; border-radius: 3px; background: #34d399; box-shadow: 0 0 10px 4px rgba(52, 211, 153, .75), 0 0 26px 10px rgba(52, 211, 153, .35); animation: led 4.4s steps(1) infinite; }
 @keyframes led { 0% { background: #34d399; box-shadow: 0 0 10px 4px rgba(52, 211, 153, .75), 0 0 26px 10px rgba(52, 211, 153, .35); } 80% { background: #f43f5e; box-shadow: 0 0 10px 4px rgba(244, 63, 94, .8), 0 0 26px 10px rgba(244, 63, 94, .4); } }
 .led-g { color: #34d399; font-weight: 700; }
 .led-r { color: #f43f5e; font-weight: 700; }

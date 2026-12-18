@@ -54,13 +54,15 @@
 
     <!-- user button -->
     <rect x="30" y="146" width="40" height="28" rx="5" fill="#262a30" stroke="#59606b"/>
-    <circle class="ledg" cx="50" cy="160" r="13" fill="#34d399" opacity=".35" filter="url(#glow)"/>
-    <circle class="led" cx="50" cy="160" r="6" fill="#34d399"/>
+    <path d="M38 160h24" stroke="#6b7380" stroke-width="2" stroke-linecap="round"/>
     <circle cx="22" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
     <circle cx="78" cy="196" r="7" fill="#1d2025" stroke="#4a505a"/>
     <!-- Grove port -->
     <rect x="34" y="210" width="32" height="22" rx="2" fill="#f1f1ee" stroke="#c9c9c2"/>
     <rect x="40" y="216" width="20" height="10" rx="1" fill="#d6d6cf"/>
+    <!-- status LED: slot right of the Grove port -->
+    <rect class="ledg" x="69" y="208" width="11" height="24" rx="5" fill="#34d399" opacity=".45" filter="url(#glow)"/>
+    <rect class="led" x="72" y="212" width="5" height="16" rx="2.5" fill="#34d399"/>
   </g>
   </g>
   <text x="186" y="168" text-anchor="end" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="800" fill="#f9a8d4">RESET</text><path d="M178 172l9 7" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
