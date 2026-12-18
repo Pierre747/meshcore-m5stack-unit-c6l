@@ -232,9 +232,7 @@ The first-boot preset also sets a 2-byte path hash. Everything can be changed la
 | Short press | next item |
 | Double-click | select / enter |
 | Long hold | go back (the screen slides away over ~1 s; releasing early cancels) |
-| Triple-click | stealth (mutes buzzer and LED) |
-
-After ~30 s idle a screensaver takes over: **Constellation**, a small mesh of drifting nodes linked by dotted lines, with a packet hopping from one to the next. Everything moves, so no pixel burns in. After 10 minutes of screensaver the screen turns fully off. A click on the screensaver or the blank screen only wakes it. To turn it off: **Settings → Device → Saver** (the screen then blanks after 30 s).
+| Triple-click | silent mode (mutes buzzer and LED) |
 
 ### Screens and menus
 
@@ -246,15 +244,23 @@ Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status
   - **Discover**: sends a zero-hop request; repeaters in direct range answer within 5 s and are listed with the SNR of their reply (double-click one for SNR in/out).
   - **Advert**: announce your node, **Local** (direct range only) or **Flood** (relayed by repeaters).
   - **Heard**: companions heard recently, new ones first; double-click adds one to your contacts.
-
-When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. Each ends with a tick (or a cross when no repeater replied) and the previous screen comes back by itself. When the app sends a message, an envelope takes off and the screen shows **Sent** with the contact or channel, once per message (app retries do not replay it). A click closes these animations.
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
   - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Saver (screensaver on/off; off = the screen blanks after 30 s) · Reset all (factory reset)
-  - **Sound**: On (all sounds) · Messages (message alerts only, no button clicks) · Off. A triple click still mutes everything, LED included (silent mode).
+  - **Sound**: On · Messages · Off (see below)
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
+
+### Animations
+
+When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. Each ends with a tick (or a cross when no repeater replied) and the previous screen comes back by itself. When the app sends a message, an envelope takes off and the screen shows **Sent** with the contact or channel, once per message (app retries do not replay it). A click closes these animations. A **Discover** or **Advert** started from the C6L itself ends the same way.
+
+### Screensaver and sounds
+
+After ~30 s idle a screensaver takes over: **Constellation**, a small mesh of drifting nodes linked by dotted lines, with a packet hopping from one to the next. Everything moves, so no pixel burns in. After 10 minutes of screensaver the screen turns fully off. A click on the screensaver or the blank screen only wakes it. To turn it off: **Settings → Device → Saver** (the screen then blanks after 30 s).
+
+**Settings → Sound** chooses what the buzzer plays: **On** (everything: startup, message alerts, button clicks), **Messages** (message alerts only) or **Off**.
 
 ### OLED captures
 
@@ -267,6 +273,14 @@ Rendered by the firmware's own drawing code (host build of the theme with Adafru
 | About | First-boot Mode | Bluetooth pairing |
 |:---:|:---:|:---:|
 | <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
+
+| Nearby | Discover | Advert | Discover done |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
+
+| Message sent | Screensaver |
+|:---:|:---:|
+| <img src="docs/assets/ux/sent.png" alt="Sent" width="128" /> | <img src="docs/assets/ux/screensaver.png" alt="Screensaver" width="128" /> |
 
 Regenerate them with [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 

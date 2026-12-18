@@ -17,7 +17,7 @@
 **MeshCore for the M5Stack Unit C6L**: a tiny LoRa radio (ESP32-C6 + SX1262) that becomes an off-grid messenger for your phone or your Tab5.
 
 - 📡 **One firmware, every link**: BLE, USB, Wi-Fi or Grove, chosen on the little screen.
-- 🖥️ **A modern OLED interface**: icon carousel, smooth animations, messages, quick replies, settings.
+- 🖥️ **A modern OLED interface**: icon carousel, smooth animations, messages, quick replies, Nearby (Discover / Advert / Heard), Constellation screensaver, sound settings.
 - ⚡ **Installed from your browser** in one minute, nothing to install.
 
 <br clear="right">
@@ -70,7 +70,7 @@ Menus, radio settings, Wi-Fi, backup, building from source: everything is in the
 **MeshCore pour le M5Stack Unit C6L** : une petite radio LoRa (ESP32-C6 + SX1262) qui devient une messagerie hors réseau pour ton téléphone ou ta Tab5.
 
 - 📡 **Un seul firmware, toutes les liaisons** : BLE, USB, Wi-Fi ou Grove, au choix sur le petit écran.
-- 🖥️ **Une interface OLED moderne** : carrousel d'icônes, animations fluides, messages, réponses rapides, réglages.
+- 🖥️ **Une interface OLED moderne** : carrousel d'icônes, animations fluides, messages, réponses rapides, Nearby (Discover / Advert / Heard), économiseur Constellation, réglage des sons.
 - ⚡ **Installé depuis le navigateur** en une minute, rien à installer.
 
 <br clear="right">

@@ -88,5 +88,35 @@ int main() {
   c.fillScreen(0);
   pinScreen(c, 482913, 0, 300);
   dump(c, "pairing");
+
+  Row nearby[3] = {{"Discover", nullptr, RowMark::More}, {"Advert", nullptr, RowMark::None},
+                   {"Heard", "4", RowMark::None}};
+  c.fillScreen(0); resetAnim();
+  statusBar(c, "Nearby", 0, true, 0, now);
+  list(c, nearby, 3, 0, true, now);
+  dump(c, "nearby");
+
+  Row disc[3] = {{"Scan again", nullptr, RowMark::None}, {"Rptr-North", "7.5", RowMark::None},
+                 {"Roof", "-2.3", RowMark::None}};
+  c.fillScreen(0); resetAnim();
+  statusBar(c, "Discover", 0, true, 0, now);
+  list(c, disc, 3, 0, true, now);
+  dump(c, "discover");
+
+  c.fillScreen(0);
+  radioAnim(c, 0, true, 800, 0);
+  dump(c, "advert");
+
+  c.fillScreen(0);
+  radioAnim(c, 1, false, DISCOVER_ACTIVE_MS + 900, 2);
+  dump(c, "discover-done");
+
+  c.fillScreen(0);
+  sentAnim(c, "Gilles", false, 1900);
+  dump(c, "sent");
+
+  c.fillScreen(0);
+  saverConstellation(c, 4000);
+  dump(c, "screensaver");
   return 0;
 }

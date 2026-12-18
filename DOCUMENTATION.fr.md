@@ -234,8 +234,6 @@ Le préréglage choisi au premier démarrage règle aussi un hash de chemin sur 
 | Appui long | retour (l'écran glisse en environ 1 s ; relâcher avant annule) |
 | Triple clic | mode discret (coupe le buzzer et la LED) |
 
-Après environ 30 s sans action, un économiseur d'écran prend le relais : **Constellation**, un petit réseau de nœuds qui dérivent, reliés en pointillés, avec un paquet qui saute de l'un à l'autre. Tout bouge, donc aucun pixel ne marque. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. Pour le couper : **Settings → Device → Saver** (l'écran s'éteint alors directement après 30 s).
-
 ### Écrans et menus
 
 Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. La barre d'état montre la liaison (BLE / USB / WiFi / Grove ; l'icône clignote tant que le BLE ou le Wi-Fi attend l'application) et une enveloppe avec le nombre de conversations non lues.
@@ -246,17 +244,25 @@ Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. 
   - **Discover** : envoie une demande en direct (sans relais) ; les répéteurs à portée répondent en 5 s et s'affichent avec le SNR de leur réponse (double clic pour le SNR aller/retour).
   - **Advert** : annonce ton nœud, en **Local** (portée directe seulement) ou en **Flood** (relayé par les répéteurs).
   - **Heard** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
-
-Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Chacune se termine par une coche (ou une croix si aucun répéteur n'a répondu), puis l'écran précédent revient tout seul. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal, une seule fois par message (les renvois de l'appli ne la rejouent pas). Un clic ferme ces animations.
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
   - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Saver (économiseur on/off ; sur off, l'écran s'éteint après 30 s) · Reset all (remise à zéro)
-  - **Sound** : On (tous les sons) · Messages (seulement les alertes de message, pas les clics) · Off. Le triple clic coupe toujours tout, LED comprise (mode silencieux).
+  - **Sound** : On · Messages · Off (voir plus bas)
 
 L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.
 
 Les menus de l'appareil sont en anglais.
+
+### Animations
+
+Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Chacune se termine par une coche (ou une croix si aucun répéteur n'a répondu), puis l'écran précédent revient tout seul. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal, une seule fois par message (les renvois de l'appli ne la rejouent pas). Un clic ferme ces animations. Un **Discover** ou un **Advert** lancé depuis le C6L lui-même se termine de la même façon.
+
+### Économiseur d'écran et sons
+
+Après environ 30 s sans action, un économiseur d'écran prend le relais : **Constellation**, un petit réseau de nœuds qui dérivent, reliés en pointillés, avec un paquet qui saute de l'un à l'autre. Tout bouge, donc aucun pixel ne marque. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. Pour le couper : **Settings → Device → Saver** (l'écran s'éteint alors directement après 30 s).
+
+**Settings → Sound** choisit ce que joue le buzzer : **On** (tout : démarrage, alertes de message, clics du bouton), **Messages** (seulement les alertes de message) ou **Off**.
 
 ### Captures de l'écran OLED
 
@@ -269,6 +275,14 @@ Rendus par le code de dessin du firmware lui-même (thème compilé sur PC avec 
 | About | Mode au premier démarrage | Appairage Bluetooth |
 |:---:|:---:|:---:|
 | <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
+
+| Nearby | Discover | Advert | Fin du Discover |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
+
+| Message envoyé | Économiseur |
+|:---:|:---:|
+| <img src="docs/assets/ux/sent.png" alt="Sent" width="128" /> | <img src="docs/assets/ux/screensaver.png" alt="Screensaver" width="128" /> |
 
 Pour les régénérer : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
