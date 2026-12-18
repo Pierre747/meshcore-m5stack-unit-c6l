@@ -13,7 +13,15 @@
       var d = document.documentElement, t = null, l = null;
       try { t = localStorage.getItem("c6l-theme"); l = localStorage.getItem("c6l-lang"); } catch (e) {}
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      if (l !== "en" && l !== "fr") l = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+      // Saved choice first, else the first browser language we have (FR / EN / ES), else English.
+      if (l !== "en" && l !== "fr" && l !== "es") {
+        l = "en";
+        var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < ls.length; i++) {
+          var c = String(ls[i]).toLowerCase().slice(0, 2);
+          if (c === "en" || c === "fr" || c === "es") { l = c; break; }
+        }
+      }
       d.dataset.theme = t; d.lang = l;
     })();
   </script>
@@ -54,6 +62,7 @@
         <div class="seg" role="group" aria-label="Language">
           <button type="button" class="seg-btn" data-lang="en" lang="en">EN</button>
           <button type="button" class="seg-btn" data-lang="fr" lang="fr">FR</button>
+          <button type="button" class="seg-btn" data-lang="es" lang="es">ES</button>
         </div>
         <button type="button" class="ib" id="theme-toggle" data-i18n-attr="aria-label:theme.toggle" aria-label="Toggle theme">
           <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
