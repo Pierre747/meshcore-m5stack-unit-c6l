@@ -1,6 +1,8 @@
 #pragma once
 
 #include "TinyListDraw.h"
+#include "Theme.h"
+#include <helpers/ui/SSD1306SPIDisplay.h>
 #include "MessageRing.h"
 #include "RelativeTime.h"
 #include "ButtonGestures.h"
@@ -88,6 +90,7 @@ enum class C6lScreen : uint8_t {
   PresetList,
   PathHash,
   ModeSetup,  // first-boot companion Mode (BLE/USB/WiFi/Grove)
+  DeviceMenu, // Settings → Device: Send advert · About · Factory reset
 };
 
 enum class ModalKind : uint8_t {
@@ -117,20 +120,25 @@ static const CannedReply C6L_CANNED[] = {
 };
 static const int C6L_CANNED_N = sizeof(C6L_CANNED) / sizeof(C6L_CANNED[0]);
 
-static const char* C6L_MENU[] = {"Messages", "Contacts", "Nodes", "Status", "Settings"};
-static const int C6L_MENU_N = 5;
+/** Home carousel: Messages · Contacts · Nearby · Settings (Status lives in Settings → Device → About). */
+static const char* C6L_MENU[] = {"Messages", "Contacts", "Nearby", "Settings"};
+static const int C6L_MENU_N = 4;
 
 /** Contact.flags LSB = favourite (MeshCore companion protocol). */
 static inline bool c6lContactIsFavorite(const ContactInfo& c) {
   return (c.flags & 0x01) != 0;
 }
 
-/** Settings root: LoRa · Interfaces · Path hash · Local advert · Factory reset */
-static const int C6L_SETTINGS_N = 5;
-/** Interfaces submenu: Mode · BLE · WiFi · USB Debug */
+/** Settings root: Radio · Connection · Device */
+static const int C6L_SETTINGS_N = 3;
+/** Connection submenu: Mode · Bluetooth · WiFi · USB debug */
 static const int C6L_IFACE_N = 4;
-/** LoRa submenu: Preset · Repeat */
-static const int C6L_LORA_N = 2;
+/** Radio submenu: Preset · Repeat · Path hash */
+static const int C6L_LORA_N = 3;
+/** Device submenu: Send advert · About · Factory reset */
+static const int C6L_DEVICE_N = 3;
+/** About rows: node ID · contacts · radio · link (PIN/IP) · free RAM */
+static const int C6L_ABOUT_N = 5;
 
 /** OLED labels for path_hash_mode 0/1/2 (1/2/3 byte hashes). */
 static const char* C6L_HASH_LABELS[3] = {
@@ -169,6 +177,8 @@ public:
   int settings_cursor = 0;
   int iface_cursor = 0;
   int lora_cursor = 0;
+  int device_cursor = 0;
+  int about_cursor = 0;
   int preset_cursor = 0;
   int path_cursor = 0;
   int mode_cursor = 1;    // first-boot ModeSetup default: USB
@@ -288,19 +298,6 @@ public:
 
   void cancelSelectBlink() { select_blink_active = false; }
 
-  // Message Detail body marquee
-  int scroll_px = 0;
-  uint32_t scroll_next_ms = 0;
-  bool scroll_paused = true;
-  static constexpr uint32_t SCROLL_SPEED_MS = 45;
-  static constexpr uint32_t SCROLL_PAUSE_MS = 1000;
-
-  void resetScroll() {
-    scroll_px = 0;
-    scroll_next_ms = 0;
-    scroll_paused = true;
-  }
-
   // Flash / bordered popup
   bool flash_active = false;
   bool popup_to_menu = false;
@@ -380,9 +377,10 @@ public:
       case C6lScreen::Messages:
       case C6lScreen::Contacts:
       case C6lScreen::Advert:
-      case C6lScreen::Status:
       case C6lScreen::Settings:
         return C6lScreen::Menu;
+      case C6lScreen::Status:
+        return C6lScreen::DeviceMenu;
       case C6lScreen::OtherContacts:
         return C6lScreen::Contacts;
       case C6lScreen::MessageDetail:
@@ -392,9 +390,11 @@ public:
       case C6lScreen::ContactDetail:
         return contact_detail_from;
       case C6lScreen::IfaceMenu:
-      case C6lScreen::PathHash:
       case C6lScreen::LoRaSettings:
+      case C6lScreen::DeviceMenu:
         return C6lScreen::Settings;
+      case C6lScreen::PathHash:
+        return C6lScreen::LoRaSettings;
       case C6lScreen::PresetList:
         return C6lScreen::LoRaSettings;
       default:
@@ -420,9 +420,11 @@ public:
       case C6lScreen::Messages:
       case C6lScreen::Contacts:
       case C6lScreen::Advert:
-      case C6lScreen::Status:
       case C6lScreen::Settings:
         screen = C6lScreen::Menu;
+        return true;
+      case C6lScreen::Status:
+        screen = C6lScreen::DeviceMenu;
         return true;
       case C6lScreen::OtherContacts:
         list_cursor = 0;
@@ -439,9 +441,12 @@ public:
         detail_has_key = false;
         return true;
       case C6lScreen::IfaceMenu:
-      case C6lScreen::PathHash:
       case C6lScreen::LoRaSettings:
+      case C6lScreen::DeviceMenu:
         screen = C6lScreen::Settings;
+        return true;
+      case C6lScreen::PathHash:
+        screen = C6lScreen::LoRaSettings;
         return true;
       case C6lScreen::PresetList:
         screen = C6lScreen::LoRaSettings;
@@ -474,9 +479,6 @@ public:
         }
         break;
       case 3:
-        screen = C6lScreen::Status;
-        break;
-      case 4:
         screen = C6lScreen::Settings;
         settings_cursor = 0;
         break;
@@ -632,75 +634,6 @@ public:
     return n;
   }
 
-  void settingsLabel(int idx, char* dest, size_t dest_len, NodePrefs* prefs, UiPrefs& ui) {
-    (void)ui;
-    switch (idx) {
-      case 0:
-        strncpy(dest, "LoRa", dest_len);
-        break;
-      case 1:
-        strncpy(dest, "Interfaces", dest_len);
-        break;
-      case 2: {
-        int mode = prefs ? (int)prefs->path_hash_mode : 0;
-        if (mode < 0 || mode > 2) mode = 0;
-        snprintf(dest, dest_len, "H %s", C6L_HASH_LABELS[mode]);
-        break;
-      }
-      case 3:
-        strncpy(dest, "Local advert", dest_len);
-        break;
-      case 4:
-        strncpy(dest, "Factory reset", dest_len);
-        break;
-      default:
-        dest[0] = 0;
-        break;
-    }
-    dest[dest_len - 1] = 0;
-  }
-
-  void ifaceLabel(int idx, char* dest, size_t dest_len, UiPrefs& ui) {
-    switch (idx) {
-      case 0:
-        snprintf(dest, dest_len, "Mode %s", c6lSerialModeLabel(ui.serial_mode));
-        break;
-      case 1:
-        strncpy(dest, "BLE", dest_len);
-        break;
-      case 2:
-        strncpy(dest, "WiFi", dest_len);
-        break;
-      case 3:
-        strncpy(dest, "USB Debug", dest_len);
-        break;
-      default:
-        dest[0] = 0;
-        break;
-    }
-    dest[dest_len - 1] = 0;
-  }
-
-  void loraLabel(int idx, char* dest, size_t dest_len, NodePrefs* prefs, UiPrefs& ui) {
-    switch (idx) {
-      case 0:
-        if (prefs && prefs->isRepeatEn())
-          snprintf(dest, dest_len, "CR %.3f", (double)prefs->freq);
-        else if (ui.last_preset >= 0 && ui.last_preset < C6L_PRESET_N)
-          snprintf(dest, dest_len, "Preset %s", C6L_PRESETS[ui.last_preset].label);
-        else
-          strncpy(dest, "Radio preset", dest_len);
-        break;
-      case 1:
-        snprintf(dest, dest_len, "Repeat %s", prefs && prefs->isRepeatEn() ? "ON" : "OFF");
-        break;
-      default:
-        dest[0] = 0;
-        break;
-    }
-    dest[dest_len - 1] = 0;
-  }
-
   /** Click = next; Double = select/enter. Returns true if UI should beep. */
   bool handle(BtnEvent ev, MessageRing& msgs, MyMesh& mesh, bool connected, uint32_t now,
               NodePrefs* prefs, UiPrefs& ui, bool* need_reboot, bool* applied_preset,
@@ -849,8 +782,7 @@ public:
         return false;
       }
       detail_idx = list_cursor;
-      msg_cursor = 0;
-      resetScroll();
+      msg_cursor = 0;   // scroll position (lines)
       msgs.markRead(detail_idx);
       screen = C6lScreen::MessageDetail;
       return true;
@@ -858,15 +790,19 @@ public:
 
     if (screen == C6lScreen::MessageDetail) {
       if (!select) {
-        msg_cursor = (msg_cursor + 1) % 3;  // REPLY, peer, body
+        // click scrolls the bubble one line; wraps to the top after the Reply chip
+        int maxs = detailMaxScroll(msgs);
+        msg_cursor = (msg_cursor >= maxs) ? 0 : msg_cursor + 1;
         return false;
       }
-      if (msg_cursor == 0) {
-        reply_cursor = 0;
-        screen = C6lScreen::Reply;
-        return true;
+      const MsgRingEntry* m = msgs.get(detail_idx);
+      if (m && !m->is_dm) {
+        showFlash("DM only", 900, now);
+        return false;
       }
-      return false;
+      reply_cursor = 0;
+      screen = C6lScreen::Reply;
+      return true;
     }
 
     if (screen == C6lScreen::Reply) {
@@ -995,6 +931,7 @@ public:
     }
 
     if (screen == C6lScreen::Status) {
+      if (!select) about_cursor = (about_cursor + 1) % C6L_ABOUT_N;
       return false;
     }
 
@@ -1013,14 +950,27 @@ public:
           iface_cursor = 0;
           break;
         case 2:
-          screen = C6lScreen::PathHash;
-          path_cursor = prefs ? prefs->path_hash_mode : 0;
-          if (path_cursor > 2) path_cursor = 0;
+          screen = C6lScreen::DeviceMenu;
+          device_cursor = 0;
           break;
-        case 3:
+      }
+      return true;
+    }
+
+    if (screen == C6lScreen::DeviceMenu) {
+      if (!select) {
+        device_cursor = (device_cursor + 1) % C6L_DEVICE_N;
+        return false;
+      }
+      switch (device_cursor) {
+        case 0:
           if (want_advert) *want_advert = true;
           break;
-        case 4:
+        case 1:
+          screen = C6lScreen::Status;
+          about_cursor = 0;
+          break;
+        case 2:
           openFactoryConfirm();
           break;
       }
@@ -1053,6 +1003,12 @@ public:
       if (!select) {
         lora_cursor = (lora_cursor + 1) % C6L_LORA_N;
         return false;
+      }
+      if (lora_cursor == 2) {
+        screen = C6lScreen::PathHash;
+        path_cursor = prefs ? prefs->path_hash_mode : 0;
+        if (path_cursor > 2) path_cursor = 0;
+        return true;
       }
       if (lora_cursor == 0) {
         if (prefs && prefs->isRepeatEn()) {
@@ -1092,7 +1048,7 @@ public:
         mesh.savePrefs();
         showFlash("hash saved", 800, now);
       }
-      screen = C6lScreen::Settings;
+      screen = C6lScreen::LoRaSettings;
       return true;
     }
 
@@ -1108,106 +1064,161 @@ public:
     return false;
   }
 
-  bool tickMarquee(DisplayDriver* d, MessageRing& msgs, uint32_t now) {
-    if (!d || screen != C6lScreen::MessageDetail || flash_active || modalActive()) return false;
-    const MsgRingEntry* m = msgs.get(detail_idx);
-    if (!m || !m->text[0]) return false;
+  // ------------------------------------------------------------------ toast
 
-    int tw = (int)d->getTextWidth(m->text);
-    int maxScroll = tw - TinyListDraw::marqueeAvailWidth();
-    if (maxScroll <= 0) {
-      if (scroll_px != 0) { scroll_px = 0; return true; }
-      return false;
+  bool toast_active = false;
+  bool toast_dm = true;
+  uint32_t toast_t0 = 0;
+  char toast_name[16] = "";
+  static constexpr uint32_t TOAST_IN_MS = 260;
+  static constexpr uint32_t TOAST_HOLD_MS = 2200;
+  static constexpr uint32_t TOAST_OUT_MS = 200;
+
+  /** New message banner that drops from the top of the screen. */
+  void showToast(const char* name, bool is_dm, uint32_t now) {
+    strncpy(toast_name, name ? name : "?", sizeof(toast_name) - 1);
+    toast_name[sizeof(toast_name) - 1] = 0;
+    toast_dm = is_dm;
+    toast_t0 = now;
+    toast_active = true;
+  }
+
+  /** 0 = hidden .. 1 = fully shown; clears toast_active once it has gone. */
+  float toastPos(uint32_t now) {
+    if (!toast_active) return 0.f;
+    uint32_t el = now - toast_t0;
+    if (el < TOAST_IN_MS) return C6lTheme::backOut((float)el / TOAST_IN_MS);
+    el -= TOAST_IN_MS;
+    if (el < TOAST_HOLD_MS) return 1.f;
+    el -= TOAST_HOLD_MS;
+    if (el < TOAST_OUT_MS) return 1.f - C6lTheme::easeOut((float)el / TOAST_OUT_MS);
+    toast_active = false;
+    return 0.f;
+  }
+
+  /** True while something on screen moves (pill, carousel, toast, pairing rings). */
+  bool animating(uint32_t now) {
+    if (toast_active) return true;
+    if (modal == ModalKind::BlePin) return true;
+    if (screen == C6lScreen::Menu || flash_active) {
+      // status-bar link glyph blinks while BLE/WiFi waits for the app
+      if (now - last_blink_frame >= 350) { last_blink_frame = now; return true; }
     }
-    if (scroll_next_ms == 0) {
-      scroll_next_ms = now + SCROLL_PAUSE_MS;
-      scroll_paused = true;
-      return false;
-    }
-    if (now < scroll_next_ms) return false;
-    if (scroll_paused) {
-      scroll_paused = false;
-      scroll_next_ms = now + SCROLL_SPEED_MS;
-      return false;
-    }
-    scroll_px++;
-    if (scroll_px >= maxScroll) {
-      scroll_px = 0;
-      scroll_paused = true;
-      scroll_next_ms = now + SCROLL_PAUSE_MS;
-    } else {
-      scroll_next_ms = now + SCROLL_SPEED_MS;
-    }
+    return C6lTheme::animating(now);
+  }
+  uint32_t last_blink_frame = 0;
+
+  // ------------------------------------------------------------------ helpers
+
+  static Adafruit_GFX& G(DisplayDriver* d) { return static_cast<SSD1306SPIDisplay*>(d)->gfx(); }
+
+  /** Phone/app link state for the status bar glyph. */
+  static bool linkUp(const UiPrefs& ui) {
+#if defined(C6L_HAS_BLE)
+    if (ui.serial_mode == 0) return c6lBleConnected();
+#endif
+#if defined(ENABLE_WIFI_INTERFACE)
+    if (ui.serial_mode == 2) return WiFi.status() == WL_CONNECTED;
+#endif
+    (void)ui;
     return true;
   }
+
+  static constexpr int DETAIL_TOP = 13;   // first pixel under the message header
+
+  /** Message bubble geometry: number of wrapped lines and total content height. */
+  static int detailLines(const MsgRingEntry* m, char ls[][24]) {
+    return C6lTheme::wrap(m ? m->text : "", C6lFont::Body, C6lTheme::W - 9, ls, 5);
+  }
+
+  int detailMaxScroll(MessageRing& msgs) {
+    const MsgRingEntry* m = msgs.get(detail_idx);
+    if (!m) return 0;
+    char ls[5][24];
+    int n = detailLines(m, ls);
+    int content = n * 10 + 4 + (m->is_dm ? 15 : 0);
+    int extra = content - (C6lTheme::H - DETAIL_TOP);
+    if (extra <= 0) return 0;
+    return (extra + 9) / 10;
+  }
+
+  static void ageText(uint32_t since_ms, uint32_t now, char* out, size_t n) {
+    if (since_ms == 0) { out[0] = 0; return; }
+    formatRelativeAge((now - since_ms) / 1000, out, n);
+  }
+
+  // ------------------------------------------------------------------ frame
+
+  C6lScreen last_painted = C6lScreen::GestureHelp;
+  bool painted_once = false;
 
   /** Draw one frame into the display buffer (no endFrame / panel push). */
   void paintFrame(DisplayDriver* d, MessageRing& msgs, MyMesh& mesh, bool connected,
                   NodePrefs* prefs, UiPrefs& ui, bool include_modals = true) {
     if (!d) return;
-    const bool lit = selectCursorLit(millis());
+    const uint32_t now = millis();
+    const bool lit = selectCursorLit(now);
     d->startFrame();
-    drawScreenBody(d, msgs, mesh, connected, prefs, ui, lit);
+    if (!painted_once || screen != last_painted) {
+      C6lTheme::resetAnim();   // new screen: pill / carousel start in place
+      last_painted = screen;
+      painted_once = true;
+    }
+    drawScreenBody(d, msgs, mesh, connected, prefs, ui, lit, now);
     if (include_modals) {
-      paintModal(d, mesh, lit);
+      paintModal(d, mesh, lit, now);
+      if (toast_active) {
+        float t = toastPos(now);
+        if (t > 0.f) C6lTheme::toast(G(d), t, toast_name, toast_dm);
+      }
     }
   }
 
-  void paintModal(DisplayDriver* d, MyMesh& mesh, bool lit) {
+  void paintModal(DisplayDriver* d, MyMesh& mesh, bool lit, uint32_t now) {
     if (!d) return;
+    Adafruit_GFX& g = G(d);
     switch (modal) {
       case ModalKind::Factory:
-        TinyListDraw::drawBorderedOverlay(d, "Reset all? double=OK hold=back");
+        C6lTheme::messageBox(g, "Reset all?\n2 clicks = yes\nhold = no");
         break;
-      case ModalKind::PickMode: {
-        TinyListDraw::drawBorderedPickList(d, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT,
-                                           modal_cursor, lit);
+      case ModalKind::PickMode:
+        C6lTheme::pickBox(g, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT, modal_cursor, lit);
         break;
-      }
       case ModalKind::PickUsbDbg: {
         static const char* items[2] = {"debug ON", "debug OFF"};
-        TinyListDraw::drawBorderedPickList(d, items, 2, modal_cursor, lit);
+        C6lTheme::pickBox(g, items, 2, modal_cursor, lit);
         break;
       }
       case ModalKind::BlePin: {
-        char line[40];
-        uint32_t pin = mesh.getBLEPin();
+        int state = 0;
 #if defined(C6L_HAS_BLE)
-        if (!c6lBleStackOk()) {
-          snprintf(line, sizeof(line), "BLE error see BLE info");
-        } else if (c6lBleConnected()) {
-          snprintf(line, sizeof(line), "connected hold=back");
-        } else
+        if (!c6lBleStackOk()) state = 2;
+        else if (c6lBleConnected()) state = 1;
 #endif
-        if (pin != 0)
-          snprintf(line, sizeof(line), "PIN:%06lu pairing.. hold=back", (unsigned long)pin);
-        else
-          snprintf(line, sizeof(line), "PIN:------ hold=back");
-        TinyListDraw::drawBorderedOverlay(d, line);
+        C6lTheme::pinScreen(g, mesh.getBLEPin(), state, now);
         break;
       }
       case ModalKind::BleMenu:
-        TinyListDraw::drawBorderedPickList(d, C6L_BLE_MENU_ITEMS, C6L_BLE_MENU_N,
-                                           modal_cursor, lit);
+        C6lTheme::pickBox(g, C6L_BLE_MENU_ITEMS, C6L_BLE_MENU_N, modal_cursor, lit);
         break;
       case ModalKind::BleInfo: {
-        char line[48];
+        char line[64];
 #if defined(C6L_HAS_BLE)
-        snprintf(line, sizeof(line), "BT:%s %s heap:%luk bond:%d hold=back",
+        snprintf(line, sizeof(line), "BT %s, %s\nheap %luk\nbonds %d",
                  c6lBleStackOk() ? "ok" : "ERR",
                  interface_manager.isBluetoothEnabled() ? "on" : "off",
                  (unsigned long)(ESP.getFreeHeap() / 1024), c6lBleBondCount());
 #else
-        snprintf(line, sizeof(line), "no BLE hold=back");
+        snprintf(line, sizeof(line), "no BLE");
 #endif
-        TinyListDraw::drawBorderedOverlay(d, line);
+        C6lTheme::messageBox(g, line);
         break;
       }
       case ModalKind::WifiStatus:
-        TinyListDraw::drawBorderedOverlay(d, flash_text[0] ? flash_text : "WiFi");
+        C6lTheme::messageBox(g, flash_text[0] ? flash_text : "WiFi");
         break;
       default:
-        if (flash_active) TinyListDraw::drawBorderedOverlay(d, flash_text);
+        if (flash_active) C6lTheme::messageBox(g, flash_text);
         break;
     }
   }
@@ -1228,295 +1239,324 @@ public:
     if (!d || !canGoBack()) return;
     C6lScreen saved = screen;
     ModalKind saved_modal = modal;
+    bool saved_toast = toast_active;
     modal = ModalKind::None;
+    toast_active = false;
     screen = parentScreen();
     paintFrame(d, msgs, mesh, connected, prefs, ui, false);
     screen = saved;
     modal = saved_modal;
+    toast_active = saved_toast;
   }
 
+  // ------------------------------------------------------------------ screens
+
   void drawScreenBody(DisplayDriver* d, MessageRing& msgs, MyMesh& mesh, bool connected,
-                      NodePrefs* prefs, UiPrefs& ui, bool lit) {
+                      NodePrefs* prefs, UiPrefs& ui, bool lit, uint32_t now) {
+    using namespace C6lTheme;
+    (void)connected;
+    Adafruit_GFX& g = G(d);
+    const int unread = msgs.unreadCount();
+    const bool link = linkUp(ui);
+    auto bar = [&](const char* title) { statusBar(g, title, ui.serial_mode, link, unread, now); };
+
     if (screen == C6lScreen::GestureHelp) {
-      char lines[3][16];
-      const char* pl[3];
+      bar(help_page == 0 ? "Button 1/2" : "Button 2/2");
+      Row r[3];
       if (help_page == 0) {
-        strncpy(lines[0], "Buttons", sizeof(lines[0]));
-        strncpy(lines[1], "click=next", sizeof(lines[1]));
-        strncpy(lines[2], "dbl=select", sizeof(lines[2]));
+        r[0] = {"1 click", "next", RowMark::None};
+        r[1] = {"2 clicks", "select", RowMark::None};
+        r[2] = {"hold", "back", RowMark::None};
       } else {
-        strncpy(lines[0], "hold=back", sizeof(lines[0]));
-        strncpy(lines[1], "x3=silent", sizeof(lines[1]));
-        strncpy(lines[2], "dbl=OK", sizeof(lines[2]));
+        r[0] = {"3 clicks", "silent", RowMark::None};
+        r[1] = {"", nullptr, RowMark::Separator};
+        r[2] = {"2 clicks to start", nullptr, RowMark::None};
       }
-      pl[0] = lines[0]; pl[1] = lines[1]; pl[2] = lines[2];
-      TinyListDraw::renderLines(d, pl, 3);
+      list(g, r, 3, 0, false, now);
       return;
     }
 
     if (screen == C6lScreen::PresetSetup || screen == C6lScreen::PresetList) {
-      const char* items[C6L_PRESET_N];
-      for (int i = 0; i < C6L_PRESET_N; i++) items[i] = C6L_PRESETS[i].label;
-      TinyListDraw::renderList(d, items, C6L_PRESET_N, preset_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Radio preset");
+      Row r[C6L_PRESET_N];
+      for (int i = 0; i < C6L_PRESET_N; i++) {
+        bool current = (screen == C6lScreen::PresetList) && (i == ui.last_preset);
+        r[i] = {C6L_PRESETS[i].label, nullptr, current ? RowMark::Star : RowMark::None};
+      }
+      list(g, r, C6L_PRESET_N, preset_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Menu) {
-      TinyListDraw::renderList(d, C6L_MENU, C6L_MENU_N, menu_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar(nullptr);
+      CarouselItem items[C6L_MENU_N] = {
+        {ICON16_ENVELOPE_CLOSED, C6L_MENU[0], unread},
+        {ICON16_PEOPLE, C6L_MENU[1], 0},
+        {ICON16_TARGET, C6L_MENU[2], 0},
+        {ICON16_COG, C6L_MENU[3], 0},
+      };
+      carousel(g, items, C6L_MENU_N, menu_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Messages) {
-      if (msgs.count() == 0) return;  // empty popup drawn as overlay by render()
-      char bufs[C6L_MSG_RING_SIZE][16];
-      const char* items[C6L_MSG_RING_SIZE];
-      TinyRowStyle styles[C6L_MSG_RING_SIZE];
-      int n = 0;
-      for (int i = 0; i < msgs.count(); i++) {
+      bar("Messages");
+      int n = msgs.count();
+      if (n == 0) return;  // empty popup drawn as overlay by render()
+      Row r[C6L_MSG_RING_SIZE];
+      char ages[C6L_MSG_RING_SIZE][6];
+      for (int i = 0; i < n; i++) {
         const MsgRingEntry* m = msgs.get(i);
-        char name[16];
-        const char* src = m->is_dm ? m->name : m->ch;
-        TinyListDraw::clip(name, sizeof(name), src, 14);
-        strncpy(bufs[n], name, sizeof(bufs[n]));
-        items[n] = bufs[n];
-        styles[n] = m->unread ? TinyRowStyle::Unread : TinyRowStyle::Plain;
-        n++;
+        ageText(m->rx_ms, now, ages[i], sizeof(ages[i]));
+        r[i] = {m->is_dm ? m->name : m->ch, ages[i], m->unread ? RowMark::Unread : RowMark::None};
       }
-      TinyListDraw::renderList(d, items, styles, n, list_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      list(g, r, n, list_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::MessageDetail) {
       const MsgRingEntry* m = msgs.get(detail_idx);
-      char rows[2][16];
-      TinyRowStyle styles[2] = {TinyRowStyle::ForwardBtn, TinyRowStyle::Plain};
-      strncpy(rows[0], "REPLY", sizeof(rows[0]));
-      if (m) {
-        char peer[12];
-        TinyListDraw::clip(peer, sizeof(peer), m->name, 10);
-        snprintf(rows[1], sizeof(rows[1]), "%s %s", peer, m->ch);
-      } else {
-        strncpy(rows[1], "?", sizeof(rows[1]));
+      if (!m) { bar("Message"); return; }
+      char ls[5][24];
+      int n = detailLines(m, ls);
+      int y = DETAIL_TOP + 1 - msg_cursor * 10;
+      int bh = n * 10 + 3;
+      g.drawRoundRect(0, y, W, bh, 4, 1);
+      for (int i = 0; i < n; i++) text(g, 4, y + 2 + i * 10, ls[i], C6lFont::Body);
+      if (m->is_dm) {
+        int cy = y + bh + 3;
+        bool sel = lit;
+        if (sel) g.fillRoundRect(12, cy, 40, 12, 5, 1);
+        else g.drawRoundRect(12, cy, 40, 12, 5, 1);
+        textCentered(g, W / 2, cy + 1, "Reply", C6lFont::Body, sel ? 0 : 1);
       }
-      TinyListDraw::drawStyledRow(d, rows[0], 0, (msg_cursor == 0) && lit, styles[0]);
-      TinyListDraw::drawStyledRow(d, rows[1], 1, (msg_cursor == 1) && lit, styles[1]);
-      const char* body = (m && m->text[0]) ? m->text : "";
-      TinyListDraw::drawMarqueeRow(d, body, 2, (msg_cursor == 2) && lit, scroll_px);
+      // header drawn last so the bubble scrolls under it
+      g.fillRect(0, 0, W, DETAIL_TOP - 1, 0);
+      const char* who = m->is_dm ? m->name : m->ch;
+      char ini[2] = {(char)toupper((unsigned char)(who[0] ? who[0] : '?')), 0};
+      g.fillCircle(4, 5, 4, 1);
+      text(g, 3, 3, ini, C6lFont::Tiny, 0);
+      char age[6];
+      ageText(m->rx_ms, now, age, sizeof(age));
+      int aw = textWidth(age, C6lFont::Tiny);
+      char nm[20];
+      fit(nm, sizeof(nm), who, C6lFont::Bold, W - 12 - aw - 3);
+      text(g, 11, 1, nm, C6lFont::Bold);
+      textRight(g, W - 1, 2, age, C6lFont::Tiny);
+      dottedHLine(g, DETAIL_TOP - 2);
       return;
     }
 
     if (screen == C6lScreen::Reply) {
-      char bufs[C6L_CANNED_N][16];
-      const char* items[C6L_CANNED_N];
-      for (int i = 0; i < C6L_CANNED_N; i++) {
-        TinyListDraw::clip(bufs[i], sizeof(bufs[i]), C6L_CANNED[i].label, 14);
-        items[i] = bufs[i];
-      }
-      TinyListDraw::renderList(d, items, C6L_CANNED_N, reply_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Quick reply");
+      Row r[C6L_CANNED_N];
+      for (int i = 0; i < C6L_CANNED_N; i++) r[i] = {C6L_CANNED[i].label, nullptr, RowMark::None};
+      list(g, r, C6L_CANNED_N, reply_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Contacts) {
+      bar("Contacts");
       if (mesh.getNumContacts() == 0) return;
       const int max_show = 24;
-      char bufs[max_show][16];
-      const char* items[max_show];
+      char names[max_show][16];
+      Row r[max_show];
       int fav_n = countFavorites(mesh);
       int n = 0;
       for (int i = 0; i < fav_n && n < max_show - 1; i++) {
         ContactInfo c;
         if (!getFavoriteContact(mesh, i, c)) continue;
-        TinyListDraw::clip(bufs[n], sizeof(bufs[n]), c.name[0] ? c.name : "?", 14);
-        items[n] = bufs[n];
+        TinyListDraw::clip(names[n], sizeof(names[n]), c.name[0] ? c.name : "?", 15);
+        r[n] = {names[n], nullptr, RowMark::Star};
         n++;
       }
-      strncpy(bufs[n], "other contacts", sizeof(bufs[n]));
-      items[n] = bufs[n];
-      n++;
-      TinyListDraw::renderList(d, items, n, list_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      r[n++] = {"Others", nullptr, RowMark::More};
+      list(g, r, n, list_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::OtherContacts) {
+      bar("Others");
       const int max_show = 24;
-      char bufs[max_show][16];
-      const char* items[max_show];
+      char names[max_show][16];
+      Row r[max_show];
       int other_n = countOthers(mesh);
       int n = 0;
-      strncpy(bufs[n], "erase list", sizeof(bufs[n]));
-      items[n] = bufs[n];
-      n++;
+      r[n++] = {"Erase list", nullptr, RowMark::None};
       for (int i = 0; i < other_n && n < max_show; i++) {
         ContactInfo c;
         if (!getOtherContact(mesh, i, c)) continue;
-        TinyListDraw::clip(bufs[n], sizeof(bufs[n]), c.name[0] ? c.name : "?", 14);
-        items[n] = bufs[n];
+        TinyListDraw::clip(names[n], sizeof(names[n]), c.name[0] ? c.name : "?", 15);
+        r[n] = {names[n], nullptr, RowMark::None};
         n++;
       }
-      TinyListDraw::renderList(d, items, n, list_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      list(g, r, n, list_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::ContactDetail) {
       ContactInfo c;
-      char lines[6][16];
-      const char* pl[6];
-      int n = 0;
       if (!detail_has_key || !lookupDetailContact(mesh, detail_pub, c)) {
-        strncpy(lines[0], "?", sizeof(lines[0]));
-        pl[0] = lines[0];
-        TinyListDraw::renderLines(d, pl, 1);
+        bar("Contact");
         return;
       }
-      snprintf(lines[n], sizeof(lines[n]), "Fav %s", c6lContactIsFavorite(c) ? "ON" : "OFF");
-      pl[n] = lines[n]; n++;
-      TinyListDraw::clip(lines[n], sizeof(lines[n]), c.name[0] ? c.name : "?", 14);
-      pl[n] = lines[n]; n++;
-      // pubkey: first 8 bytes as hex
-      snprintf(lines[n], sizeof(lines[n]), "%02x%02x%02x%02x%02x%02x%02x%02x",
-               c.id.pub_key[0], c.id.pub_key[1], c.id.pub_key[2], c.id.pub_key[3],
-               c.id.pub_key[4], c.id.pub_key[5], c.id.pub_key[6], c.id.pub_key[7]);
-      pl[n] = lines[n]; n++;
-      if (c.out_path_len == OUT_PATH_UNKNOWN)
-        strncpy(lines[n], "hops ?", sizeof(lines[n]));
-      else if (c.out_path_len == 0)
-        strncpy(lines[n], "direct", sizeof(lines[n]));
-      else
-        snprintf(lines[n], sizeof(lines[n]), "hops %u", (unsigned)c.out_path_len);
-      pl[n] = lines[n]; n++;
+      bar(c.name[0] ? c.name : "Contact");
+      Row r[5];
+      int n = 0;
+      bool fav = c6lContactIsFavorite(c);
+      r[n++] = {"Favorite", fav ? "on" : "off", fav ? RowMark::Star : RowMark::None};
+      char name[16];
+      TinyListDraw::clip(name, sizeof(name), c.name[0] ? c.name : "?", 15);
+      r[n++] = {name, nullptr, RowMark::None};
+      char key[12];
+      snprintf(key, sizeof(key), "%02x%02x%02x%02x", c.id.pub_key[0], c.id.pub_key[1],
+               c.id.pub_key[2], c.id.pub_key[3]);
+      r[n++] = {"Key", key, RowMark::None};
+      char hops[8];
+      if (c.out_path_len == OUT_PATH_UNKNOWN) strcpy(hops, "?");
+      else if (c.out_path_len == 0) strcpy(hops, "direct");
+      else snprintf(hops, sizeof(hops), "%u hops", (unsigned)c.out_path_len);
+      r[n++] = {"Route", hops, RowMark::None};
+      char gps[20];
       if (c.gps_lat != 0 || c.gps_lon != 0) {
-        snprintf(lines[n], sizeof(lines[n]), "%.2f %.2f",
+        snprintf(gps, sizeof(gps), "%.2f %.2f",
                  (double)c.gps_lat / 1000000.0, (double)c.gps_lon / 1000000.0);
-        pl[n] = lines[n]; n++;
+        r[n++] = {"GPS", gps, RowMark::None};
       }
-      // Draw as selectable list so Fav row highlights
-      TinyListDraw::renderList(d, pl, n, detail_cursor, TinyListDraw::MAX_ROWS, lit);
+      list(g, r, n, detail_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Advert) {
+      bar("Nearby");
       AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
       int chat_n = collectChatAdverts(mesh, recent);
       if (chat_n == 0) return;
       int map[ADVERT_PATH_TABLE_SIZE + 1];
       int rows = buildNodesRows(mesh, recent, chat_n, map, ADVERT_PATH_TABLE_SIZE + 1);
-      char bufs[ADVERT_PATH_TABLE_SIZE + 1][16];
-      const char* items[ADVERT_PATH_TABLE_SIZE + 1];
-      int n = 0;
+      Row r[ADVERT_PATH_TABLE_SIZE + 1];
+      char ages[ADVERT_PATH_TABLE_SIZE + 1][6];
       uint32_t tnow = mesh.getRTCClock()->getCurrentTime();
       for (int i = 0; i < rows; i++) {
         if (map[i] < 0) {
-          strncpy(bufs[n], "----", sizeof(bufs[n]));
-        } else {
-          int ai = map[i];
-          char ages[8];
-          uint32_t age = (tnow > recent[ai].recv_timestamp) ? (tnow - recent[ai].recv_timestamp) : 0;
-          formatRelativeAge(age, ages, sizeof(ages));
-          char name[12];
-          TinyListDraw::clip(name, sizeof(name), recent[ai].name, 10);
-          char line[16];
-          snprintf(line, sizeof(line), "%s %s", name, ages);
-          TinyListDraw::clip(bufs[n], sizeof(bufs[n]), line, 14);
+          r[i] = {"", nullptr, RowMark::Separator};
+          continue;
         }
-        items[n] = bufs[n];
-        n++;
+        int ai = map[i];
+        uint32_t age = (tnow > recent[ai].recv_timestamp) ? (tnow - recent[ai].recv_timestamp) : 0;
+        formatRelativeAge(age, ages[i], sizeof(ages[i]));
+        r[i] = {recent[ai].name, ages[i], RowMark::None};
       }
-      TinyListDraw::renderList(d, items, n, list_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      list(g, r, rows, list_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Status) {
-      char lines[5][16];
-      const char* pl[5];
+      bar(prefs ? prefs->node_name : "About");
+      Row r[C6L_ABOUT_N];
       int n = 0;
       char id[8];
       snprintf(id, sizeof(id), "%02x%02x", mesh.self_id.pub_key[0], mesh.self_id.pub_key[1]);
-      snprintf(lines[n], sizeof(lines[n]), "node %s", id);
-      pl[n] = lines[n]; n++;
-      char name[16];
-      TinyListDraw::clip(name, sizeof(name), prefs ? prefs->node_name : "?", 14);
-      strncpy(lines[n], name, sizeof(lines[n]));
-      pl[n] = lines[n]; n++;
-      snprintf(lines[n], sizeof(lines[n]), "%d peers", mesh.getNumContacts());
-      pl[n] = lines[n]; n++;
-      if (prefs)
-        snprintf(lines[n], sizeof(lines[n]), "%.1f/%d", prefs->freq, (int)prefs->sf);
-      else
-        strncpy(lines[n], "LoRa", sizeof(lines[n]));
-      pl[n] = lines[n]; n++;
+      r[n++] = {"Node ID", id, RowMark::None};
+      char peers[8];
+      snprintf(peers, sizeof(peers), "%d", mesh.getNumContacts());
+      r[n++] = {"Contacts", peers, RowMark::None};
+      char radio[16];
+      if (prefs) snprintf(radio, sizeof(radio), "%.3f SF%d", prefs->freq, (int)prefs->sf);
+      else strcpy(radio, "?");
+      r[n++] = {"Radio", radio, RowMark::None};
+      char link_line[20];
+      link_line[0] = 0;
 #if defined(ENABLE_WIFI_INTERFACE)
       if (ui.serial_mode == 2 && WiFi.status() == WL_CONNECTED) {
         IPAddress ip = WiFi.localIP();
-        snprintf(lines[n], sizeof(lines[n]), "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
-        pl[n] = lines[n]; n++;
+        snprintf(link_line, sizeof(link_line), "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
+        r[n++] = {"IP", link_line, RowMark::None};
       } else
 #endif
-      if (!connected) {
+      if (ui.serial_mode == 0) {
         uint32_t pin = mesh.getBLEPin();
-        if (pin != 0) {
-          snprintf(lines[n], sizeof(lines[n]), "PIN:%06lu", (unsigned long)pin);
-          pl[n] = lines[n]; n++;
-        }
+        if (pin != 0) snprintf(link_line, sizeof(link_line), "%06lu", (unsigned long)pin);
+        r[n++] = {"BLE PIN", link_line[0] ? link_line : "-", RowMark::None};
       } else {
-        snprintf(lines[n], sizeof(lines[n]), "%d DM unread", msgs.unreadDmCount());
-        pl[n] = lines[n]; n++;
+        r[n++] = {"Link", c6lSerialModeLabel(ui.serial_mode), RowMark::None};
       }
-      TinyListDraw::renderLines(d, pl, n);
+      char heap[8];
+      snprintf(heap, sizeof(heap), "%luk", (unsigned long)(ESP.getFreeHeap() / 1024));
+      r[n++] = {"Free RAM", heap, RowMark::None};
+      list(g, r, n, about_cursor % n, lit, now);
       return;
     }
 
     if (screen == C6lScreen::Settings) {
-      char bufs[C6L_SETTINGS_N][16];
-      const char* items[C6L_SETTINGS_N];
-      for (int i = 0; i < C6L_SETTINGS_N; i++) {
-        settingsLabel(i, bufs[i], sizeof(bufs[i]), prefs, ui);
-        items[i] = bufs[i];
-      }
-      TinyListDraw::renderList(d, items, C6L_SETTINGS_N, settings_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Settings");
+      Row r[C6L_SETTINGS_N] = {
+        {"Radio", nullptr, RowMark::More},
+        {"Connection", nullptr, RowMark::More},
+        {"Device", nullptr, RowMark::More},
+      };
+      list(g, r, C6L_SETTINGS_N, settings_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::IfaceMenu) {
-      char bufs[C6L_IFACE_N][16];
-      const char* items[C6L_IFACE_N];
-      for (int i = 0; i < C6L_IFACE_N; i++) {
-        ifaceLabel(i, bufs[i], sizeof(bufs[i]), ui);
-        items[i] = bufs[i];
-      }
-      TinyListDraw::renderList(d, items, C6L_IFACE_N, iface_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Connection");
+      Row r[C6L_IFACE_N] = {
+        {"Mode", c6lSerialModeLabel(ui.serial_mode), RowMark::None},
+        {"Bluetooth", nullptr, RowMark::More},
+        {"WiFi", nullptr, RowMark::More},
+        {"USB debug", ui.usb_debug ? "on" : "off", RowMark::None},
+      };
+      list(g, r, C6L_IFACE_N, iface_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::LoRaSettings) {
-      char bufs[C6L_LORA_N][16];
-      const char* items[C6L_LORA_N];
-      for (int i = 0; i < C6L_LORA_N; i++) {
-        loraLabel(i, bufs[i], sizeof(bufs[i]), prefs, ui);
-        items[i] = bufs[i];
-      }
-      TinyListDraw::renderList(d, items, C6L_LORA_N, lora_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Radio");
+      char preset[16];
+      if (prefs && prefs->isRepeatEn())
+        snprintf(preset, sizeof(preset), "CR %.3f", (double)prefs->freq);
+      else if (ui.last_preset >= 0 && ui.last_preset < C6L_PRESET_N)
+        strncpy(preset, C6L_PRESETS[ui.last_preset].label, sizeof(preset) - 1), preset[sizeof(preset) - 1] = 0;
+      else
+        strcpy(preset, "-");
+      int mode = prefs ? (int)prefs->path_hash_mode : 0;
+      if (mode < 0 || mode > 2) mode = 0;
+      static const char* HASH_SHORT[3] = {"1B", "2B", "3B"};
+      Row r[C6L_LORA_N] = {
+        {"Preset", preset, RowMark::None},
+        {"Repeat", prefs && prefs->isRepeatEn() ? "on" : "off", RowMark::None},
+        {"Path hash", HASH_SHORT[mode], RowMark::None},
+      };
+      list(g, r, C6L_LORA_N, lora_cursor, lit, now);
+      return;
+    }
+
+    if (screen == C6lScreen::DeviceMenu) {
+      bar("Device");
+      Row r[C6L_DEVICE_N] = {
+        {"Send advert", nullptr, RowMark::None},
+        {"About", nullptr, RowMark::More},
+        {"Factory reset", nullptr, RowMark::None},
+      };
+      list(g, r, C6L_DEVICE_N, device_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::PathHash) {
-      TinyListDraw::renderList(d, C6L_HASH_LABELS, 3, path_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Path hash");
+      int cur = prefs ? (int)prefs->path_hash_mode : -1;
+      Row r[3];
+      for (int i = 0; i < 3; i++) r[i] = {C6L_HASH_LABELS[i], nullptr, i == cur ? RowMark::Star : RowMark::None};
+      list(g, r, 3, path_cursor, lit, now);
       return;
     }
 
     if (screen == C6lScreen::ModeSetup) {
-      TinyListDraw::renderList(d, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT, mode_cursor,
-                               TinyListDraw::MAX_ROWS, lit);
+      bar("Connect via");
+      Row r[4];
+      for (int i = 0; i < C6L_SERIAL_MODE_COUNT; i++) r[i] = {C6L_SERIAL_MODE_ITEMS[i], nullptr, RowMark::None};
+      list(g, r, C6L_SERIAL_MODE_COUNT, mode_cursor, lit, now);
       return;
     }
   }

@@ -59,6 +59,7 @@ private:
   void navBeep();
   void playMsgNotify();
   void playStartup();
+  void playBoot();
   void toggleStealth(uint32_t now);
   void doLocalAdvert(uint32_t now);
   void applyRadioPreset(int idx, bool from_setup, uint32_t now);
@@ -99,6 +100,8 @@ private:
   bool _need_refresh = true;
   bool _was_connected = false;   // BLE link state (paired + connected) seen by the last loop()
   bool _booted = false;
+  const char* _version = nullptr;
+  uint32_t _last_anim_frame = 0;
   uint32_t _reboot_at = 0;
 
   // Long-hold go-back slide (interruptible)

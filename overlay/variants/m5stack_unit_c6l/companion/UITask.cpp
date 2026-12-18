@@ -3,7 +3,7 @@
 #include <string.h>
 #include "../../../examples/companion_radio/MyMesh.h"
 #include "ui/ScreenNav.h"
-#include "ui/BootLogo.h"
+#include "ui/Theme.h"
 #include "ui/RadioPresets.h"
 #include "ui/TinyListDraw.h"
 
@@ -39,8 +39,8 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   (void)sensors;
   (void)mesh;      // always the_mesh (MyMesh) — C6L UI uses companion-specific helpers
   (void)ble_pin;   // read live via the_mesh.getBLEPin()
-  (void)ver;
   (void)build_date;
+  _version = ver;
   _interfaceManager = serial;
   _display = display;
   _node_prefs = node_prefs;
@@ -76,7 +76,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
     _display->turnOn();
     // Skip logo on first-boot setup gates — it plays after Mode select reboot.
     if (_ui_prefs.radio_setup_done) {
-      BootLogo::play(_display, 1000);
+      playBoot();
       playStartup();
     }
     _booted = true;
@@ -137,6 +137,24 @@ void UITask::syncWifiPref() {
 #endif
 }
 
+/** Boot wordmark: "MeshCore" fades in, underline grows, then the version (about 1.5 s). */
+void UITask::playBoot() {
+  SSD1306SPIDisplay* d = oled();
+  if (!d || !d->ready()) return;
+  d->turnOn();
+  const uint32_t ANIM_MS = 900, HOLD_MS = 600;
+  uint32_t t0 = millis();
+  while (true) {
+    uint32_t el = millis() - t0;
+    if (el >= ANIM_MS + HOLD_MS) break;
+    float t = el >= ANIM_MS ? 1.f : (float)el / (float)ANIM_MS;
+    d->startFrame();
+    C6lTheme::bootFrame(d->gfx(), t, _version);
+    d->endFrame();
+    delay(16);
+  }
+}
+
 void UITask::playStartup() {
 #ifdef PIN_BUZZER
   if (!_led.stealth()) _buzzer.startup();
@@ -190,6 +208,8 @@ void UITask::newMsg(const char* from_name, const char* text, bool is_dm) {
     playMsgNotify();
     wake(millis());
   }
+  // Banner drops from the top of the screen (only when the screen is on)
+  if (!_asleep) _nav->showToast(from_name, is_dm, millis());
 
   _need_refresh = true;
 }
@@ -353,7 +373,7 @@ void UITask::runPendingSelect(uint32_t now) {
     // Farewell on blank bg, then play the tune while it stays visible
     if (_display) {
       _display->startFrame();
-      TinyListDraw::drawBorderedOverlay(_display, "Andy Kirby is a thief");
+      C6lTheme::messageBox(oled()->gfx(), "Andy Kirby is a thief");
       _display->endFrame();
     }
     playFactoryTune();
@@ -539,7 +559,9 @@ void UITask::loop() {
   }
 #endif
 
-  if (!_asleep && !_hold_back_active && _nav->tickMarquee(_display, _msgs, now)) {
+  // Animations (gliding pill, carousel, toast, pairing rings): ~60 fps while something moves
+  if (!_asleep && !_hold_back_active && _nav->animating(now) && (now - _last_anim_frame) >= 16) {
+    _last_anim_frame = now;
     _need_refresh = true;
   }
 
@@ -597,6 +619,7 @@ void UITask::loop() {
       }
     }
   } else if (!_asleep && !_hold_back_active && !_select_pending &&
+             _nav->modal != ModalKind::BlePin &&   // keep the PIN visible while pairing
              (now - _last_activity) >= SLEEP_MS) {
     sleepScreen();
   }
