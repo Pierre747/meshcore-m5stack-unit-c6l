@@ -220,7 +220,8 @@ TEMPLATE = """<!DOCTYPE html>
       d.dataset.os = o;
     })();
   </script>
-  <link rel="stylesheet" href="{root}css/site.css" />
+  <link rel="preload" href="{root}assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="{root}css/flasher.css" />
   <link rel="stylesheet" href="{root}css/doc.css" />
   <script type="module">
     import { initTheme } from "{root}js/theme.js";
@@ -236,20 +237,18 @@ TEMPLATE = """<!DOCTYPE html>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
   </svg>
   <a class="skip" href="#doc">{ui_skip}</a>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="{root}" aria-label="MeshCore C6L">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>MeshCore <strong>C6L</strong></span>
-      </a>
-      <nav class="topnav" aria-label="Links">
-        <a class="iconlink" href="{root}"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span>Web Flasher</span></a>
-        <a class="iconlink" href="https://github.com/{repo}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="ribbon">
+    <div class="rib">
+      <a class="logo" href="{root}" aria-label="MeshCore C6L"><span class="dot" aria-hidden="true"></span>MeshCore <b>C6L</b></a>
+      <nav class="rib-links" aria-label="Links">
+        <a class="pill pill-flash" href="{root}"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span class="txt">Web Flasher</span></a>
+        <a class="pill" href="https://github.com/{repo}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span class="txt">GitHub</span></a>
         <div class="seg" role="group" aria-label="{ui_lang}">
           <a class="seg-btn" href="{en_href}" lang="en" hreflang="en" data-lang="en" aria-pressed="{en_on}">EN</a>
           <a class="seg-btn" href="{fr_href}" lang="fr" hreflang="fr" data-lang="fr" aria-pressed="{fr_on}">FR</a>
         </div>
-        <button type="button" class="iconbtn" id="theme-toggle" aria-label="{ui_theme}">
+        <button type="button" class="ib" id="theme-toggle" aria-label="{ui_theme}">
           <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
