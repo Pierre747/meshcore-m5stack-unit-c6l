@@ -216,11 +216,11 @@ Documentation officielle du matériel : [M5Stack Unit C6L](https://docs.m5stack.
 
 ## Interface OLED
 
-L'écran est un SSD1306 monochrome en SPI (64×48), avec la police Adafruit **Tom Thumb**.
+L'écran est un SSD1306 monochrome en SPI (64×48). L'interface utilise des polices proportionnelles (Helvetica 8 normale et grasse, chiffres Spleen, Tom Thumb pour les petites étiquettes), des icônes 16×16 et de petites animations : la pastille de sélection glisse d'une ligne à l'autre, l'accueil est un carrousel d'icônes, et un bandeau descend du haut de l'écran quand un message arrive.
 
 ### Premier démarrage
 
-Aide sur les gestes → préréglage radio → Mode (par défaut **USB**) → annonce locale discrète → redémarrage → Menu.
+Aide sur les gestes → préréglage radio → Mode (par défaut **USB**) → annonce locale discrète → redémarrage → carrousel d'accueil.
 
 Le préréglage choisi au premier démarrage règle aussi un hash de chemin sur 2 octets. Tout peut être changé ensuite dans Settings.
 
@@ -230,34 +230,44 @@ Le préréglage choisi au premier démarrage règle aussi un hash de chemin sur 
 |---------|--------|
 | Appui court | élément suivant |
 | Double clic | sélectionner / entrer |
-| Appui long | retour (barre de progression d'environ 1 s ; relâcher avant annule) |
+| Appui long | retour (l'écran glisse en environ 1 s ; relâcher avant annule) |
 | Triple clic | mode discret (coupe le buzzer et la LED) |
 
 L'écran s'éteint après environ 30 s ; un clic pendant qu'il est éteint ne fait que le rallumer.
 
 ### Écrans et menus
 
-Menu principal : **Messages · Contacts · Nodes · Status · Settings**.
+Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. La barre d'état montre la liaison (BLE / USB / WiFi / Grove ; l'icône clignote tant que le BLE ou le Wi-Fi attend l'application) et une enveloppe avec le nombre de conversations non lues.
 
-- **Settings** : LoRa · Interfaces · Path hash · Local advert · Factory reset
-- **Interfaces** : Mode (BLE / USB / Wi-Fi / Grove) · BLE (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · Wi-Fi status · USB Debug
-- **Messages** : réponses rapides (par ex. *On my way*, *Please find me*), favoris
+- **Messages** : les plus récents en premier, avec l'âge de chaque conversation. Un message s'ouvre dans une bulle : un clic le fait défiler, un double clic ouvre les réponses rapides (par ex. *On my way*, *Please find me* ; messages directs seulement).
+- **Contacts** : les favoris (★), puis **Others** (avec *Erase list*). Un contact affiche Favorite on/off, la clé, la route et le GPS.
+- **Nearby** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
+- **Settings** :
+  - **Radio** : Preset · Repeat · Path hash
+  - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
+  - **Device** : Send advert · About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Factory reset
+
+L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.
 
 Les menus de l'appareil sont en anglais.
 
 ### Captures de l'écran OLED
 
-Rendus 1 bit avec la vraie police, agrandis sans lissage. Le cyan sert seulement à la lisibilité ici ; sur l'appareil, c'est blanc sur noir.
+Rendus par le code de dessin du firmware lui-même (thème compilé sur PC avec Adafruit GFX), en 1 bit, agrandis sans lissage. Le cyan sert seulement à la lisibilité ici ; sur l'appareil, c'est blanc sur noir.
 
-| Menu | Messages | Status | Settings | Mode au premier démarrage |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/status.png" alt="Status" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> |
+| Menu | Messages | Message | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> |
 
-Pour les régénérer : [`scripts/gen-ux-mockups.py`](scripts/gen-ux-mockups.py).
+| About | Mode au premier démarrage | Appairage Bluetooth |
+|:---:|:---:|:---:|
+| <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
+
+Pour les régénérer : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
 ## Configuration radio
 
-Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 62,5 kHz, CR 5). Choisis ta région au premier démarrage, ou plus tard dans **Settings → LoRa → Radio preset**, ou depuis l'application MeshCore. Tout ton réseau maillé doit utiliser les mêmes réglages.
+Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 62,5 kHz, CR 5). Choisis ta région au premier démarrage, ou plus tard dans **Settings → Radio → Preset**, ou depuis l'application MeshCore. Tout ton réseau maillé doit utiliser les mêmes réglages.
 
 <details>
 <summary>Préréglages intégrés (depuis <code>RadioPresets.h</code>)</summary>
@@ -286,7 +296,7 @@ Autres réglages radio fixés à la compilation : puissance d'émission 22 dBm, 
 
 Le Mode **USB** fait passer la liaison compagnon MeshCore par le câble USB-C : pas d'appairage Bluetooth, pas de réseau Wi-Fi, et le C6L est alimenté par le même câble. C'est le **Mode par défaut** au premier démarrage.
 
-1. Sur l'appareil : **Settings → Interfaces → Mode → USB** (l'appareil redémarre).
+1. Sur l'appareil : **Settings → Connection → Mode → USB** (l'appareil redémarre).
 2. Branche le C6L à l'ordinateur, au téléphone ou à la tablette avec un câble USB **de données** (beaucoup de câbles ne font que la charge).
 3. Connecte une application compagnon MeshCore en USB / série et choisis le port du C6L :
 
@@ -344,7 +354,7 @@ meshcli -s /dev/ttyACM0
 <!-- /os-tabs -->
 
 > [!TIP]
-> Envie de l'USB **et** d'une autre liaison ? Laisse le Mode sur BLE, Wi-Fi ou Grove et active **Settings → Interfaces → USB Debug** : la liaison compagnon USB reste alors active en parallèle.
+> Envie de l'USB **et** d'une autre liaison ? Laisse le Mode sur BLE, Wi-Fi ou Grove et active **Settings → Connection → USB debug** : la liaison compagnon USB reste alors active en parallèle.
 
 ## Configuration Wi-Fi
 
@@ -357,8 +367,8 @@ Depuis MeshCore 1.19, les identifiants Wi-Fi sont enregistrés dans les préfér
    set wifi.pwd VotreMotDePasse
    ```
 
-2. Sur l'appareil : **Settings → Interfaces → Mode → WiFi** (l'appareil redémarre ; le Mode active aussi `wifi.enabled`).
-3. Ouvre **Settings → Interfaces → WiFi** pour lire `IP:port` (port TCP par défaut **5000**).
+2. Sur l'appareil : **Settings → Connection → Mode → WiFi** (l'appareil redémarre ; le Mode active aussi `wifi.enabled`).
+3. Ouvre **Settings → Connection → WiFi** pour lire `IP:port` (port TCP par défaut **5000**).
 4. Connecte une application compagnon MeshCore en TCP à cette adresse.
 5. Facultatif : **USB Debug** garde l'USB/CDC actif quand le Mode est BLE ou Wi-Fi.
 
@@ -401,7 +411,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 
 - Réglages série : **115200 bauds, 8N1**, sans contrôle de flux.
 - Avec une M5Stack Tab5, un câble Grove standard relie C6L G5 ↔ Tab5 G53 et C6L G4 ↔ Tab5 G54 : la Tab5 ouvre donc un UART avec RX = G53 et TX = G54 (au lieu de l'I²C prévu par défaut sur ce port).
-- Pour l'activer : **Settings → Interfaces → Mode → Grove** (l'appareil redémarre). **USB Debug** garde quand même l'USB/CDC actif en parallèle.
+- Pour l'activer : **Settings → Connection → Mode → Grove** (l'appareil redémarre). **USB Debug** garde quand même l'USB/CDC actif en parallèle.
 
 ## Sauvegarde et récupération
 
@@ -420,7 +430,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 
 **Récupérer un appareil qui ne démarre plus :** passe en mode téléchargement (appui de 3 s sur **Reset**, côté gauche, la LED passe au rouge) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
 
-**Réinitialiser sans reflasher :** **Settings → Factory reset** sur l'appareil.
+**Réinitialiser sans reflasher :** **Settings → Device → Factory reset** sur l'appareil.
 
 ## Architecture du firmware
 
@@ -432,9 +442,9 @@ overlay/
     platformio.ini     environnements (le compagnon BLE+USB+WiFi est celui publié)
     M5StackUnitC6LBoard.h   extenseur PI4IO, bouton, LNA / commutateur RF, buzzer
     target.cpp/.h      objets radio et carte
-    companion/         UITask + ui/ (navigation, gestes, préréglages, messages, LED)
+    companion/         UITask + ui/ (navigation, thème, polices, icônes, gestes, préréglages, messages, LED)
 patches/               petites modifications appliquées à MeshCore avec git apply
-scripts/               setup-and-build.sh, flash.sh, build_site_data.py, build_docs_page.py, gen-ux-mockups.py
+scripts/               setup-and-build.sh, flash.sh, build_site_data.py, build_docs_page.py, bdf2gfx.py, bdf_icons.py, ux-captures/
 docs/                  le site du Web Flasher et cette documentation (GitHub Pages)
 firmware/              images de la version actuelle pour flash.sh
 ```

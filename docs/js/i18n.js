@@ -57,7 +57,7 @@ export const STRINGS = {
     "qs.4": "Select the serial port in the browser prompt.",
     "qs.5": "Wait until the flasher reports success. Do not unplug during flashing.",
     "qs.download": "Not detected? Repeat step 2 (hold <strong>Reset</strong> 3 s), then try again.",
-    "qs.grove": "<strong>Grove mode (v1.19.1+):</strong> the C6L can be the MeshCore radio of a host such as an M5Stack Tab5 through its Grove port (Settings → Interfaces → Mode → Grove). <strong>⚠ Electrical safety:</strong> UART signals are 3.3&nbsp;V and not 5&nbsp;V tolerant. Do not connect USB-C while the C6L is powered through Grove: unplug the Grove cable before flashing.",
+    "qs.grove": "<strong>Grove mode (v1.19.1+):</strong> the C6L can be the MeshCore radio of a host such as an M5Stack Tab5 through its Grove port (Settings → Connection → Mode → Grove). <strong>⚠ Electrical safety:</strong> UART signals are 3.3&nbsp;V and not 5&nbsp;V tolerant. Do not connect USB-C while the C6L is powered through Grove: unplug the Grove cable before flashing.",
 
     "st.download": "Downloading {file}…",
     "st.verifyFile": "Checking file integrity (SHA-256)…",
@@ -178,7 +178,7 @@ export const STRINGS = {
     "qs.4": "Sélectionne le port série dans la fenêtre du navigateur.",
     "qs.5": "Attends le message de réussite. Ne débranche pas pendant l'écriture.",
     "qs.download": "Non détecté ? Refais l'étape 2 (appui de 3 s sur <strong>Reset</strong>), puis réessaie.",
-    "qs.grove": "<strong>Mode Grove (v1.19.1+) :</strong> le C6L peut servir de radio MeshCore à un appareil hôte, comme un M5Stack Tab5, via son port Grove (Réglages → Interfaces → Mode → Grove). <strong>⚠ Sécurité électrique :</strong> les signaux UART sont en 3,3&nbsp;V et ne tolèrent pas le 5&nbsp;V. Ne branche pas l'USB-C quand le C6L est alimenté par le Grove : débranche le câble Grove avant de flasher.",
+    "qs.grove": "<strong>Mode Grove (v1.19.1+) :</strong> le C6L peut servir de radio MeshCore à un appareil hôte, comme un M5Stack Tab5, via son port Grove (Settings → Connection → Mode → Grove). <strong>⚠ Sécurité électrique :</strong> les signaux UART sont en 3,3&nbsp;V et ne tolèrent pas le 5&nbsp;V. Ne branche pas l'USB-C quand le C6L est alimenté par le Grove : débranche le câble Grove avant de flasher.",
 
     "st.download": "Téléchargement de {file}…",
     "st.verifyFile": "Vérification de l'intégrité du fichier (SHA-256)…",

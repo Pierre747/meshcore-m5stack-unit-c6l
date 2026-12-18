@@ -17,7 +17,7 @@
 **MeshCore for the M5Stack Unit C6L**: a tiny LoRa radio (ESP32-C6 + SX1262) that becomes an off-grid messenger for your phone or your Tab5.
 
 - 📡 **One firmware, every link**: BLE, USB, Wi-Fi or Grove, chosen on the little screen.
-- 🖥️ **Menus on the OLED**: messages, quick replies, status, settings.
+- 🖥️ **A modern OLED interface**: icon carousel, smooth animations, messages, quick replies, settings.
 - ⚡ **Installed from your browser** in one minute, nothing to install.
 
 <br clear="right">
@@ -48,7 +48,7 @@
 
 <p align="center"><img src="docs/readme/grove.svg" alt="Grove cable between the C6L and the M5Stack Tab5" width="760"></p>
 
-On the C6L: **Settings → Interfaces → Mode → Grove**. The link runs at 115200 baud.
+On the C6L: **Settings → Connection → Mode → Grove**. The link runs at 115200 baud.
 
 > [!CAUTION]
 > Grove signals are **3.3 V only**. Do not plug USB-C while the C6L is powered by the Grove cable.
@@ -66,7 +66,7 @@ Menus, radio settings, Wi-Fi, backup, building from source: everything is in the
 **MeshCore pour le M5Stack Unit C6L** : une petite radio LoRa (ESP32-C6 + SX1262) qui devient une messagerie hors réseau pour ton téléphone ou ta Tab5.
 
 - 📡 **Un seul firmware, toutes les liaisons** : BLE, USB, Wi-Fi ou Grove, au choix sur le petit écran.
-- 🖥️ **Des menus sur l'écran OLED** : messages, réponses rapides, état, réglages.
+- 🖥️ **Une interface OLED moderne** : carrousel d'icônes, animations fluides, messages, réponses rapides, réglages.
 - ⚡ **Installé depuis le navigateur** en une minute, rien à installer.
 
 <br clear="right">
@@ -97,7 +97,7 @@ Menus, radio settings, Wi-Fi, backup, building from source: everything is in the
 
 <p align="center"><img src="docs/readme/grove.svg" alt="Câble Grove entre le C6L et la M5Stack Tab5" width="760"></p>
 
-Sur le C6L : **Settings → Interfaces → Mode → Grove**. La liaison tourne à 115200 bauds.
+Sur le C6L : **Settings → Connection → Mode → Grove**. La liaison tourne à 115200 bauds.
 
 > [!CAUTION]
 > Les signaux Grove sont en **3,3 V uniquement**. Ne branche pas l'USB-C quand le C6L est alimenté par le câble Grove.

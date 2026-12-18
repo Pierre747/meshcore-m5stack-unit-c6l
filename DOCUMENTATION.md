@@ -216,11 +216,11 @@ Official hardware docs: [M5Stack Unit C6L](https://docs.m5stack.com/en/unit/Unit
 
 ## OLED UX
 
-The panel is a monochrome SPI SSD1306 (64×48) using the Adafruit **Tom Thumb** font.
+The panel is a monochrome SPI SSD1306 (64×48). The interface uses proportional fonts (Helvetica 8 regular and bold, Spleen digits, Tom Thumb for small labels), 16×16 icons and short animations: the selection pill glides between rows, the home screen is an icon carousel, and a banner drops from the top when a message arrives.
 
 ### First boot
 
-Gesture help → radio preset → Mode (default **USB**) → quiet local advert → reboot → Menu.
+Gesture help → radio preset → Mode (default **USB**) → quiet local advert → reboot → home carousel.
 
 The first-boot preset also sets a 2-byte path hash. Everything can be changed later in Settings.
 
@@ -230,32 +230,42 @@ The first-boot preset also sets a 2-byte path hash. Everything can be changed la
 |---------|--------|
 | Short press | next item |
 | Double-click | select / enter |
-| Long hold | go back (progress bar over ~1 s; releasing early cancels) |
+| Long hold | go back (the screen slides away over ~1 s; releasing early cancels) |
 | Triple-click | stealth (mutes buzzer and LED) |
 
 The screen blanks after ~30 s; a click while it is asleep only wakes it.
 
 ### Screens and menus
 
-Main menu: **Messages · Contacts · Nodes · Status · Settings**.
+Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status bar shows the link (BLE / USB / WiFi / Grove; the glyph blinks while BLE or Wi-Fi waits for the app) and an envelope with the number of unread conversations.
 
-- **Settings**: LoRa · Interfaces · Path hash · Local advert · Factory reset
-- **Interfaces**: Mode (BLE / USB / Wi-Fi / Grove) · BLE (Pair now: discoverable + PIN · Unpair all · BLE info) · Wi-Fi status · USB Debug
-- **Messages**: quick replies (e.g. *On my way*, *Please find me*), favourites
+- **Messages**: newest first, with the age of each conversation. A message opens in a bubble: a click scrolls it, a double-click opens the quick replies (e.g. *On my way*, *Please find me*; direct messages only).
+- **Contacts**: favourites (★), then **Others** (with *Erase list*). A contact shows Favorite on/off, key, route and GPS.
+- **Nearby**: companions heard recently, new ones first; double-click adds one to your contacts.
+- **Settings**:
+  - **Radio**: Preset · Repeat · Path hash
+  - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
+  - **Device**: Send advert · About (node ID, contacts, frequency, PIN or IP, free RAM) · Factory reset
+
+The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
 
 ### OLED captures
 
-1-bit framebuffer renders of the real font, nearest-neighbour scaled. Cyan is only for readability here; the hardware is white on black.
+Rendered by the firmware's own drawing code (host build of the theme with Adafruit GFX), 1-bit, nearest-neighbour scaled. Cyan is only for readability here; the hardware is white on black.
 
-| Menu | Messages | Status | Settings | First-boot Mode |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/status.png" alt="Status" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> |
+| Menu | Messages | Message | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> |
 
-Regenerate them with [`scripts/gen-ux-mockups.py`](scripts/gen-ux-mockups.py).
+| About | First-boot Mode | Bluetooth pairing |
+|:---:|:---:|:---:|
+| <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
+
+Regenerate them with [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
 ## Radio configuration
 
-The build default is the **US/Canada recommended** preset (910.525 MHz, SF7, BW 62.5 kHz, CR 5). Pick your region at first boot, or later in **Settings → LoRa → Radio preset**, or from the MeshCore app. Your mesh must use the same settings.
+The build default is the **US/Canada recommended** preset (910.525 MHz, SF7, BW 62.5 kHz, CR 5). Pick your region at first boot, or later in **Settings → Radio → Preset**, or from the MeshCore app. Your mesh must use the same settings.
 
 <details>
 <summary>Built-in presets (from <code>RadioPresets.h</code>)</summary>
@@ -284,7 +294,7 @@ Other build-time radio settings: TX power 22 dBm, current limit 140 mA, up to 50
 
 Mode **USB** carries the MeshCore companion link over the USB-C cable: no Bluetooth pairing, no Wi-Fi network, and the C6L is powered by the same cable. It is the **default Mode** at first boot.
 
-1. On the device: **Settings → Interfaces → Mode → USB** (the device reboots).
+1. On the device: **Settings → Connection → Mode → USB** (the device reboots).
 2. Plug the C6L into the computer, phone or tablet with a USB **data** cable (many cables are charge-only).
 3. Connect a MeshCore companion app over USB / serial and pick the C6L's port:
 
@@ -342,7 +352,7 @@ meshcli -s /dev/ttyACM0
 <!-- /os-tabs -->
 
 > [!TIP]
-> Want USB **and** another link? Keep the Mode on BLE, Wi-Fi or Grove and turn on **Settings → Interfaces → USB Debug**: the USB companion link then stays active alongside it.
+> Want USB **and** another link? Keep the Mode on BLE, Wi-Fi or Grove and turn on **Settings → Connection → USB debug**: the USB companion link then stays active alongside it.
 
 ## Wi-Fi configuration
 
@@ -355,8 +365,8 @@ Since MeshCore 1.19 the Wi-Fi credentials are stored in the node prefs, so **no 
    set wifi.pwd YourPassword
    ```
 
-2. On the device: **Settings → Interfaces → Mode → WiFi** (the device reboots; the Mode also sets `wifi.enabled`).
-3. Open **Settings → Interfaces → WiFi** to read `IP:port` (default TCP port **5000**).
+2. On the device: **Settings → Connection → Mode → WiFi** (the device reboots; the Mode also sets `wifi.enabled`).
+3. Open **Settings → Connection → WiFi** to read `IP:port` (default TCP port **5000**).
 4. Connect a MeshCore companion app over TCP to that address.
 5. Optional: **USB Debug** keeps USB/CDC active while the Mode is BLE or Wi-Fi.
 
@@ -407,7 +417,7 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 
 - Serial settings: **115200 baud, 8N1**, no flow control.
 - With an M5Stack Tab5, a standard Grove cable links C6L G5 ↔ Tab5 G53 and C6L G4 ↔ Tab5 G54, so the Tab5 opens a UART with RX = G53, TX = G54 (instead of the default I²C on that port).
-- Enable it with **Settings → Interfaces → Mode → Grove** (the device reboots). **USB Debug** still keeps USB/CDC active alongside it.
+- Enable it with **Settings → Connection → Mode → Grove** (the device reboots). **USB Debug** still keeps USB/CDC active alongside it.
 
 ## Backup & recovery
 
@@ -426,7 +436,7 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 
 **Recover a device that no longer boots:** enter download mode (hold **Reset**, left side, 3 s, LED turns red) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
 
-**Factory reset without reflashing:** **Settings → Factory reset** on the device.
+**Factory reset without reflashing:** **Settings → Device → Factory reset** on the device.
 
 ## Firmware architecture
 
@@ -438,9 +448,9 @@ overlay/
     platformio.ini     envs (companion BLE+USB+WiFi is the shipped one)
     M5StackUnitC6LBoard.h   PI4IO expander, button, LNA / RF switch, buzzer
     target.cpp/.h      radio + board objects
-    companion/         UITask + ui/ (ScreenNav, gestures, presets, message ring, LED)
+    companion/         UITask + ui/ (ScreenNav, theme, fonts, icons, gestures, presets, message ring, LED)
 patches/               small hooks applied to MeshCore with git apply
-scripts/               setup-and-build.sh, flash.sh, build_site_data.py, build_docs_page.py, gen-ux-mockups.py
+scripts/               setup-and-build.sh, flash.sh, build_site_data.py, build_docs_page.py, bdf2gfx.py, bdf_icons.py, ux-captures/
 docs/                  the web flasher site and this documentation (GitHub Pages)
 firmware/              current release images for flash.sh
 ```
