@@ -34,6 +34,7 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"/></symbol>
     <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
@@ -123,8 +124,8 @@
 
         <ol class="steps">
           <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span><span data-i18n="step.1">Plug in USB</span></li>
-          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span data-i18n="step.2">Hold Reset 3 s</span></li>
-          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><span data-i18n="step.3">Click!</span></li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><span data-i18n="step.2">Click!</span></li>
+          <li><span class="n"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span data-i18n="step.3">Pick the port</span></li>
         </ol>
 
         <div class="foot">
@@ -164,12 +165,11 @@
           <h3 data-i18n="more.steps">Step by step</h3>
           <ol class="qs">
             <li data-i18n="qs.1">Connect the C6L with a USB <strong>data</strong> cable.</li>
-            <li data-i18n="qs.2">Hold the <strong>Reset</strong> button on the left side of the C6L for <strong>3 seconds</strong>, until the LED turns from green to red, to put it in download (DFU) mode.</li>
-            <li data-i18n="qs.3">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
-            <li data-i18n="qs.4">Select the serial port in the browser prompt.</li>
-            <li data-i18n="qs.5">Wait until the flasher reports success. Do not unplug during flashing.</li>
+            <li data-i18n="qs.2">Choose <strong>Update firmware</strong> or <strong>Fresh install</strong>.</li>
+            <li data-i18n="qs.3">Select the serial port in the browser prompt.</li>
+            <li data-i18n="qs.4">Wait until the flasher reports success. Do not unplug during flashing.</li>
           </ol>
-          <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected? Repeat step 2 (hold <strong>Reset</strong> 3 s), then try again.</span></p>
+          <p class="hint"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.download">Not detected or the connection fails? Put the C6L in flash mode: hold <strong>Reset</strong> (left side) 3 s, until the LED turns from green to red, then try again.</span></p>
           <p class="hint hint-grove"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="qs.grove">Grove mode: unplug the Grove cable before flashing.</span></p>
 
           <h3 data-i18n="ts.title">Troubleshooting</h3>
@@ -178,14 +178,14 @@
             <dd data-i18n="ts.browser.a">Web Serial only works in Chrome, Edge, Opera or other Chromium browsers on a computer. Firefox, Safari and phones are not supported.</dd>
             <dt data-i18n="ts.port.q">No serial port in the list</dt>
             <dd data-i18n="ts.port.a">Try another cable (many are charge-only) and another USB port.</dd>
-            <dt data-i18n="ts.dl.q">Download mode</dt>
+            <dt data-i18n="ts.dl.q">Flash mode (rescue)</dt>
             <dd data-i18n="ts.dl.a">Hold the <strong>Reset</strong> button on the left side for 3 seconds, until the LED turns from green to red.</dd>
             <dt data-i18n="ts.connect.q">Connection fails</dt>
-            <dd data-i18n="ts.connect.a">Unplug and replug the device, enter download mode, reload the page and retry.</dd>
+            <dd data-i18n="ts.connect.a">Unplug and replug the device, put it in flash mode (Reset 3 s), reload the page and retry.</dd>
             <dt data-i18n="ts.flash.q">Flashing fails or verification error</dt>
             <dd data-i18n="ts.flash.a">Retry the same action.</dd>
             <dt data-i18n="ts.recover.q">Recovering a bricked device</dt>
-            <dd data-i18n="ts.recover.a">Enter download mode and run <strong>Fresh install / Recovery</strong>.</dd>
+            <dd data-i18n="ts.recover.a">Put it in flash mode (Reset 3 s) and run <strong>Fresh install / Recovery</strong>.</dd>
           </dl>
           <p class="muted"><span data-i18n="ts.more">Advanced procedures (command line, esptool, rebuilding):</span> <a data-link="docs" href="documentation/" data-i18n="ts.readme">Documentation</a></p>
         </div>
@@ -207,12 +207,12 @@
   <dialog id="prep" class="prep" aria-labelledby="prep-title">
     <form method="dialog">
       <div class="press-art" aria-hidden="true"><img src="assets/unit-c6l-hero.png" alt="" /><span class="led"></span><span class="finger"></span><span class="spot"></span></div>
-      <h2 id="prep-title" data-i18n="prep.title">Put your C6L in flash mode</h2>
+      <h2 id="prep-title" data-i18n="prep.title">Your C6L is not answering</h2>
+      <p class="prep-lead" data-i18n="prep.lead">Put it in flash mode, then try again.</p>
       <p data-i18n="prep.body">Hold the <strong>Reset</strong> button, on the left side, for 3 seconds: the LED turns from <span class="led-g">green</span> to <span class="led-r">red</span>.</p>
       <div class="ring" aria-hidden="true"><span>3&nbsp;s</span></div>
-      <button type="submit" value="go" class="prep-go" data-i18n="prep.go">Done, pick the port →</button>
+      <button type="submit" value="go" class="prep-go" data-i18n="prep.go">Done, try again →</button>
       <div class="prep-foot">
-        <label><input type="checkbox" id="prep-skip" /> <span data-i18n="prep.skip">Don't remind me again</span></label>
         <button type="submit" value="cancel" class="linkbtn" data-i18n="cf.cancel">Cancel</button>
       </div>
     </form>

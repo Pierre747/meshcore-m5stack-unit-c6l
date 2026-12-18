@@ -214,6 +214,7 @@ async function run(mode) {
   $("log").textContent = "";
   setProgress(undefined);
   addEventListener("beforeunload", guardUnload);
+  let retry = null;
   try {
     log(`${mode} ${release.tag} (${release.build_stamp})`);
     const result = await flash({
@@ -239,6 +240,9 @@ async function run(mode) {
     if (e instanceof FlashError) {
       if (e.cause) log(String(e.cause.message || e.cause));
       setStatus(e.key, e.vars, "error");
+      // Normally esptool puts the C6L in flash mode by itself over USB. When it
+      // can't talk to the chip, show the rescue: hold Reset 3 s, then retry.
+      if (e.key === "err.connect") retry = mode;
     } else {
       setStatus("err.generic", { error: String(e.message || e) }, "error");
     }
@@ -247,6 +251,7 @@ async function run(mode) {
     state.busy = false;
     updateButtons();
   }
+  if (retry && await rescueFlashMode()) run(retry);
 }
 
 /* ---------- success animation ---------- */
@@ -281,22 +286,15 @@ function celebrate(rebooted) {
   })();
 }
 
-/** "Hold Reset 3 s" reminder. Resolves true when the user is ready.
- *  The dialog's button click is a user gesture, so the port picker can open right after. */
-const PREP_KEY = "c6l-skip-dfu-tip";
-function prepareDevice() {
-  let skip = false;
-  try { skip = localStorage.getItem(PREP_KEY) === "1"; } catch (e) { /* private mode */ }
-  if (skip) return Promise.resolve(true);
+/** Rescue shown only when the C6L does not answer: hold Reset 3 s (LED green
+ *  to red) to force flash mode. Resolves true when the user wants to retry;
+ *  the dialog's button click is a user gesture, so the port picker can open. */
+function rescueFlashMode() {
   const dlg = $("prep");
   dlg.returnValue = "";
   dlg.showModal();
   return new Promise((resolve) => {
-    dlg.addEventListener("close", () => {
-      const ok = dlg.returnValue === "go";
-      if (ok && $("prep-skip").checked) { try { localStorage.setItem(PREP_KEY, "1"); } catch (e) { /* ignore */ } }
-      resolve(ok);
-    }, { once: true });
+    dlg.addEventListener("close", () => resolve(dlg.returnValue === "go"), { once: true });
   });
 }
 
@@ -357,11 +355,11 @@ function init() {
 
   $("btn-update").addEventListener("click", async () => {
     if (state.busy) return;
-    if (await prepareDevice()) run("update");
+    run("update");
   });
   $("btn-fresh").addEventListener("click", async () => {
     if (state.busy) return;
-    if (await confirmFresh() && await prepareDevice()) run("fresh");
+    if (await confirmFresh()) run("fresh");
     else setStatus("st.cancelled", {}, "idle");
   });
 

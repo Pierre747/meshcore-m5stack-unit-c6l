@@ -19,14 +19,15 @@ Out-of-tree **overlay** and **prebuilt hybrid companion firmware** for the Unit 
 **<https://pierre747.github.io/meshcore-m5stack-unit-c6l/>**
 
 1. Connect the C6L with a USB **data** cable (many cables are charge-only).
-2. Hold the **Reset** button on the left side of the C6L for **3 seconds**, until the LED turns from green to red, to put it in download (DFU) mode.
-3. The latest stable version is shown (switch on **Older versions** to go back to a previous one), then click **Update** or **Fresh install**.
-4. Select the serial port in the browser prompt.
-5. Wait for the success message. Do not unplug while it writes.
+2. The latest stable version is shown (switch on **Older versions** to go back to a previous one), then click **Update** or **Fresh install**.
+3. Select the serial port in the browser prompt.
+4. Wait for the success message. Do not unplug while it writes.
+
+No button to press: the flasher puts the C6L in flash mode by itself over USB, then restarts it at the end.
 
 Works in Chromium browsers on a computer (Chrome, Edge, Opera…), because it needs [Web Serial](https://developer.mozilla.org/docs/Web/API/Web_Serial_API). Firefox, Safari and phones are not supported. The ESP32-C6 uses its native USB port, so no driver is needed on Windows or macOS.
 
-If the port does not show up or the connection fails, repeat step 2 (hold **Reset** 3 s), then try again. On Linux your user may need to be in the `dialout` group.
+**Rescue (flash mode):** if the port does not show up or the C6L does not answer (for example after a crashed firmware), hold the **Reset** button on the left side for **3 seconds**, until the LED (the small slot right of the Grove port) turns from green to red, then try again. The flasher offers it by itself when the connection fails. In that mode the C6L stays in flash mode after writing: briefly press **Reset** to start it. On Linux your user may need to be in the `dialout` group.
 
 ### Update vs fresh install
 
@@ -440,7 +441,7 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 
 **Back up your identity:** this build enables private key export / import (`ENABLE_PRIVATE_KEY_EXPORT`, `ENABLE_PRIVATE_KEY_IMPORT`). Use the MeshCore app to export the private key and keep it somewhere safe. Contacts and channels can be re-shared or re-added from the app.
 
-**Recover a device that no longer boots:** enter download mode (hold **Reset**, left side, 3 s, LED turns red) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
+**Recover a device that no longer boots:** put it in flash mode (hold **Reset**, left side, 3 s, LED turns red) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
 
 **Factory reset without reflashing:** **Settings → Device → Reset all** on the device.
 
