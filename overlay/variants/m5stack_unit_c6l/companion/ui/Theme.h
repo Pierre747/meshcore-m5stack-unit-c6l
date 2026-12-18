@@ -295,14 +295,20 @@ inline void drawRowAt(Adafruit_GFX& g, int y, const Row& r, bool inverted) {
   }
   int right_w = 0;
   if (r.right && r.right[0]) {
-    right_w = textWidth(r.right, C6lFont::Tiny) + 3;
-    textRight(g, W - 3, y + 3, r.right, C6lFont::Tiny, col);
+    // the label keeps its full width when it can; the value gets what is left
+    int label_w = textWidth(r.text, C6lFont::Body);
+    int max_r = W - 3 - x - label_w - 4;
+    if (max_r < 16) max_r = 16;
+    char rt[20];
+    fit(rt, sizeof(rt), r.right, C6lFont::Tiny, max_r);
+    right_w = textWidth(rt, C6lFont::Tiny) + 4;
+    textRight(g, W - 3, y + 3, rt, C6lFont::Tiny, col);
   } else if (r.mark == RowMark::More) {
-    g.drawBitmap(W - 7, y + 3, GLYPH_CHEVRON, 3, 5, col);
-    right_w = 7;
+    g.drawBitmap(W - 6, y + 3, GLYPH_CHEVRON, 3, 5, col);
+    right_w = 5;
   }
   char t[24];
-  fit(t, sizeof(t), r.text, C6lFont::Body, W - x - right_w - 2);
+  fit(t, sizeof(t), r.text, C6lFont::Body, W - x - right_w - 1);
   text(g, x, y + 2, t, C6lFont::Body, col);
 }
 

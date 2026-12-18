@@ -137,7 +137,7 @@ static const int C6L_IFACE_N = 4;
 static const int C6L_LORA_N = 3;
 /** Device submenu: Send advert · About · Factory reset */
 static const int C6L_DEVICE_N = 3;
-/** About rows: node ID · contacts · radio · link (PIN/IP) · free RAM */
+/** About rows: node ID · contacts · MHz · link (PIN/IP) · free RAM */
 static const int C6L_ABOUT_N = 5;
 
 /** OLED labels for path_hash_mode 0/1/2 (1/2/3 byte hashes). */
@@ -1462,9 +1462,9 @@ public:
       snprintf(peers, sizeof(peers), "%d", mesh.getNumContacts());
       r[n++] = {"Contacts", peers, RowMark::None};
       char radio[16];
-      if (prefs) snprintf(radio, sizeof(radio), "%.3f SF%d", prefs->freq, (int)prefs->sf);
+      if (prefs) snprintf(radio, sizeof(radio), "%.3f", prefs->freq);
       else strcpy(radio, "?");
-      r[n++] = {"Radio", radio, RowMark::None};
+      r[n++] = {"MHz", radio, RowMark::None};
       char link_line[20];
       link_line[0] = 0;
 #if defined(ENABLE_WIFI_INTERFACE)
@@ -1477,7 +1477,7 @@ public:
       if (ui.serial_mode == 0) {
         uint32_t pin = mesh.getBLEPin();
         if (pin != 0) snprintf(link_line, sizeof(link_line), "%06lu", (unsigned long)pin);
-        r[n++] = {"BLE PIN", link_line[0] ? link_line : "-", RowMark::None};
+        r[n++] = {"PIN", link_line[0] ? link_line : "-", RowMark::None};
       } else {
         r[n++] = {"Link", c6lSerialModeLabel(ui.serial_mode), RowMark::None};
       }
