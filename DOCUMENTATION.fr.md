@@ -258,9 +258,25 @@ Les menus de l'appareil sont en anglais.
 
 Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Chacune se termine par une coche (ou une croix si aucun répéteur n'a répondu), puis l'écran précédent revient tout seul. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal, une seule fois par message (les renvois de l'appli ne la rejouent pas). Un clic ferme ces animations. Un **Discover** ou un **Advert** lancé depuis le C6L lui-même se termine de la même façon.
 
+En animation, avec le même code de dessin que le firmware :
+
+| Démarrage | Carrousel d'accueil | Pastille de sélection | Nouveau message |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/anim-boot.gif" alt="Boot" width="128" /> | <img src="docs/assets/ux/anim-menu.gif" alt="Menu" width="128" /> | <img src="docs/assets/ux/anim-list.gif" alt="List" width="128" /> | <img src="docs/assets/ux/anim-toast.gif" alt="Toast" width="128" /> |
+
+| Advert (Local) | Advert (Flood) | Discover | Discover sans réponse |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/anim-advert-local.gif" alt="Advert local" width="128" /> | <img src="docs/assets/ux/anim-advert-flood.gif" alt="Advert flood" width="128" /> | <img src="docs/assets/ux/anim-discover.gif" alt="Discover" width="128" /> | <img src="docs/assets/ux/anim-discover-none.gif" alt="Discover no reply" width="128" /> |
+
+| Message envoyé | Appairage Bluetooth |
+|:---:|:---:|
+| <img src="docs/assets/ux/anim-sent.gif" alt="Sent" width="128" /> | <img src="docs/assets/ux/anim-pairing.gif" alt="Pairing" width="128" /> |
+
 ### Économiseur d'écran et sons
 
 Après environ 30 s sans action, un économiseur d'écran prend le relais : **Constellation**, un petit réseau de nœuds qui dérivent, reliés en pointillés, avec un paquet qui saute de l'un à l'autre. Tout bouge, donc aucun pixel ne marque. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. Pour le couper : **Settings → Device → Saver** (l'écran s'éteint alors directement après 30 s).
+
+<img src="docs/assets/ux/anim-screensaver.gif" alt="Constellation" width="192" />
 
 **Settings → Sound** choisit ce que joue le buzzer : **On** (tout : démarrage, alertes de message, clics du bouton), **Messages** (seulement les alertes de message) ou **Off**.
 
@@ -276,15 +292,19 @@ Rendus par le code de dessin du firmware lui-même (thème compilé sur PC avec 
 |:---:|:---:|:---:|
 | <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
 
-| Nearby | Discover | Advert | Fin du Discover |
+| Nearby | Advert : Local / Flood | Advert | Fin de l'Advert |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
+| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/advert-pick.png" alt="Advert pick" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/advert-done.png" alt="Advert done" width="128" /> |
+
+| Discover | Fin du Discover |
+|:---:|:---:|
+| <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
 
 | Message envoyé | Économiseur |
 |:---:|:---:|
 | <img src="docs/assets/ux/sent.png" alt="Sent" width="128" /> | <img src="docs/assets/ux/screensaver.png" alt="Screensaver" width="128" /> |
 
-Pour les régénérer : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
+Pour régénérer les captures et les animations : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
 ## Configuration radio
 

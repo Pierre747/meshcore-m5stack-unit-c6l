@@ -20,7 +20,27 @@ import glob, os, sys
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
 ON, OFF, SCALE = (0x00, 0xE8, 0xE0), (0, 0, 0), 8
+def load(p, scale):
+    bits = open(p).read().split()[3:]
+    im = Image.new("RGB", (64, 48), OFF)
+    for i, b in enumerate(bits):
+        if b == "1":
+            im.putpixel((i % 64, i // 64), ON)
+    return im.resize((64 * scale, 48 * scale), Image.NEAREST)
+
+# Animations: anim-<name>-NNN.pbm frames, 40 ms apart -> anim-<name>.gif (4x)
+anims = {}
+for p in sorted(glob.glob(os.path.join(src, "anim-*.pbm"))):
+    anims.setdefault(os.path.basename(p).rsplit("-", 1)[0], []).append(p)
+for name, frames in anims.items():
+    ims = [load(p, 4).convert("P", palette=Image.ADAPTIVE, colors=2) for p in frames]
+    out = os.path.join(dst, name + ".gif")
+    ims[0].save(out, save_all=True, append_images=ims[1:], duration=40, loop=0, optimize=False)
+    print("wrote", out)
+
 for p in sorted(glob.glob(os.path.join(src, "*.pbm"))):
+    if os.path.basename(p).startswith("anim-"):
+        continue
     bits = open(p).read().split()[3:]
     im = Image.new("RGB", (64, 48), OFF)
     for i, b in enumerate(bits):
