@@ -107,6 +107,7 @@ enum class ModalKind : uint8_t {
   Factory,
   AdvertPick,  // Nearby → Advert: Local (zero hop) / Flood
   PickClock,   // Settings → Device → Clock: screensaver time zone
+  PickSound,   // Settings → Sound: On / Messages only / Off
 };
 
 struct CannedReply {
@@ -134,7 +135,9 @@ static inline bool c6lContactIsFavorite(const ContactInfo& c) {
 }
 
 /** Settings root: Radio · Connection · Device */
-static const int C6L_SETTINGS_N = 3;
+static const int C6L_SETTINGS_N = 4;
+static const char* const C6L_SOUND_ITEMS[3] = {"On", "Messages", "Off"};
+static const char* const C6L_SOUND_SHORT[3] = {"on", "msgs", "off"};
 /** Connection submenu: Mode · Bluetooth · WiFi · USB debug */
 static const int C6L_IFACE_N = 4;
 /** Radio submenu: Preset · Repeat · Path hash */
@@ -765,6 +768,19 @@ public:
       return true;
     }
 
+    if (modal == ModalKind::PickSound) {
+      if (!select) {
+        modal_cursor = (modal_cursor + 1) % 3;
+        return false;
+      }
+      ui.sound = (uint8_t)modal_cursor;
+      ui.save();
+      closeModal();
+      static const char* const msg[3] = {"sound on", "alerts only", "sound off"};
+      showFlash(msg[ui.sound], 900, now);
+      return true;
+    }
+
     if (modal == ModalKind::PickClock) {
       if (!select) {
         modal_cursor = (modal_cursor + 1) % C6lTheme::CLOCK_ZONE_N;
@@ -1057,6 +1073,11 @@ public:
         case 2:
           screen = C6lScreen::DeviceMenu;
           device_cursor = 0;
+          break;
+        case 3:
+          flash_active = false;
+          modal = ModalKind::PickSound;
+          modal_cursor = ui.sound < 3 ? ui.sound : 0;
           break;
       }
       return true;
@@ -1406,7 +1427,7 @@ public:
     Adafruit_GFX& g = G(d);
     switch (modal) {
       case ModalKind::Factory:
-        C6lTheme::messageBox(g, "Reset all?\n2 clicks = yes\nhold = no");
+        C6lTheme::messageBox(g, "Reset all?\n2x = yes\nhold = no");
         break;
       case ModalKind::PickMode:
         C6lTheme::pickBox(g, C6L_SERIAL_MODE_ITEMS, C6L_SERIAL_MODE_COUNT, modal_cursor, lit);
@@ -1430,6 +1451,9 @@ public:
         break;
       case ModalKind::AdvertPick:
         C6lTheme::pickBox(g, C6L_ADVERT_ITEMS, 2, modal_cursor, lit);
+        break;
+      case ModalKind::PickSound:
+        C6lTheme::pickBox(g, C6L_SOUND_ITEMS, 3, modal_cursor, lit);
         break;
       case ModalKind::PickClock:
         C6lTheme::pickBox(g, C6lTheme::CLOCK_ZONE_ITEMS, C6lTheme::CLOCK_ZONE_N, modal_cursor, lit);
@@ -1774,6 +1798,7 @@ public:
         {"Radio", nullptr, RowMark::More},
         {"Connection", nullptr, RowMark::More},
         {"Device", nullptr, RowMark::More},
+        {"Sound", C6L_SOUND_SHORT[ui.sound < 3 ? ui.sound : 0], RowMark::None},
       };
       list(g, r, C6L_SETTINGS_N, settings_cursor, lit, now);
       return;
@@ -1818,7 +1843,7 @@ public:
         {"About", nullptr, RowMark::More},
         {"Clock", C6lTheme::CLOCK_ZONE_ITEMS[ui.clock_zone < C6lTheme::CLOCK_ZONE_N ? ui.clock_zone : 0],
          RowMark::None},
-        {"Factory reset", nullptr, RowMark::None},
+        {"Reset all", nullptr, RowMark::None},
       };
       list(g, r, C6L_DEVICE_N, device_cursor, lit, now);
       return;

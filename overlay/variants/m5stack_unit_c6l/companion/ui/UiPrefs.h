@@ -32,6 +32,8 @@ struct UiPrefs {
   // Screensaver clock zone (C6lTheme::CLOCK_ZONE_ITEMS): 0=Off 1=UTC 2=London 3=Paris 4=Athens.
   // Appended field: an older, shorter file keeps this default.
   uint8_t clock_zone = 3;
+  // Buzzer: 0 = all sounds, 1 = message alerts only (no button clicks), 2 = off.
+  uint8_t sound = 0;
 
   static constexpr const char* PATH = "/c6l_ui.bin";
 
@@ -46,6 +48,7 @@ struct UiPrefs {
     *this = tmp;
     if (serial_mode > C6L_SERIAL_MODE_MAX) serial_mode = 0;
     if (clock_zone > 4) clock_zone = 3;
+    if (sound > 2) sound = 0;
     return true;
   }
 

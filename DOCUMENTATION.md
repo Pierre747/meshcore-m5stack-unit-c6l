@@ -250,7 +250,8 @@ When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
-  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Clock (screensaver time zone) · Factory reset
+  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Clock (screensaver time zone) · Reset all (factory reset)
+  - **Sound**: On (all sounds) · Messages (message alerts only, no button clicks) · Off. A triple click still mutes everything, LED included (silent mode).
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
 
@@ -441,7 +442,7 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 
 **Recover a device that no longer boots:** enter download mode (hold **Reset**, left side, 3 s, LED turns red) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
 
-**Factory reset without reflashing:** **Settings → Device → Factory reset** on the device.
+**Factory reset without reflashing:** **Settings → Device → Reset all** on the device.
 
 ## Firmware architecture
 

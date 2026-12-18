@@ -63,11 +63,11 @@ int main() {
   messageDetail(c, "Gilles", "Hi! Do you copy from the roof?", "2m");
   dump(c, "message");
 
-  Row settings[3] = {{"Radio", nullptr, RowMark::More}, {"Connection", nullptr, RowMark::More},
-                     {"Device", nullptr, RowMark::More}};
+  Row settings[4] = {{"Radio", nullptr, RowMark::More}, {"Connection", nullptr, RowMark::More},
+                     {"Device", nullptr, RowMark::More}, {"Sound", "on", RowMark::None}};
   c.fillScreen(0); resetAnim();
   statusBar(c, "Settings", 0, true, 0, now);
-  list(c, settings, 3, 0, true, now);
+  list(c, settings, 4, 0, true, now);
   dump(c, "settings");
 
   Row about[5] = {{"Node ID", "3fa1", RowMark::None}, {"Contacts", "12", RowMark::None},

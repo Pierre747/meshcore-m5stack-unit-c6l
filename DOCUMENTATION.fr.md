@@ -250,7 +250,8 @@ Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un 
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
-  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Clock (fuseau de l'économiseur) · Factory reset
+  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Clock (fuseau de l'économiseur) · Reset all (remise à zéro)
+  - **Sound** : On (tous les sons) · Messages (seulement les alertes de message, pas les clics) · Off. Le triple clic coupe toujours tout, LED comprise (mode silencieux).
 
 L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.
 
@@ -435,7 +436,7 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 
 **Récupérer un appareil qui ne démarre plus :** passe en mode téléchargement (appui de 3 s sur **Reset**, côté gauche, la LED passe au rouge) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
 
-**Réinitialiser sans reflasher :** **Settings → Device → Factory reset** sur l'appareil.
+**Réinitialiser sans reflasher :** **Settings → Device → Reset all** sur l'appareil.
 
 ## Architecture du firmware
 

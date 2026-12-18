@@ -157,18 +157,18 @@ void UITask::playBoot() {
 
 void UITask::playStartup() {
 #ifdef PIN_BUZZER
-  if (!_led.stealth()) _buzzer.startup();
+  if (!_led.stealth() && _ui_prefs.sound != 2) _buzzer.startup();
 #endif
 }
 
 void UITask::playMsgNotify() {
 #ifdef PIN_BUZZER
-  if (!_led.stealth()) _buzzer.play("MsgRcv3:d=4,o=6,b=200:32e,32g,32b,16c7");
+  if (!_led.stealth() && _ui_prefs.sound != 2) _buzzer.play("MsgRcv3:d=4,o=6,b=200:32e,32g,32b,16c7");
 #endif
 }
 
 void UITask::navBeep() {
-  if (_led.stealth()) return;
+  if (_led.stealth() || _ui_prefs.sound != 0) return;   // Settings → Sound: clicks only when "On"
 #ifdef PIN_BUZZER
   if (_c6l_board) _c6l_board->playTone(2000, 15);
 #endif

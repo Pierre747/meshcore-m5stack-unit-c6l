@@ -584,7 +584,7 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
     if (kind == 0) snprintf(b, sizeof(b), "%s sent", flood ? "flood" : "local");
     else if (replies <= 0) strcpy(b, "no reply");
     else snprintf(b, sizeof(b), replies == 1 ? "%d reply" : "%d replies", replies);
-    textCentered(g, cx, 41, b, C6lFont::Tiny);
+    textCentered(g, cx, 39, b, C6lFont::Body);
     return;
   }
   if (kind == 0) {
@@ -593,12 +593,10 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
       g.drawCircle(cx, cy, r, 1);
     }
     g.fillRect(0, 0, W, 12, 0);
-    g.fillRect(0, 39, W, H - 39, 0);
+    g.fillRect(0, 38, W, H - 38, 0);
     g.fillCircle(cx, cy, 3, 1);
     textCentered(g, cx, 1, "Advert", C6lFont::Bold);
-    textCentered(g, cx, 41, flood ? "flood" : "local", C6lFont::Tiny);
-    // progress line at the bottom
-    g.drawFastHLine(0, H - 1, (int)(el * (uint32_t)W / active), 1);
+    textCentered(g, cx, 39, flood ? "flood" : "local", C6lFont::Body);
   } else {
     const int R = 13;
     g.drawCircle(cx, cy, R, 1);
@@ -624,9 +622,8 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
     char b[16];
     if (replies <= 0) strcpy(b, "listening");
     else snprintf(b, sizeof(b), replies == 1 ? "%d reply" : "%d replies", replies);
-    g.fillRect(0, 40, W, H - 40, 0);
-    textCentered(g, cx, 41, b, C6lFont::Tiny);
-    g.drawFastHLine(0, H - 1, (int)(el * (uint32_t)W / active), 1);
+    g.fillRect(0, 39, W, H - 39, 0);
+    textCentered(g, cx, 39, b, C6lFont::Body);
   }
 }
 
