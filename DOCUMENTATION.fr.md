@@ -254,11 +254,19 @@ L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé 
 
 Les menus de l'appareil sont en anglais.
 
+| Messages | Message | Settings | About |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> | <img src="docs/assets/ux/about.png" alt="About" width="128" /> |
+
+| Mode au premier démarrage | Nearby | Advert : Local / Flood | Discover |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/advert-pick.png" alt="Advert pick" width="128" /> | <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> |
+
+Tous les écrans et animations de cette page sont dessinés par le code du firmware lui-même (thème compilé sur PC avec Adafruit GFX), en 1 bit, agrandis sans lissage. Le cyan sert seulement à la lisibilité ici ; sur l'appareil, c'est blanc sur noir. Pour les régénérer : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
+
 ### Animations
 
 Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un advert ou un discover, le C6L se réveille et joue une petite animation : des ondes qui s'éloignent pour un advert, un radar avec un point par réponse pour un discover. Chacune se termine par une coche (ou une croix si aucun répéteur n'a répondu), puis l'écran précédent revient tout seul. Quand l'application envoie un message, une enveloppe s'envole et l'écran affiche **Sent** avec le contact ou le canal, une seule fois par message (les renvois de l'appli ne la rejouent pas). Un clic ferme ces animations. Un **Discover** ou un **Advert** lancé depuis le C6L lui-même se termine de la même façon.
-
-En animation, avec le même code de dessin que le firmware :
 
 | Démarrage | Carrousel d'accueil | Pastille de sélection | Nouveau message |
 |:---:|:---:|:---:|:---:|
@@ -279,32 +287,6 @@ Après environ 30 s sans action, un économiseur d'écran prend le relais : **Co
 <img src="docs/assets/ux/anim-screensaver.gif" alt="Constellation" width="192" />
 
 **Settings → Sound** choisit ce que joue le buzzer : **On** (tout : démarrage, alertes de message, clics du bouton), **Messages** (seulement les alertes de message) ou **Off**.
-
-### Captures de l'écran OLED
-
-Rendus par le code de dessin du firmware lui-même (thème compilé sur PC avec Adafruit GFX), en 1 bit, agrandis sans lissage. Le cyan sert seulement à la lisibilité ici ; sur l'appareil, c'est blanc sur noir.
-
-| Menu | Messages | Message | Settings |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> |
-
-| About | Mode au premier démarrage | Appairage Bluetooth |
-|:---:|:---:|:---:|
-| <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
-
-| Nearby | Advert : Local / Flood | Advert | Fin de l'Advert |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/advert-pick.png" alt="Advert pick" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/advert-done.png" alt="Advert done" width="128" /> |
-
-| Discover | Fin du Discover |
-|:---:|:---:|
-| <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
-
-| Message envoyé | Économiseur |
-|:---:|:---:|
-| <img src="docs/assets/ux/sent.png" alt="Sent" width="128" /> | <img src="docs/assets/ux/screensaver.png" alt="Screensaver" width="128" /> |
-
-Pour régénérer les captures et les animations : [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
 ## Configuration radio
 

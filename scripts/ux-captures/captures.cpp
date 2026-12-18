@@ -58,11 +58,6 @@ int main() {
 
   CarouselItem items[4] = {{ICON16_ENVELOPE_CLOSED, "Messages", 2}, {ICON16_PEOPLE, "Contacts", 0},
                            {ICON16_TARGET, "Nearby", 0}, {ICON16_COG, "Settings", 0}};
-  c.fillScreen(0); resetAnim();
-  statusBar(c, nullptr, 0, true, 2, now);
-  carousel(c, items, 4, 0, true, now);
-  dump(c, "menu");
-
   Row msgs[4] = {{"Gilles", "2m", RowMark::Unread}, {"Public", "9m", RowMark::Unread},
                  {"Marie", "1h", RowMark::None}, {"Alpha-Rpt", "3h", RowMark::None}};
   c.fillScreen(0); resetAnim();
@@ -96,10 +91,6 @@ int main() {
   list(c, modes, 4, 1, true, now);
   dump(c, "mode");
 
-  c.fillScreen(0);
-  pinScreen(c, 482913, 0, 300);
-  dump(c, "pairing");
-
   Row nearby[3] = {{"Discover", nullptr, RowMark::More}, {"Advert", nullptr, RowMark::None},
                    {"Heard", "4", RowMark::None}};
   c.fillScreen(0); resetAnim();
@@ -122,26 +113,6 @@ int main() {
     pickBox(c, pick, 2, 1, true);
   }
   dump(c, "advert-pick");
-
-  c.fillScreen(0);
-  radioAnim(c, 0, true, 800, 0);
-  dump(c, "advert");
-
-  c.fillScreen(0);
-  radioAnim(c, 0, true, ADVERT_ACTIVE_MS + 900, 0);
-  dump(c, "advert-done");
-
-  c.fillScreen(0);
-  radioAnim(c, 1, false, DISCOVER_ACTIVE_MS + 900, 2);
-  dump(c, "discover-done");
-
-  c.fillScreen(0);
-  sentAnim(c, "Gilles", false, 1900);
-  dump(c, "sent");
-
-  c.fillScreen(0);
-  saverConstellation(c, 4000);
-  dump(c, "screensaver");
 
   // ---------------------------------------------------------------- animations
   begin("boot");
