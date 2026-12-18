@@ -252,11 +252,19 @@ Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
 
+| Messages | Message | Settings | About |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> | <img src="docs/assets/ux/about.png" alt="About" width="128" /> |
+
+| First-boot Mode | Nearby | Advert: Local / Flood | Discover |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/advert-pick.png" alt="Advert pick" width="128" /> | <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> |
+
+All screens and animations on this page are drawn by the firmware's own code (host build of the theme with Adafruit GFX), 1-bit, scaled without smoothing. Cyan is only for readability here; the hardware is white on black. Regenerate them with [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
+
 ### Animations
 
 When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or a node discover, the C6L wakes up and plays a short animation: rings spreading out for an advert, a radar sweep with one blip per reply for a discover. Each ends with a tick (or a cross when no repeater replied) and the previous screen comes back by itself. When the app sends a message, an envelope takes off and the screen shows **Sent** with the contact or channel, once per message (app retries do not replay it). A click closes these animations. A **Discover** or **Advert** started from the C6L itself ends the same way.
-
-Animated, from the same firmware drawing code:
 
 | Boot | Home carousel | Selection pill | New message |
 |:---:|:---:|:---:|:---:|
@@ -277,32 +285,6 @@ After ~30 s idle a screensaver takes over: **Constellation**, a small mesh of dr
 <img src="docs/assets/ux/anim-screensaver.gif" alt="Constellation" width="192" />
 
 **Settings → Sound** chooses what the buzzer plays: **On** (everything: startup, message alerts, button clicks), **Messages** (message alerts only) or **Off**.
-
-### OLED captures
-
-Rendered by the firmware's own drawing code (host build of the theme with Adafruit GFX), 1-bit, nearest-neighbour scaled. Cyan is only for readability here; the hardware is white on black.
-
-| Menu | Messages | Message | Settings |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/menu.png" alt="Menu" width="128" /> | <img src="docs/assets/ux/messages.png" alt="Messages" width="128" /> | <img src="docs/assets/ux/message.png" alt="Message" width="128" /> | <img src="docs/assets/ux/settings.png" alt="Settings" width="128" /> |
-
-| About | First-boot Mode | Bluetooth pairing |
-|:---:|:---:|:---:|
-| <img src="docs/assets/ux/about.png" alt="About" width="128" /> | <img src="docs/assets/ux/mode.png" alt="Mode" width="128" /> | <img src="docs/assets/ux/pairing.png" alt="Pairing" width="128" /> |
-
-| Nearby | Advert: Local / Flood | Advert | Advert done |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/ux/nearby.png" alt="Nearby" width="128" /> | <img src="docs/assets/ux/advert-pick.png" alt="Advert pick" width="128" /> | <img src="docs/assets/ux/advert.png" alt="Advert" width="128" /> | <img src="docs/assets/ux/advert-done.png" alt="Advert done" width="128" /> |
-
-| Discover | Discover done |
-|:---:|:---:|
-| <img src="docs/assets/ux/discover.png" alt="Discover" width="128" /> | <img src="docs/assets/ux/discover-done.png" alt="Discover done" width="128" /> |
-
-| Message sent | Screensaver |
-|:---:|:---:|
-| <img src="docs/assets/ux/sent.png" alt="Sent" width="128" /> | <img src="docs/assets/ux/screensaver.png" alt="Screensaver" width="128" /> |
-
-Regenerate the captures and animations with [`scripts/ux-captures/render.sh`](scripts/ux-captures/render.sh).
 
 ## Radio configuration
 
