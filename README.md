@@ -31,10 +31,14 @@
 | | |
 |:---:|---|
 | **1** | Plug the C6L into your computer with a USB **data** cable. |
-| **2** | Hold the **Reset** button (left side) for **3 seconds** (the LED turns from green to red). |
-| **3** | In the [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome or Edge), click **Update firmware** and pick the port. Done! |
+| **2** | Open the [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome or Edge) and click **Update firmware**. |
+| **3** | Pick the port. Done! |
 
+<details>
+<summary>🆘 C6L not detected?</summary>
+<p>Hold the <b>Reset</b> button (left side) for <b>3 seconds</b>, until the LED turns from green to red, then try again. At the end, briefly press <b>Reset</b> to start it.</p>
 <p align="center"><img src="docs/readme/dfu.svg" alt="Hold the left Reset button for 3 seconds" width="520"></p>
+</details>
 
 <details>
 <summary>🖼️ What the Web Flasher looks like</summary>
@@ -80,10 +84,14 @@ Menus, radio settings, Wi-Fi, backup, building from source: everything is in the
 | | |
 |:---:|---|
 | **1** | Branche le C6L à l'ordinateur avec un câble USB **de données**. |
-| **2** | Reste appuyé **3 secondes** sur le bouton **Reset** (côté gauche) : la LED passe du vert au rouge. |
-| **3** | Dans le [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome ou Edge), clique sur **Mettre à jour** et choisis le port. C'est fini ! |
+| **2** | Ouvre le [Web Flasher](https://pierre747.github.io/meshcore-m5stack-unit-c6l/) (Chrome ou Edge) et clique sur **Mettre à jour**. |
+| **3** | Choisis le port. C'est fini ! |
 
+<details>
+<summary>🆘 C6L non détecté ?</summary>
+<p>Reste appuyé <b>3 secondes</b> sur le bouton <b>Reset</b> (côté gauche), jusqu'à ce que la LED passe du vert au rouge, puis réessaie. À la fin, appuie brièvement sur <b>Reset</b> pour la démarrer.</p>
 <p align="center"><img src="docs/readme/dfu.svg" alt="Rester appuyé 3 secondes sur le bouton Reset à gauche" width="520"></p>
+</details>
 
 <details>
 <summary>🖼️ À quoi ressemble le Web Flasher</summary>
