@@ -7,7 +7,7 @@
 //   * after a flash that passed the MD5 read-back check: GET /hit/... adds 1.
 // Failed or cancelled flashes are not counted. Nothing about the device or
 // the user is sent. If the service is unreachable the counter stays hidden.
-import { getLang, t } from "./i18n.js";
+import { getLang, locale, t } from "./i18n.js";
 
 const API = "https://abacus.jasoncameron.dev";
 const NAMESPACE = "pierre747-meshcore-c6l";
@@ -16,10 +16,10 @@ const KEY = "flashes";
 const $ = (id) => document.getElementById(id);
 let value = null;
 
-const fmt = (n) => new Intl.NumberFormat(getLang() === "fr" ? "fr-FR" : "en-GB").format(n);
+const fmt = (n) => new Intl.NumberFormat(locale()).format(n);
 
 function labelKey(n) {
-  // French: 0 and 1 are singular ("0 flash réussi"); English: only 1.
+  // French: 0 and 1 are singular ("0 flash réussi"); English and Spanish: only 1.
   const singular = getLang() === "fr" ? n < 2 : n === 1;
   return singular ? "count.one" : "count.other";
 }

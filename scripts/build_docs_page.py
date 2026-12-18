@@ -208,6 +208,8 @@ TEMPLATE = """<!DOCTYPE html>
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       d.dataset.theme = t;
       // Same language as the flasher (saved choice, else the browser language).
+      // No Spanish docs: a visitor who picked ES on the flasher reads them in English.
+      if (l === "es") l = "en";
       if (l !== "en" && l !== "fr") l = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
       if (l !== "{lang}") location.replace(l === "fr" ? "{fr_href}" : "{en_href}");
       // Operating system of the console commands: saved choice, else this computer's.

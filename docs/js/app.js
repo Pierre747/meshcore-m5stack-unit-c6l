@@ -1,5 +1,5 @@
 // Page wiring: release list, firmware selector, install actions, language.
-import { setLang, getLang, t, tText } from "./i18n.js";
+import { setLang, locale, t, tText } from "./i18n.js";
 import { initTheme } from "./theme.js";
 import { flash, isSupported, FlashError } from "./flasher.js";
 import { initCounter, countFlash, relabelCounter } from "./counter.js";
@@ -34,7 +34,7 @@ function setLinks(repo) {
 
 const fmtDate = (iso) => {
   if (!iso) return "—";
-  return new Intl.DateTimeFormat(getLang() === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale(), { dateStyle: "long" }).format(new Date(iso));
 };
 const fmtSize = (n) => `${(n / 1048576).toFixed(2)} MB`;
 const fmtOffset = (n) => `0x${n.toString(16)}`;

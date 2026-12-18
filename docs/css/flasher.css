@@ -307,6 +307,7 @@ body[data-done="flashed"] .done-badge circle, body[data-done="flashed"] .done-ba
   .pill .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .logo { font-size: 16px; }
   .pill-release { display: none !important; }
+  .rib .seg-btn { padding: 5px 8px; }
   .v { padding: 10px 14px; font-size: 16px; min-height: 46px; }
   .versions { gap: 8px; }
   .stage { height: 270px; }
@@ -315,4 +316,11 @@ body[data-done="flashed"] .done-badge circle, body[data-done="flashed"] .done-ba
   .steps { gap: 8px; }
   .steps li { flex-direction: column; text-align: center; gap: 8px; padding: 12px 6px; font-size: 13px; }
   .stat .tip { width: min(300px, 80vw); }
+}
+@media (max-width: 400px) {
+  .rib { padding: 10px; gap: 4px; }
+  .rib-links { gap: 4px; }
+  .pill { padding: 8px; }
+  .logo { font-size: 15px; gap: 6px; }
+  .rib .seg-btn { padding: 5px 6px; }
 }

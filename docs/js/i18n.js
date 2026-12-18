@@ -1,4 +1,4 @@
-// UI strings (EN / FR). Values may contain trusted inline HTML (<strong>, <code>).
+// UI strings (EN / FR / ES). Values may contain trusted inline HTML (<strong>, <code>).
 // Placeholders: {name} are replaced by t(key, {name: value}) — values are escaped.
 
 export const STRINGS = {
@@ -240,6 +240,125 @@ export const STRINGS = {
     "foot.issue": "Signaler un problème",
     "foot.license": "Licence MIT",
     "foot.credits": "Portage de la carte et interface OLED réalisés à l'origine par Gilles Bolland. MeshCore © contributeurs MeshCore (MIT). Projet communautaire, non affilié à MeshCore ni à M5Stack."
+  },
+  es: {
+    "skip": "Ir al instalador",
+    "nav.docs": "Documentación",
+    "nav.release": "Release",
+    "hero.tag": "El firmware MeshCore para el M5Stack Unit C6L",
+    "hero.title": "Flashea tu",
+    "hero.sub": "en un clic, desde tu navegador",
+    "fw.choose": "Tu versión",
+    "fw.old": "Versiones anteriores",
+    "fw.new": "última",
+    "step.1": "Conecta por USB",
+    "step.2": "¡Haz clic!",
+    "step.3": "Elige el puerto",
+    "more.info": "Detalles de la versión",
+    "more.help": "¿Necesitas ayuda?",
+    "more.steps": "Paso a paso",
+    "theme.toggle": "Cambiar entre tema claro y oscuro",
+    "intro.lead": "Instala o actualiza el firmware compañero MeshCore (BLE + USB + Wi-Fi + Grove) en el M5Stack Unit C6L, directamente desde tu navegador.",
+    "intro.unofficial": "Build comunitario · no oficial de MeshCore",
+    "count.one": "flasheo exitoso",
+    "count.other": "flasheos exitosos",
+    "count.note": "con este sitio",
+    "count.help": "Número de actualizaciones e instalaciones completas terminadas y verificadas con este flasheador, sumando a todos los usuarios. Los intentos fallidos o cancelados no cuentan. Anónimo: sin cookies, no se envía nada sobre ti ni sobre tu dispositivo.",
+
+    "fw.title": "Firmware",
+    "fw.channel": "Canal de publicación",
+    "fw.stable": "Estable",
+    "fw.beta": "Beta",
+    "fw.loading": "Cargando versiones…",
+    "fw.loadError": "No se pudo cargar la lista de firmwares ({error}). Recarga la página o descárgalo desde GitHub Releases.",
+    "fw.version": "Versión",
+    "fw.latest": "última",
+    "fw.published": "Publicada el",
+    "fw.upstream": "MeshCore original",
+    "fw.build": "Build",
+    "fw.downloads": "Archivos y sumas de verificación",
+    "fw.changelog": "Notas de la versión",
+    "fw.noChangelog": "Sin notas de la versión.",
+    "fw.appFile": "Imagen de actualización · escrita en {offset}",
+    "fw.mergedFile": "Imagen completa · escrita en {offset}",
+
+    "install.title": "Instalación",
+    "install.unsupported": "Este navegador no puede acceder a los puertos serie USB. Usa Chrome o Edge en un ordenador (Windows, macOS, Linux, ChromeOS).",
+    "install.log": "Registro técnico",
+    "update.title": "Actualizar",
+    "update.sub": "conserva tus contactos y ajustes",
+    "fresh.title": "Instalación completa",
+    "fresh.sub": "borra todo · recuperación",
+
+    "qs.1": "Conecta el C6L con un cable USB <strong>de datos</strong>.",
+    "qs.2": "Elige <strong>Actualizar</strong> o <strong>Instalación completa</strong>.",
+    "qs.3": "Selecciona el puerto serie en la ventana del navegador.",
+    "qs.4": "Espera el mensaje de éxito. No lo desconectes mientras se escribe.",
+    "qs.download": "¿No se detecta o falla la conexión? Pon el C6L en modo flash: mantén pulsado <strong>Reset</strong> (lado izquierdo) 3 s, hasta que el LED pase de verde a rojo, y vuelve a intentarlo.",
+    "qs.grove": "<strong>Modo Grove (v1.19.1+):</strong> el C6L puede ser la radio MeshCore de un equipo anfitrión, como un M5Stack Tab5, a través de su puerto Grove (Settings → Connection → Mode → Grove). <strong>⚠ Seguridad eléctrica:</strong> las señales UART son de 3,3&nbsp;V y no toleran 5&nbsp;V. No conectes el USB-C mientras el C6L se alimenta por Grove: desconecta el cable Grove antes de flashear.",
+
+    "st.download": "Descargando {file}…",
+    "st.verifyFile": "Comprobando la integridad del archivo (SHA-256)…",
+    "st.selectPort": "Selecciona el puerto serie del C6L…",
+    "st.connecting": "Conectando con el dispositivo…",
+    "st.chip": "Conectado: {chip}, memoria {flash}",
+    "st.partitions": "Comprobando la tabla de particiones del dispositivo…",
+    "st.erasing": "Borrando toda la memoria (unos 20 s)…",
+    "st.writing": "Escribiendo el firmware… {pct} %",
+    "st.verifyFlash": "Verificando lo que se ha escrito…",
+    "st.reset": "Reiniciando el dispositivo…",
+    "st.doneUpdate": "¡Listo! {version} está instalada, tus datos se han conservado y tu C6L se está reiniciando.",
+    "st.doneUpdateNoReboot": "{version} está instalada y tus datos se han conservado. Último paso: pulsa brevemente <strong>Reset</strong> (lado izquierdo), el LED vuelve a verde y tu C6L arranca.",
+    "st.doneUpdateMaybe": "¡Listo! {version} está instalada y tus datos se han conservado. Si el LED sigue en rojo, pulsa brevemente <strong>Reset</strong> (lado izquierdo) para arrancar tu C6L.",
+    "st.doneFresh": "¡Listo! {version} está instalada y tu C6L se reinicia en la configuración inicial.",
+    "st.doneFreshNoReboot": "{version} está instalada. Último paso: pulsa brevemente <strong>Reset</strong> (lado izquierdo), el LED vuelve a verde y tu C6L arranca en la configuración inicial.",
+    "st.doneFreshMaybe": "¡Listo! {version} está instalada. Si el LED sigue en rojo, pulsa brevemente <strong>Reset</strong> (lado izquierdo) para arrancar tu C6L.",
+    "st.cancelled": "Cancelado. No se ha escrito nada.",
+
+    "err.noPort": "No has seleccionado ningún puerto. No se ha escrito nada.",
+    "err.portBusy": "No se pudo abrir el puerto serie. Cierra las otras aplicaciones que lo usan (app MeshCore, monitor serie) y vuelve a intentarlo.",
+    "err.connect": "No se pudo comunicar con el dispositivo. Mantén pulsado Reset (lado izquierdo) 3 s, hasta que el LED se ponga rojo, para pasarlo a modo flash, y vuelve a intentarlo.",
+    "err.sha": "El archivo descargado está dañado (SHA-256 no coincide). No se ha escrito nada. Recarga y vuelve a intentarlo.",
+    "err.badImage": "El archivo descargado no es una imagen de firmware ESP32-C6 válida. No se ha escrito nada.",
+    "err.chip": "Este dispositivo es un {chip}, no un ESP32-C6. No se ha escrito nada.",
+    "err.flashSize": "Se necesitan al menos 4 MB de memoria y el dispositivo indica {flash}. No se ha escrito nada.",
+    "err.partitions": "La tabla de particiones del dispositivo no coincide con este firmware: una actualización podría dejarlo inservible. No se ha escrito nada. Usa mejor Instalación completa / Recuperación (borra los datos).",
+    "err.tooBig": "Este firmware no cabe en la partición de la aplicación. No se ha escrito nada.",
+    "err.verify": "La verificación ha fallado: el contenido de la memoria no coincide con el firmware. Vuelve a intentarlo; si el dispositivo ya no arranca, usa Instalación completa / Recuperación.",
+    "err.generic": "El flasheo ha fallado: {error}",
+    "err.leave": "Flasheo en curso. Salir ahora podría dejar el dispositivo inservible.",
+
+    "prep.title": "Tu C6L no responde",
+    "prep.lead": "Ponlo en modo flash y vuelve a intentarlo.",
+    "prep.body": "Mantén pulsado el botón <strong>Reset</strong>, en el lado izquierdo, durante 3 segundos: el LED pasa de <span class=\"led-g\">verde</span> a <span class=\"led-r\">rojo</span>.",
+    "prep.go": "Hecho, reintentar →",
+
+    "cf.title": "¿Borrar todo el dispositivo?",
+    "cf.body": "La instalación completa borra toda la memoria: perderás tu clave privada (identidad del nodo), contactos, canales, mensajes y ajustes de Wi-Fi y radio. Si quieres conservar tu identidad, haz antes una copia de tu clave privada desde la app MeshCore.",
+    "cf.ack": "Entiendo que se borrarán todos los datos del dispositivo.",
+    "cf.cancel": "Cancelar",
+    "cf.ok": "Borrar e instalar",
+
+    "ts.title": "Solución de problemas",
+    "ts.browser.q": "Navegador no compatible",
+    "ts.browser.a": "Web Serial solo funciona en Chrome, Edge, Opera u otros navegadores Chromium en un ordenador. Firefox, Safari y los móviles no son compatibles.",
+    "ts.port.q": "No aparece ningún puerto serie",
+    "ts.port.a": "Prueba otro cable (muchos solo sirven para cargar) y otro puerto USB. Cierra las aplicaciones que usan el puerto (app MeshCore por USB, monitores serie, Arduino IDE). En Linux, puede que tu usuario tenga que estar en el grupo <code>dialout</code>.",
+    "ts.dl.q": "Modo flash (rescate)",
+    "ts.dl.a": "Mantén pulsado el botón <strong>Reset</strong> del lado izquierdo durante 3 segundos, hasta que el LED pase de verde a rojo; luego vuelve a hacer clic en la acción y elige el puerto. Solo hace falta si el C6L no se detecta o no responde.",
+    "ts.connect.q": "Falla la conexión",
+    "ts.connect.a": "Desconecta y vuelve a conectar el dispositivo, ponlo en modo flash (Reset 3 s), recarga la página y vuelve a intentarlo. Solo una pestaña del navegador puede usar el puerto a la vez.",
+    "ts.flash.q": "Falla el flasheo o la verificación",
+    "ts.flash.a": "Repite la misma acción; reintentar una actualización no hace perder nada. Si el dispositivo ya no arranca, usa <strong>Instalación completa / Recuperación</strong>.",
+    "ts.recover.q": "Recuperar un dispositivo bloqueado",
+    "ts.recover.a": "Ponlo en modo flash (Reset 3 s) y lanza <strong>Instalación completa / Recuperación</strong>. Reescribe el bootloader, la tabla de particiones y la aplicación. Después restaura tu identidad desde una copia (app MeshCore → exportar / importar clave privada).",
+    "ts.more": "Procedimientos avanzados (línea de comandos, esptool, compilación), en inglés:",
+    "ts.readme": "Documentación",
+
+    "foot.releases": "Releases",
+    "foot.issue": "Informar de un problema",
+    "foot.license": "Licencia MIT",
+    "foot.credits": "Port de la placa e interfaz OLED creados originalmente por Gilles Bolland. MeshCore © colaboradores de MeshCore (MIT). Proyecto comunitario, sin relación con MeshCore ni con M5Stack."
   }
 };
 
@@ -248,6 +367,9 @@ let current = "en";
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function getLang() { return current; }
+
+/** Locale for number and date formatting. */
+export const locale = () => ({ fr: "fr-FR", es: "es-ES" }[current] || "en-GB");
 
 export function t(key, vars = {}) {
   const raw = (STRINGS[current] && STRINGS[current][key]) ?? STRINGS.en[key] ?? key;
