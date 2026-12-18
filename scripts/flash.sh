@@ -93,7 +93,7 @@ pick_port() {
   fi
   echo "" >&2
   echo "No serial port auto-detected. Set PORT=/dev/... and re-run." >&2
-  echo "Download mode: hold the Unit C6L Reset button (left side) for 2 s, then connect USB." >&2
+  echo "Rescue: hold the Unit C6L Reset button (left side) for 3 s, until the LED turns red." >&2
   exit 1
 }
 
@@ -118,8 +118,9 @@ latest_bin() {
 
 print_download_hint() {
   echo ""
-  echo "Unit C6L download mode: hold the Reset button (left side) for 2 seconds until the"
-  echo "device enters download mode, then release. Use a USB data cable."
+  echo "Use a USB data cable: esptool puts the Unit C6L in flash mode by itself."
+  echo "If it does not answer, hold the Reset button (left side) for 3 seconds, until"
+  echo "the LED turns from green to red, then retry and briefly press Reset at the end."
   echo ""
 }
 
