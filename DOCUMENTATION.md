@@ -233,7 +233,7 @@ The first-boot preset also sets a 2-byte path hash. Everything can be changed la
 | Long hold | go back (the screen slides away over ~1 s; releasing early cancels) |
 | Triple-click | stealth (mutes buzzer and LED) |
 
-After ~30 s idle a screensaver takes over: a floating clock with the unread message count, drifting slowly so no pixel stays lit. After 10 minutes of screensaver the screen turns fully off. A click on the screensaver or the blank screen only wakes it. The time comes from the app (synced when it connects); choose the time zone in **Settings → Device → Clock** (Off, UTC, London, Paris, Athens, with summer time). With Clock set to Off, or before the first sync, the node name drifts instead.
+After ~30 s idle a screensaver takes over: **Constellation**, a small mesh of drifting nodes linked by dotted lines, with a packet hopping from one to the next. Everything moves, so no pixel burns in. After 10 minutes of screensaver the screen turns fully off. A click on the screensaver or the blank screen only wakes it. To turn it off: **Settings → Device → Saver** (the screen then blanks after 30 s).
 
 ### Screens and menus
 
@@ -250,7 +250,7 @@ When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
-  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Saver (screensaver on/off; off = the screen blanks after 30 s) · Clock (screensaver time zone) · Reset all (factory reset)
+  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Saver (screensaver on/off; off = the screen blanks after 30 s) · Reset all (factory reset)
   - **Sound**: On (all sounds) · Messages (message alerts only, no button clicks) · Off. A triple click still mutes everything, LED included (silent mode).
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.

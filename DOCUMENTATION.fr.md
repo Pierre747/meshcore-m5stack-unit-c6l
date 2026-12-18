@@ -233,7 +233,7 @@ Le préréglage choisi au premier démarrage règle aussi un hash de chemin sur 
 | Appui long | retour (l'écran glisse en environ 1 s ; relâcher avant annule) |
 | Triple clic | mode discret (coupe le buzzer et la LED) |
 
-Après environ 30 s sans action, un économiseur d'écran prend le relais : une horloge flottante avec le nombre de messages non lus, qui se déplace lentement pour ne marquer aucun pixel. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. L'heure vient de l'application (synchronisée à la connexion) ; choisis le fuseau dans **Settings → Device → Clock** (Off, UTC, London, Paris, Athens, heure d'été comprise). Avec Clock sur Off, ou avant la première synchro, c'est le nom du nœud qui se déplace.
+Après environ 30 s sans action, un économiseur d'écran prend le relais : **Constellation**, un petit réseau de nœuds qui dérivent, reliés en pointillés, avec un paquet qui saute de l'un à l'autre. Tout bouge, donc aucun pixel ne marque. Après 10 minutes d'économiseur, l'écran s'éteint complètement. Un clic sur l'économiseur ou sur l'écran éteint ne fait que le réveiller. Pour le couper : **Settings → Device → Saver** (l'écran s'éteint alors directement après 30 s).
 
 ### Écrans et menus
 
@@ -250,7 +250,7 @@ Quand l'application (appli MeshCore, ou un hôte Grove comme la Tab5) envoie un 
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
-  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Saver (économiseur on/off ; sur off, l'écran s'éteint après 30 s) · Clock (fuseau de l'économiseur) · Reset all (remise à zéro)
+  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Saver (économiseur on/off ; sur off, l'écran s'éteint après 30 s) · Reset all (remise à zéro)
   - **Sound** : On (tous les sons) · Messages (seulement les alertes de message, pas les clics) · Off. Le triple clic coupe toujours tout, LED comprise (mode silencieux).
 
 L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.

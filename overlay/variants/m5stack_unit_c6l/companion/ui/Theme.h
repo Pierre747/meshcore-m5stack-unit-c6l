@@ -689,53 +689,6 @@ inline void bootFrame(Adafruit_GFX& g, float t, const char* version) {
 
 // ---------------------------------------------------------------- screensaver
 
-/** Days since 1970-01-01 for a civil date (proleptic Gregorian). */
-inline int32_t daysFromCivil(int y, unsigned m, unsigned d) {
-  y -= m <= 2;
-  const int era = (y >= 0 ? y : y - 399) / 400;
-  const unsigned yoe = (unsigned)(y - era * 400);
-  const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
-  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-  return era * 146097 + (int32_t)doe - 719468;
-}
-
-inline int yearFromDays(int32_t z) {
-  z += 719468;
-  const int era = (z >= 0 ? z : z - 146096) / 146097;
-  const unsigned doe = (unsigned)(z - era * 146097);
-  const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-  const unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-  const unsigned mp = (5 * doy + 2) / 153;
-  const unsigned m = mp < 10 ? mp + 3 : mp - 9;
-  return (int)yoe + era * 400 + (m <= 2);
-}
-
-/** UTC epoch of the last Sunday of a 31-day month, 01:00 UTC (EU DST switch). */
-inline uint32_t euSwitch(int y, unsigned m) {
-  int32_t d31 = daysFromCivil(y, m, 31);
-  int wd = (int)((d31 + 4) % 7);  // 0 = Sunday
-  return (uint32_t)(d31 - wd) * 86400u + 3600u;
-}
-
-/** Clock zones offered in Settings → Device → Clock. */
-static const int CLOCK_ZONE_N = 5;
-static const char* const CLOCK_ZONE_ITEMS[CLOCK_ZONE_N] = {"Off", "UTC", "London", "Paris", "Athens"};
-
-/** Local hour/minute from a UTC epoch. Returns false when the clock is off or unknown. */
-inline bool localTime(uint32_t utc, uint8_t zone, int& hh, int& mm) {
-  if (zone == 0 || zone >= CLOCK_ZONE_N || utc < 1704067200u) return false;  // before 2024: never synced
-  int32_t off = 0;
-  if (zone >= 2) {
-    off = (int32_t)(zone - 2) * 3600;               // London 0, Paris +1, Athens +2
-    int y = yearFromDays((int32_t)(utc / 86400u));
-    if (utc >= euSwitch(y, 3) && utc < euSwitch(y, 10)) off += 3600;  // summer time
-  }
-  uint32_t t = utc + off;
-  hh = (int)((t / 3600u) % 24u);
-  mm = (int)((t / 60u) % 60u);
-  return true;
-}
-
 /** Back-and-forth position in [0, range] (DVD-style bounce). */
 inline int bounce(uint32_t el_ms, uint32_t ms_per_px, int range) {
   if (range <= 0) return 0;
@@ -744,40 +697,58 @@ inline int bounce(uint32_t el_ms, uint32_t ms_per_px, int range) {
 }
 
 /**
- * Screensaver "floating clock": time (or the node name when no clock) and the
- * unread count drift slowly around the screen so no pixel stays lit for long.
+ * Screensaver "Constellation": a small mesh of nodes drifting around, linked by
+ * dotted lines when close, with a packet hopping from node to node. Everything
+ * moves (no pixel stays lit) and is computed from the elapsed time only.
  */
-inline void saverClock(Adafruit_GFX& g, uint32_t el, bool has_time, int hh, int mm,
-                       int unread, const char* name) {
+inline void saverConstellation(Adafruit_GFX& g, uint32_t el) {
+  static const int N = 8;
+  static const int LINK = 28;
+  // per node: x speed, y speed (ms per pixel), phase offsets (ms)
+  static const uint16_t SX[N] = {90, 130, 110, 160, 75, 145, 100, 120};
+  static const uint16_t SY[N] = {120, 95, 150, 85, 140, 110, 170, 100};
+  static const uint32_t PX[N] = {0, 7100, 2300, 9900, 4400, 1200, 12800, 6000};
+  static const uint32_t PY[N] = {3100, 800, 11200, 5600, 2000, 8800, 4700, 10400};
   g.fillScreen(0);
-  char hm[8], mn[4];
-  snprintf(hm, sizeof(hm), "%02d", hh);
-  snprintf(mn, sizeof(mn), "%02d", mm);
-  const C6lFont big = has_time ? C6lFont::Digits : C6lFont::Bold;
-  char nm[16] = "";
-  if (!has_time) fit(nm, sizeof(nm), name ? name : "MeshCore", C6lFont::Bold, W - 2);
-  const int bw = has_time ? textWidth("00:00", big) : textWidth(nm, big);
-  const int bh = capHeight(big) + 5 + 5;  // digits + gap + envelope row
-  const int x = bounce(el, 110, W - bw);
-  const int y = bounce(el + 2400, 170, H - bh);
-  if (has_time) {
-    int cx = x;
-    text(g, cx, y, hm, big);
-    cx += textWidth(hm, big);
-    if ((el / 500) % 2 == 0) text(g, cx, y, ":", big);
-    cx += textWidth(":", big);
-    text(g, cx, y, mn, big);
-  } else {
-    text(g, x, y, nm, big);
+  int x[N], y[N];
+  for (int i = 0; i < N; i++) {
+    x[i] = 2 + bounce(el + PX[i] * 3, SX[i], W - 5);
+    y[i] = 2 + bounce(el + PY[i] * 3, SY[i], H - 5);
   }
-  if (unread > 0) {
-    const int uy = y + capHeight(big) + 5;
-    g.drawRect(x, uy, 7, 5, 1);
-    g.drawLine(x, uy, x + 3, uy + 2, 1);
-    g.drawLine(x + 6, uy, x + 3, uy + 2, 1);
-    char n[6];
-    snprintf(n, sizeof(n), "%d", unread > 99 ? 99 : unread);
-    text(g, x + 9, uy, n, C6lFont::Tiny);
+  for (int i = 0; i < N; i++) {
+    for (int j = i + 1; j < N; j++) {
+      int dx = x[j] - x[i], dy = y[j] - y[i];
+      int d2 = dx * dx + dy * dy;
+      if (d2 >= LINK * LINK) continue;
+      int steps = (int)sqrtf((float)d2);
+      int every = d2 < 14 * 14 ? 2 : 3;   // closer = denser link
+      for (int s = 0; s <= steps; s += every) {
+        g.drawPixel(x[i] + dx * s / (steps ? steps : 1), y[i] + dy * s / (steps ? steps : 1), 1);
+      }
+    }
+  }
+  for (int i = 0; i < N; i++) {
+    if (i == 0) g.fillCircle(x[i], y[i], 2, 1);   // this C6L
+    else g.fillRect(x[i] - 1, y[i] - 1, 2, 2, 1);
+  }
+  // A packet hops every 1.6 s from a node to its nearest linked neighbour.
+  const uint32_t HOP = 1600, FLY = 1000;
+  uint32_t k = el / HOP, ph = el % HOP;
+  int a = (int)((k * 5u + 3u) % N);
+  int b = -1, best = LINK * LINK;
+  for (int j = 0; j < N; j++) {
+    if (j == a) continue;
+    int dx = x[j] - x[a], dy = y[j] - y[a], d2 = dx * dx + dy * dy;
+    if (d2 < best) { best = d2; b = j; }
+  }
+  if (b < 0) return;
+  if (ph < FLY) {
+    int px = x[a] + (x[b] - x[a]) * (int)ph / (int)FLY;
+    int py = y[a] + (y[b] - y[a]) * (int)ph / (int)FLY;
+    g.fillCircle(px, py, 2, 0);
+    g.drawCircle(px, py, 2, 1);
+  } else if (ph < FLY + 250) {
+    g.drawCircle(x[b], y[b], 4 + (int)(ph - FLY) / 80, 1);   // arrival ripple
   }
 }
 

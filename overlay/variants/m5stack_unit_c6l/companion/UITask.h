@@ -101,7 +101,7 @@ private:
 #endif
 
   bool _asleep = false;
-  bool _saver = false;           // floating-clock screensaver showing (screen still on)
+  bool _saver = false;           // Constellation screensaver showing (screen still on)
   uint32_t _saver_t0 = 0;
   uint32_t _last_activity = 0;
   bool _need_refresh = true;

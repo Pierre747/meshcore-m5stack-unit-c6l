@@ -561,7 +561,7 @@ void UITask::playFactoryTune() {
 void UITask::renderNow() {
   if (!_display || _asleep) return;
   if (_saver) {
-    _nav->renderSaver(_display, _msgs, the_mesh, _node_prefs, _ui_prefs, millis() - _saver_t0);
+    _nav->renderSaver(_display, millis() - _saver_t0);
     _need_refresh = false;
     return;
   }
@@ -675,7 +675,7 @@ void UITask::loop() {
     if (!_saver && !_ui_prefs.saver) {
       sleepScreen();   // Settings → Device → Screensaver off: blank right away
     } else if (!_saver) {
-      // Idle: floating clock first, then the panel goes fully off.
+      // Idle: Constellation screensaver first, then the panel goes fully off.
       _saver = true;
       _saver_t0 = now;
       _need_refresh = true;
