@@ -520,15 +520,71 @@ inline void pinScreen(Adafruit_GFX& g, uint32_t pin, int state, uint32_t now) {
   }
 }
 
+// Radio animation timing: active phase, then a "done" phase with a tick or a cross.
+static constexpr uint32_t ADVERT_ACTIVE_MS = 1600;
+static constexpr uint32_t DISCOVER_ACTIVE_MS = 5000;
+static constexpr uint32_t DONE_MS = 1300;
+
+/**
+ * "Task done" mark: a circle that closes, then a tick (ok) or a cross drawn stroke by
+ * stroke. t: 0..1 over the drawing (stays complete after 1).
+ */
+inline void doneMark(Adafruit_GFX& g, int cx, int cy, bool ok, float t) {
+  const int R = 10;
+  float tc = t / 0.45f;   // circle first
+  if (tc >= 1.f) {
+    g.drawCircle(cx, cy, R, 1);
+    g.drawCircle(cx, cy, R - 1, 1);
+  } else {
+    int steps = (int)(tc * 48);
+    for (int i = 0; i < steps; i++) {
+      float a = -1.5708f + i * (6.2832f / 48);
+      for (int r = R - 1; r <= R; r++)
+        g.drawPixel(cx + (int)roundf(r * cosf(a)), cy + (int)roundf(r * sinf(a)), 1);
+    }
+  }
+  float tm = (t - 0.45f) / 0.45f;   // then the mark
+  if (tm <= 0.f) return;
+  if (tm > 1.f) tm = 1.f;
+  auto seg = [&](int x0, int y0, int x1, int y1, float u) {
+    if (u <= 0.f) return;
+    if (u > 1.f) u = 1.f;
+    int xe = x0 + (int)roundf((x1 - x0) * u), ye = y0 + (int)roundf((y1 - y0) * u);
+    g.drawLine(x0, y0, xe, ye, 1);
+    g.drawLine(x0, y0 + 1, xe, ye + 1, 1);
+  };
+  if (ok) {
+    seg(cx - 5, cy, cx - 2, cy + 3, tm * 2.f);
+    seg(cx - 2, cy + 3, cx + 5, cy - 4, tm * 2.f - 1.f);
+  } else {
+    seg(cx - 4, cy - 4, cx + 4, cy + 4, tm * 2.f);
+    seg(cx + 4, cy - 4, cx - 4, cy + 4, tm * 2.f - 1.f);
+  }
+}
+
 /**
  * Full-screen radio animation, shown when an advert or a node discover is sent
  * (from the app over BLE/USB/WiFi/Grove, or from the C6L menus).
- * kind 0 = advert: rings spread out from the node. kind 1 = discover: radar sweep,
- * one blip per reply received. el = ms since the start.
+ * kind 0 = advert: rings spread out from the node, then a tick and "sent".
+ * kind 1 = discover: radar sweep with one blip per reply, then a tick and the
+ * number of replies (a cross when nobody answered). el = ms since the start.
  */
 inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int replies) {
   g.fillRect(0, 0, W, H, 0);
   const int cx = W / 2, cy = 25;
+  const uint32_t active = kind == 0 ? ADVERT_ACTIVE_MS : DISCOVER_ACTIVE_MS;
+  if (el >= active) {   // done phase
+    float t = (float)(el - active) / 500.f;
+    bool ok = (kind == 0) || replies > 0;
+    textCentered(g, cx, 1, kind == 0 ? "Advert" : "Discover", C6lFont::Bold);
+    doneMark(g, cx, cy, ok, t);
+    char b[20];
+    if (kind == 0) snprintf(b, sizeof(b), "%s sent", flood ? "flood" : "local");
+    else if (replies <= 0) strcpy(b, "no reply");
+    else snprintf(b, sizeof(b), replies == 1 ? "%d reply" : "%d replies", replies);
+    textCentered(g, cx, 41, b, C6lFont::Tiny);
+    return;
+  }
   if (kind == 0) {
     for (int k = 0; k < 3; k++) {
       int r = 4 + (int)((el / 35 + k * 7) % 21);
@@ -539,6 +595,8 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
     g.fillCircle(cx, cy, 3, 1);
     textCentered(g, cx, 1, "Advert", C6lFont::Bold);
     textCentered(g, cx, 41, flood ? "flood" : "local", C6lFont::Tiny);
+    // progress line at the bottom
+    g.drawFastHLine(0, H - 1, (int)(el * (uint32_t)W / active), 1);
   } else {
     const int R = 13;
     g.drawCircle(cx, cy, R, 1);
@@ -565,7 +623,8 @@ inline void radioAnim(Adafruit_GFX& g, int kind, bool flood, uint32_t el, int re
     if (replies <= 0) strcpy(b, "listening");
     else snprintf(b, sizeof(b), replies == 1 ? "%d reply" : "%d replies", replies);
     g.fillRect(0, 40, W, H - 40, 0);
-    textCentered(g, cx, 42, b, C6lFont::Tiny);
+    textCentered(g, cx, 41, b, C6lFont::Tiny);
+    g.drawFastHLine(0, H - 1, (int)(el * (uint32_t)W / active), 1);
   }
 }
 

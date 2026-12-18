@@ -1180,7 +1180,8 @@ public:
     if (!pkt || pkt->payload_len < 14) return;
     if ((pkt->payload[0] & 0xF0) != C6L_CTL_NODE_DISCOVER_RESP) return;
     // replies to a discover started from the app: count them on the radar animation
-    if (radio_anim_active && radio_anim_kind == 1) radio_anim_replies++;
+    if (radio_anim_active && radio_anim_kind == 1 &&
+        (millis() - radio_anim_t0) < C6lTheme::DISCOVER_ACTIVE_MS) radio_anim_replies++;
     if (!disc_sent || memcmp(&pkt->payload[2], &disc_tag, 4) != 0) return;
     const uint8_t* prefix = &pkt->payload[6];
     for (int i = 0; i < disc_n; i++) {
@@ -1221,8 +1222,9 @@ public:
   bool radio_anim_flood = false;
   uint32_t radio_anim_t0 = 0;
   int radio_anim_replies = 0;
-  static constexpr uint32_t RADIO_ANIM_ADVERT_MS = 2200;
-  static constexpr uint32_t RADIO_ANIM_DISCOVER_MS = 5000;
+  // active phase + "done" phase (tick / cross), then back to the screen underneath
+  static constexpr uint32_t RADIO_ANIM_ADVERT_MS = C6lTheme::ADVERT_ACTIVE_MS + C6lTheme::DONE_MS;
+  static constexpr uint32_t RADIO_ANIM_DISCOVER_MS = C6lTheme::DISCOVER_ACTIVE_MS + C6lTheme::DONE_MS;
   static constexpr uint32_t RADIO_ANIM_SENT_MS = 2000;
 
   /** "Message sent" animation (app sent a text to a contact or a channel). */
