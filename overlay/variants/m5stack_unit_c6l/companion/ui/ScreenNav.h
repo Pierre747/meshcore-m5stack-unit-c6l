@@ -143,7 +143,7 @@ static const int C6L_IFACE_N = 4;
 /** Radio submenu: Preset · Repeat · Path hash */
 static const int C6L_LORA_N = 3;
 /** Device submenu: About · Factory reset */
-static const int C6L_DEVICE_N = 3;
+static const int C6L_DEVICE_N = 4;
 /** Nearby submenu: Discover · Advert · Heard */
 static const int C6L_NEARBY_N = 3;
 static const char* C6L_ADVERT_ITEMS[2] = {"Local", "Flood"};
@@ -1093,12 +1093,17 @@ public:
           screen = C6lScreen::Status;
           about_cursor = 0;
           break;
-        case 1:
+        case 1:   // Screensaver on/off: toggles in place
+          ui.saver = ui.saver ? 0 : 1;
+          ui.save();
+          showFlash(ui.saver ? "saver on" : "saver off", 900, now);
+          break;
+        case 2:
           flash_active = false;
           modal = ModalKind::PickClock;
           modal_cursor = ui.clock_zone < C6lTheme::CLOCK_ZONE_N ? ui.clock_zone : 0;
           break;
-        case 2:
+        case 3:
           openFactoryConfirm();
           break;
       }
@@ -1841,6 +1846,7 @@ public:
       bar("Device");
       Row r[C6L_DEVICE_N] = {
         {"About", nullptr, RowMark::More},
+        {"Saver", ui.saver ? "on" : "off", RowMark::None},
         {"Clock", C6lTheme::CLOCK_ZONE_ITEMS[ui.clock_zone < C6lTheme::CLOCK_ZONE_N ? ui.clock_zone : 0],
          RowMark::None},
         {"Reset all", nullptr, RowMark::None},

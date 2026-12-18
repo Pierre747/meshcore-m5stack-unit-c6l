@@ -672,7 +672,9 @@ void UITask::loop() {
   } else if (!_asleep && !_hold_back_active && !_select_pending &&
              _nav->modal != ModalKind::BlePin &&   // keep the PIN visible while pairing
              (now - _last_activity) >= SLEEP_MS) {
-    if (!_saver) {
+    if (!_saver && !_ui_prefs.saver) {
+      sleepScreen();   // Settings → Device → Screensaver off: blank right away
+    } else if (!_saver) {
       // Idle: floating clock first, then the panel goes fully off.
       _saver = true;
       _saver_t0 = now;

@@ -34,6 +34,8 @@ struct UiPrefs {
   uint8_t clock_zone = 3;
   // Buzzer: 0 = all sounds, 1 = message alerts only (no button clicks), 2 = off.
   uint8_t sound = 0;
+  // Idle screensaver (floating clock): 1 = on, 0 = screen turns off directly.
+  uint8_t saver = 1;
 
   static constexpr const char* PATH = "/c6l_ui.bin";
 
@@ -49,6 +51,7 @@ struct UiPrefs {
     if (serial_mode > C6L_SERIAL_MODE_MAX) serial_mode = 0;
     if (clock_zone > 4) clock_zone = 3;
     if (sound > 2) sound = 0;
+    if (saver > 1) saver = 1;
     return true;
   }
 

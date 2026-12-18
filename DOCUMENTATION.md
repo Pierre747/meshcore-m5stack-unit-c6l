@@ -250,7 +250,7 @@ When the app (MeshCore app, or a Grove host such as the Tab5) sends an advert or
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
-  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Clock (screensaver time zone) · Reset all (factory reset)
+  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Saver (screensaver on/off; off = the screen blanks after 30 s) · Clock (screensaver time zone) · Reset all (factory reset)
   - **Sound**: On (all sounds) · Messages (message alerts only, no button clicks) · Off. A triple click still mutes everything, LED included (silent mode).
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
