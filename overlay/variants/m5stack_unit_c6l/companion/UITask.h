@@ -49,6 +49,7 @@ public:
                      uint32_t sender_timestamp, const char* text) override;
   void onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) override;
   void onQueueSizeChanged(int msgcount) override;
+  void onControlDataRecv(const mesh::Packet* pkt) override;
 
 private:
   void msgRead(int msgcount);

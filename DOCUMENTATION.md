@@ -241,11 +241,14 @@ Home (icon carousel): **Messages · Contacts · Nearby · Settings**. The status
 
 - **Messages**: newest first, with the age of each conversation. A message opens in a bubble: a click scrolls it, a double-click opens the quick replies (e.g. *On my way*, *Please find me*; direct messages only).
 - **Contacts**: favourites (★), then **Others** (with *Erase list*). A contact shows Favorite on/off, key, route and GPS.
-- **Nearby**: companions heard recently, new ones first; double-click adds one to your contacts.
+- **Nearby**:
+  - **Discover**: sends a zero-hop request; repeaters in direct range answer within 5 s and are listed with the SNR of their reply (double-click one for SNR in/out).
+  - **Advert**: announce your node, **Local** (direct range only) or **Flood** (relayed by repeaters).
+  - **Heard**: companions heard recently, new ones first; double-click adds one to your contacts.
 - **Settings**:
   - **Radio**: Preset · Repeat · Path hash
   - **Connection**: Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now: discoverable + PIN · Unpair all · BLE info) · WiFi status · USB debug
-  - **Device**: Send advert · About (node ID, contacts, frequency, PIN or IP, free RAM) · Factory reset
+  - **Device**: About (node ID, contacts, frequency, PIN or IP, free RAM) · Factory reset
 
 The Bluetooth pairing screen shows the PIN in large digits and stays on (no screen sleep) until the phone is paired.
 

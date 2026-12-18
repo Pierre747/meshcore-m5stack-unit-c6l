@@ -241,11 +241,14 @@ Accueil (carrousel d'icônes) : **Messages · Contacts · Nearby · Settings**. 
 
 - **Messages** : les plus récents en premier, avec l'âge de chaque conversation. Un message s'ouvre dans une bulle : un clic le fait défiler, un double clic ouvre les réponses rapides (par ex. *On my way*, *Please find me* ; messages directs seulement).
 - **Contacts** : les favoris (★), puis **Others** (avec *Erase list*). Un contact affiche Favorite on/off, la clé, la route et le GPS.
-- **Nearby** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
+- **Nearby** :
+  - **Discover** : envoie une demande en direct (sans relais) ; les répéteurs à portée répondent en 5 s et s'affichent avec le SNR de leur réponse (double clic pour le SNR aller/retour).
+  - **Advert** : annonce ton nœud, en **Local** (portée directe seulement) ou en **Flood** (relayé par les répéteurs).
+  - **Heard** : les compagnons entendus récemment, les nouveaux en premier ; un double clic en ajoute un à tes contacts.
 - **Settings** :
   - **Radio** : Preset · Repeat · Path hash
   - **Connection** : Mode (BLE / USB / WiFi / Grove) · Bluetooth (Pair now : visible + PIN · Unpair all : oublier les appairages · BLE info : diagnostic) · état WiFi · USB debug
-  - **Device** : Send advert · About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Factory reset
+  - **Device** : About (identifiant du nœud, contacts, fréquence, PIN ou IP, RAM libre) · Factory reset
 
 L'écran d'appairage Bluetooth affiche le PIN en gros chiffres et reste allumé (pas de mise en veille) jusqu'à ce que le téléphone soit appairé.
 

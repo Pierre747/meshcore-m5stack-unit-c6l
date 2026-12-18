@@ -1,5 +1,5 @@
 diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
-index 2ca0c97c..01c90717 100644
+index 2ca0c97c5fb7d1fa0c0956380a481b845735b845..b4ca5aa53e0260fccb85c1a083e987cd9ec0dfcb 100644
 --- a/examples/companion_radio/MyMesh.cpp
 +++ b/examples/companion_radio/MyMesh.cpp
 @@ -383,6 +383,8 @@ void MyMesh::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path
@@ -11,7 +11,7 @@ index 2ca0c97c..01c90717 100644
      strcpy(p->name, contact.name);
      p->recv_timestamp = getRTCClock()->getCurrentTime();
      p->path_len = mesh::Packet::copyPath(p->path, path, path_len);
-@@ -2612,6 +2614,124 @@ void MyMesh::loop() {
+@@ -2612,6 +2614,131 @@ void MyMesh::loop() {
    }
  }
  
@@ -31,7 +31,7 @@ index 2ca0c97c..01c90717 100644
 +  return max_num;
 +}
 +
-+bool MyMesh::advert() {
++bool MyMesh::advert(bool flood) {
 +  // C6L: restored from companion-v1.17.1 (removed upstream in 1.18+)
 +  mesh::Packet* pkt;
 +  if (_prefs.advert_loc_policy == ADVERT_LOC_NONE) {
@@ -40,7 +40,14 @@ index 2ca0c97c..01c90717 100644
 +    pkt = createSelfAdvert(_prefs.node_name, sensors.node_lat, sensors.node_lon);
 +  }
 +  if (!pkt) return false;
-+  sendZeroHop(pkt);
++  if (flood) {
++    // C6L: same as CMD_SEND_SELF_ADVERT with flood=1 (default scope)
++    TransportKey default_scope;
++    memcpy(&default_scope.key, _prefs.default_scope_key, sizeof(default_scope.key));
++    sendFloodScoped(default_scope, pkt, 0);
++  } else {
++    sendZeroHop(pkt);
++  }
 +  return true;
 +}
 +
@@ -137,7 +144,7 @@ index 2ca0c97c..01c90717 100644
  bool MyMesh::hasPendingWork() const {
    return _mgr->getOutboundTotal() > 0 || dirty_contacts_expiry != 0;
 diff --git a/examples/companion_radio/MyMesh.h b/examples/companion_radio/MyMesh.h
-index 28694b8c..274b1305 100644
+index 28694b8c1ea124d9b318b4fa1b8707c881d502b5..f06880d70a1b87798f44c53ae1e31e782edebc4a 100644
 --- a/examples/companion_radio/MyMesh.h
 +++ b/examples/companion_radio/MyMesh.h
 @@ -76,12 +76,16 @@
@@ -161,8 +168,8 @@ index 28694b8c..274b1305 100644
    void loop();
    void handleCmdFrame(size_t len);
  
-+  /** C6L: zero-hop self advert (honours advert_loc_policy). */
-+  bool advert();
++  /** C6L: self advert, zero-hop by default or flooded (honours advert_loc_policy). */
++  bool advert(bool flood = false);
 +  /** C6L: copy of recently-heard adverts, most recent first. */
 +  int  getRecentlyHeard(AdvertPath dest[], int max_num);
 +  /** C6L: Add companion (ADV_TYPE_CHAT) from recently-heard table. Returns 0=fail, 1=added, 2=already known. */

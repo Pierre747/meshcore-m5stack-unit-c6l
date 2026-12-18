@@ -195,6 +195,12 @@ void UITask::onMessageRecv(mesh::Packet* pkt, const ContactInfo& from, uint8_t t
   _msgs.setPubPrefix(0, from.id.pub_key, 7);
 }
 
+void UITask::onControlDataRecv(const mesh::Packet* pkt) {
+  // Nearby → Discover replies (repeaters answering our zero-hop request)
+  _nav->onDiscoverResponse(pkt, the_mesh, radio_driver.getLastSNR());
+  _need_refresh = true;
+}
+
 void UITask::onChannelMessageRecv(mesh::Packet* pkt, ChannelDetails& channel_details, const char* text) {
   (void)pkt;
   newMsg(channel_details.name, text, false);
@@ -250,8 +256,10 @@ void UITask::toggleStealth(uint32_t now) {
 }
 
 void UITask::doLocalAdvert(uint32_t now) {
-  the_mesh.advert();
-  _nav->showFlash("local advert", 1200, now);
+  // Nearby → Advert: Local = zero hop (direct range), Flood = relayed by repeaters
+  bool flood = _nav->advert_flood;
+  bool ok = the_mesh.advert(flood);
+  _nav->showFlash(!ok ? "advert failed" : (flood ? "flood advert\nsent" : "local advert\nsent"), 1200, now);
   _need_refresh = true;
 }
 

@@ -90,7 +90,9 @@ enum class C6lScreen : uint8_t {
   PresetList,
   PathHash,
   ModeSetup,  // first-boot companion Mode (BLE/USB/WiFi/Grove)
-  DeviceMenu, // Settings → Device: Send advert · About · Factory reset
+  DeviceMenu, // Settings → Device: About · Factory reset
+  NearbyMenu, // Nearby: Discover · Advert · Heard
+  Discover,   // Nearby → Discover: repeaters answering a zero-hop discover request
 };
 
 enum class ModalKind : uint8_t {
@@ -103,6 +105,7 @@ enum class ModalKind : uint8_t {
   BleInfo,
   WifiStatus,
   Factory,
+  AdvertPick,  // Nearby → Advert: Local (zero hop) / Flood
 };
 
 struct CannedReply {
@@ -135,8 +138,25 @@ static const int C6L_SETTINGS_N = 3;
 static const int C6L_IFACE_N = 4;
 /** Radio submenu: Preset · Repeat · Path hash */
 static const int C6L_LORA_N = 3;
-/** Device submenu: Send advert · About · Factory reset */
-static const int C6L_DEVICE_N = 3;
+/** Device submenu: About · Factory reset */
+static const int C6L_DEVICE_N = 2;
+/** Nearby submenu: Discover · Advert · Heard */
+static const int C6L_NEARBY_N = 3;
+static const char* C6L_ADVERT_ITEMS[2] = {"Local", "Flood"};
+
+/** Node discovery (same control packets as MeshCore's simple_repeater / companion UI). */
+#define C6L_CTL_NODE_DISCOVER_REQ  0x80
+#define C6L_CTL_NODE_DISCOVER_RESP 0x90
+static const int C6L_DISC_MAX = 8;
+static constexpr uint32_t C6L_DISC_SCAN_MS = 5000;
+
+struct C6lDiscNode {
+  uint8_t prefix[8];
+  char name[16];
+  int8_t snr_in4;    // SNR of the reply as we hear it, x4
+  int8_t snr_out4;   // SNR of our request at the node, x4
+  uint8_t type;      // ADV_TYPE_*
+};
 /** About rows: node ID · contacts · MHz · link (PIN/IP) · free RAM */
 static const int C6L_ABOUT_N = 5;
 
@@ -178,6 +198,15 @@ public:
   int iface_cursor = 0;
   int lora_cursor = 0;
   int device_cursor = 0;
+  int nearby_cursor = 0;
+  bool advert_flood = false;   // last Advert pick (read by UITask when want_advert)
+
+  // Discover results
+  C6lDiscNode disc[C6L_DISC_MAX];
+  int disc_n = 0;
+  uint32_t disc_tag = 0;
+  uint32_t disc_t0 = 0;
+  bool disc_sent = false;
   int about_cursor = 0;
   int preset_cursor = 0;
   int path_cursor = 0;
@@ -376,9 +405,12 @@ public:
         return screen;
       case C6lScreen::Messages:
       case C6lScreen::Contacts:
-      case C6lScreen::Advert:
+      case C6lScreen::NearbyMenu:
       case C6lScreen::Settings:
         return C6lScreen::Menu;
+      case C6lScreen::Advert:
+      case C6lScreen::Discover:
+        return C6lScreen::NearbyMenu;
       case C6lScreen::Status:
         return C6lScreen::DeviceMenu;
       case C6lScreen::OtherContacts:
@@ -419,9 +451,13 @@ public:
         return false;
       case C6lScreen::Messages:
       case C6lScreen::Contacts:
-      case C6lScreen::Advert:
+      case C6lScreen::NearbyMenu:
       case C6lScreen::Settings:
         screen = C6lScreen::Menu;
+        return true;
+      case C6lScreen::Advert:
+      case C6lScreen::Discover:
+        screen = C6lScreen::NearbyMenu;
         return true;
       case C6lScreen::Status:
         screen = C6lScreen::DeviceMenu;
@@ -470,13 +506,8 @@ public:
         if (mesh.getNumContacts() <= 0) showPopup("Nobody here", now, true);
         break;
       case 2:
-        screen = C6lScreen::Advert;
-        list_cursor = 0;
-        {
-          AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
-          if (collectChatAdverts(mesh, recent) == 0)
-            showPopup("No one around", now, true);
-        }
+        screen = C6lScreen::NearbyMenu;
+        nearby_cursor = 0;
         break;
       case 3:
         screen = C6lScreen::Settings;
@@ -726,6 +757,17 @@ public:
       return true;
     }
 
+    if (modal == ModalKind::AdvertPick) {
+      if (!select) {
+        modal_cursor = (modal_cursor + 1) % 2;
+        return false;
+      }
+      advert_flood = (modal_cursor == 1);
+      closeModal();
+      if (want_advert) *want_advert = true;
+      return true;
+    }
+
     if (modal == ModalKind::WifiStatus) {
       if (select) {
         closeModal();
@@ -905,11 +947,54 @@ public:
       return false;
     }
 
+    if (screen == C6lScreen::NearbyMenu) {
+      if (!select) {
+        nearby_cursor = (nearby_cursor + 1) % C6L_NEARBY_N;
+        return false;
+      }
+      if (nearby_cursor == 0) {
+        screen = C6lScreen::Discover;
+        list_cursor = 0;
+        startDiscover(mesh, now);
+      } else if (nearby_cursor == 1) {
+        flash_active = false;
+        modal = ModalKind::AdvertPick;
+        modal_cursor = advert_flood ? 1 : 0;
+      } else {
+        AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
+        if (collectChatAdverts(mesh, recent) == 0) {
+          showFlash("No one heard", 1200, now);
+          return false;
+        }
+        screen = C6lScreen::Advert;
+        list_cursor = 0;
+      }
+      return true;
+    }
+
+    if (screen == C6lScreen::Discover) {
+      int rows = 1 + disc_n;   // row 0 = Scan again
+      if (!select) {
+        list_cursor = (list_cursor + 1) % rows;
+        return false;
+      }
+      if (list_cursor == 0) {
+        if (!discScanning(now)) startDiscover(mesh, now);
+        return true;
+      }
+      const C6lDiscNode& n = disc[list_cursor - 1];
+      char line[32];
+      snprintf(line, sizeof(line), "in %.1f dB\nout %.1f dB", n.snr_in4 / 4.0, n.snr_out4 / 4.0);
+      showFlash(line, 1800, now);
+      return true;
+    }
+
     if (screen == C6lScreen::Advert) {
       AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
       int chat_n = collectChatAdverts(mesh, recent);
       if (chat_n <= 0) {
-        showPopup("No one around", now, true);
+        screen = C6lScreen::NearbyMenu;
+        showFlash("No one heard", 1200, now);
         return false;
       }
       int map[ADVERT_PATH_TABLE_SIZE + 1];
@@ -964,13 +1049,10 @@ public:
       }
       switch (device_cursor) {
         case 0:
-          if (want_advert) *want_advert = true;
-          break;
-        case 1:
           screen = C6lScreen::Status;
           about_cursor = 0;
           break;
-        case 2:
+        case 1:
           openFactoryConfirm();
           break;
       }
@@ -1064,6 +1146,65 @@ public:
     return false;
   }
 
+  // ------------------------------------------------------------------ discover
+
+  bool discScanning(uint32_t now) const { return disc_sent && (now - disc_t0) < C6L_DISC_SCAN_MS; }
+
+  /** Zero-hop "who is there?" request; repeaters in direct range answer with their key prefix + SNR. */
+  void startDiscover(MyMesh& mesh, uint32_t now) {
+    uint8_t cmd[6];
+    cmd[0] = C6L_CTL_NODE_DISCOVER_REQ | 1;   // prefix-only answers
+    cmd[1] = 0xFF;                            // any node type
+    mesh.getRNG()->random((uint8_t*)&disc_tag, 4);
+    memcpy(&cmd[2], &disc_tag, 4);
+    disc_n = 0;
+    disc_sent = false;
+    mesh::Packet* req = mesh.createControlData(cmd, sizeof(cmd));
+    if (!req) {
+      showFlash("radio busy", 1000, now);
+      return;
+    }
+    mesh.sendZeroHop(req);
+    disc_sent = true;
+    disc_t0 = now;
+  }
+
+  /** Called from UITask::onControlDataRecv for every control packet. */
+  void onDiscoverResponse(const mesh::Packet* pkt, MyMesh& mesh, float snr_in) {
+    if (!pkt || pkt->payload_len < 14) return;
+    if ((pkt->payload[0] & 0xF0) != C6L_CTL_NODE_DISCOVER_RESP) return;
+    if (!disc_sent || memcmp(&pkt->payload[2], &disc_tag, 4) != 0) return;
+    const uint8_t* prefix = &pkt->payload[6];
+    for (int i = 0; i < disc_n; i++) {
+      if (memcmp(disc[i].prefix, prefix, 8) == 0) return;   // duplicate (e.g. retransmit)
+    }
+    if (disc_n >= C6L_DISC_MAX) return;
+    C6lDiscNode& n = disc[disc_n++];
+    memcpy(n.prefix, prefix, 8);
+    n.type = pkt->payload[0] & 0x0F;
+    n.snr_out4 = (int8_t)pkt->payload[1];
+    float s4 = snr_in * 4.f;
+    n.snr_in4 = (int8_t)(s4 > 127.f ? 127 : (s4 < -128.f ? -128 : s4));
+    n.name[0] = 0;
+    ContactInfo* c = mesh.lookupContactByPubKey(prefix, 8);
+    if (c) {
+      strncpy(n.name, c->name, sizeof(n.name) - 1);
+    } else {
+      AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
+      int k = mesh.getRecentlyHeard(recent, ADVERT_PATH_TABLE_SIZE);
+      for (int i = 0; i < k; i++) {
+        if (recent[i].recv_timestamp && memcmp(recent[i].pub_key, prefix, 8) == 0) {
+          strncpy(n.name, recent[i].name, sizeof(n.name) - 1);
+          break;
+        }
+      }
+    }
+    n.name[sizeof(n.name) - 1] = 0;
+    if (!n.name[0]) {
+      snprintf(n.name, sizeof(n.name), "%02x%02x%02x%02x", prefix[0], prefix[1], prefix[2], prefix[3]);
+    }
+  }
+
   // ------------------------------------------------------------------ toast
 
   bool toast_active = false;
@@ -1100,6 +1241,7 @@ public:
   bool animating(uint32_t now) {
     if (toast_active) return true;
     if (modal == ModalKind::BlePin) return true;
+    if (screen == C6lScreen::Discover && discScanning(now)) return true;
     if (screen == C6lScreen::Menu || flash_active) {
       // status-bar link glyph blinks while BLE/WiFi waits for the app
       if (now - last_blink_frame >= 350) { last_blink_frame = now; return true; }
@@ -1200,6 +1342,9 @@ public:
       }
       case ModalKind::BleMenu:
         C6lTheme::pickBox(g, C6L_BLE_MENU_ITEMS, C6L_BLE_MENU_N, modal_cursor, lit);
+        break;
+      case ModalKind::AdvertPick:
+        C6lTheme::pickBox(g, C6L_ADVERT_ITEMS, 2, modal_cursor, lit);
         break;
       case ModalKind::BleInfo: {
         char line[64];
@@ -1427,8 +1572,43 @@ public:
       return;
     }
 
-    if (screen == C6lScreen::Advert) {
+    if (screen == C6lScreen::NearbyMenu) {
       bar("Nearby");
+      AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
+      char heard[6];
+      snprintf(heard, sizeof(heard), "%d", collectChatAdverts(mesh, recent));
+      Row r[C6L_NEARBY_N] = {
+        {"Discover", nullptr, RowMark::More},
+        {"Advert", nullptr, RowMark::None},
+        {"Heard", heard, RowMark::None},
+      };
+      list(g, r, C6L_NEARBY_N, nearby_cursor, lit, now);
+      return;
+    }
+
+    if (screen == C6lScreen::Discover) {
+      bool scanning = discScanning(now);
+      bar("Discover");
+      Row r[1 + C6L_DISC_MAX];
+      char snr[C6L_DISC_MAX][8];
+      static const char* DOTS[4] = {"Scanning", "Scanning.", "Scanning..", "Scanning..."};
+      r[0] = {scanning ? DOTS[(now / 300) % 4] : "Scan again", nullptr, RowMark::None};
+      for (int i = 0; i < disc_n; i++) {
+        snprintf(snr[i], sizeof(snr[i]), "%.1f", disc[i].snr_in4 / 4.0);
+        r[1 + i] = {disc[i].name, snr[i], RowMark::None};
+      }
+      list(g, r, 1 + disc_n, list_cursor, lit, now);
+      if (!scanning && disc_n == 0) textCentered(g, W / 2, 24, "no reply", C6lFont::Body);
+      if (scanning) {
+        // progress line under the status bar
+        int w = (int)((now - disc_t0) * (uint32_t)W / C6L_DISC_SCAN_MS);
+        g.drawFastHLine(0, BAR_H - 1, w, 1);
+      }
+      return;
+    }
+
+    if (screen == C6lScreen::Advert) {
+      bar("Heard");
       AdvertPath recent[ADVERT_PATH_TABLE_SIZE];
       int chat_n = collectChatAdverts(mesh, recent);
       if (chat_n == 0) return;
@@ -1535,7 +1715,6 @@ public:
     if (screen == C6lScreen::DeviceMenu) {
       bar("Device");
       Row r[C6L_DEVICE_N] = {
-        {"Send advert", nullptr, RowMark::None},
         {"About", nullptr, RowMark::More},
         {"Factory reset", nullptr, RowMark::None},
       };
