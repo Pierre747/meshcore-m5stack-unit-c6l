@@ -311,7 +311,7 @@ The build default is the **US/Canada recommended** preset (910.525 MHz, SF7, BW 
 
 </details>
 
-Other build-time radio settings: TX power 22 dBm, current limit 140 mA, up to 500 contacts and 40 group channels, offline queue 512.
+Other build-time radio settings: TX power 22 dBm, current limit 140 mA, up to 350 contacts and 40 group channels, offline queue 256.
 
 ## USB connection
 
@@ -460,6 +460,15 @@ Mode **Grove** carries the MeshCore companion link over the Grove HY2.0-4P port 
 **Recover a device that no longer boots:** put it in flash mode (hold **Reset**, left side, 3 s, LED turns red) and run **Fresh install / Recovery** in the web flasher, or the script's **[2] Full flash**. Then import your private key from the app.
 
 **Factory reset without reflashing:** **Settings → Device → Reset all** on the device.
+
+**Bluetooth: the app stays on "Connecting…"** (no contacts, no battery shown). A likely cause is an old pairing that the phone still remembers but the C6L no longer has: pairings live in `nvs`, which a fresh install or **Unpair all** erases. Pair again from scratch:
+
+1. Close the MeshCore app completely.
+2. In the phone's Bluetooth settings, choose **Forget** (or **Unpair**) for the `MeshCore-…` device.
+3. On the C6L: **Settings → Connection → Bluetooth → Unpair all**. Contacts and messages are kept.
+4. **Settings → Connection → Bluetooth → Pair now**, then connect from the app and type the PIN shown on the screen.
+
+Then check that **Settings → Connection → Mode** is **BLE**. **Pair now** only turns Bluetooth on until the next reboot, so in another Mode the C6L stops showing up after a restart or an update. **Bluetooth → BLE info** should read `BT:ok on`.
 
 ## Firmware architecture
 

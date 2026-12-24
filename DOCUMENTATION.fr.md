@@ -313,7 +313,7 @@ Le préréglage par défaut est **US/Canada recommandé** (910,525 MHz, SF7, BW 
 
 </details>
 
-Autres réglages radio fixés à la compilation : puissance d'émission 22 dBm, limite de courant 140 mA, jusqu'à 500 contacts et 40 canaux de groupe, file d'attente hors ligne de 512 messages.
+Autres réglages radio fixés à la compilation : puissance d'émission 22 dBm, limite de courant 140 mA, jusqu'à 350 contacts et 40 canaux de groupe, file d'attente hors ligne de 256 messages.
 
 ## Connexion USB
 
@@ -454,6 +454,15 @@ Le Mode **Grove** fait passer la liaison compagnon MeshCore par le port Grove HY
 **Récupérer un appareil qui ne démarre plus :** passe-le en mode flash (appui de 3 s sur **Reset**, côté gauche, la LED passe au rouge) et lance **Installation complète / Récupération** dans le Web Flasher, ou **[2] Full flash** dans le script. Importe ensuite ta clé privée depuis l'application.
 
 **Réinitialiser sans reflasher :** **Settings → Device → Reset all** sur l'appareil.
+
+**Bluetooth : l'application reste sur « Connexion en cours… »** (ni contacts, ni batterie affichés). Cause probable : le téléphone garde un ancien appairage que le C6L n'a plus. Les appairages sont dans `nvs`, que l'installation complète ou **Unpair all** efface. Refais l'appairage à zéro :
+
+1. Ferme complètement l'application MeshCore.
+2. Dans les réglages Bluetooth du téléphone, choisis **Oublier** (ou **Dissocier**) pour l'appareil `MeshCore-…`.
+3. Sur le C6L : **Settings → Connection → Bluetooth → Unpair all**. Tes contacts et tes messages sont conservés.
+4. **Settings → Connection → Bluetooth → Pair now**, puis connecte-toi depuis l'application et tape le PIN affiché à l'écran.
+
+Vérifie ensuite que **Settings → Connection → Mode** est sur **BLE**. **Pair now** n'allume le Bluetooth que jusqu'au prochain redémarrage : dans un autre Mode, le C6L disparaît après un redémarrage ou une mise à jour. **Bluetooth → BLE info** doit afficher `BT:ok on`.
 
 ## Architecture du firmware
 
