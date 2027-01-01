@@ -14,6 +14,7 @@
   --bg: #06050d; --text: #f2f0ff; --dim: #a19cbf;
   --glass: rgba(255, 255, 255, .05); --glass-2: rgba(255, 255, 255, .08); --line: rgba(255, 255, 255, .11);
   --b1: #00e5ff; --b2: #8b5cf6; --b3: #ff3ea5; --blob: .5;
+  --scroll: rgba(255, 255, 255, .8); --scroll-hover: #fff;
   --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
 }
 :root[data-theme="light"] {
@@ -21,6 +22,7 @@
   --bg: #f6f4ff; --text: #1b1530; --dim: #5d5780;
   --glass: rgba(255, 255, 255, .62); --glass-2: rgba(255, 255, 255, .85); --line: rgba(40, 20, 90, .12);
   --b1: #00a7c4; --b2: #7c3aed; --b3: #e11d84; --blob: .28;
+  --scroll: rgba(27, 21, 48, .45); --scroll-hover: rgba(27, 21, 48, .7); /* white would vanish on this background */
   --ok: #059669; --warn: #b45309; --danger: #dc2626;
 }
 
@@ -151,6 +153,19 @@ h1 small { display: block; font-size: .36em; color: var(--dim); letter-spacing: 
 .mini { margin-top: 10px; font-size: 13px; color: var(--dim); }
 .mini summary { cursor: pointer; }
 .log { margin: 8px 0 0; max-height: 200px; overflow: auto; font: 12px/1.45 var(--mono); white-space: pre-wrap; }
+
+/* Scrollable boxes: transparent track, slim rounded thumb, no arrows.
+   Chrome ignores ::-webkit-scrollbar when scrollbar-color is set, so that one is for Firefox only. */
+.changelog, .log { padding-right: 14px; }
+.changelog::-webkit-scrollbar, .log::-webkit-scrollbar { width: 6px; height: 6px; }
+.changelog::-webkit-scrollbar-button, .log::-webkit-scrollbar-button { display: none; }
+.changelog::-webkit-scrollbar-track, .log::-webkit-scrollbar-track,
+.changelog::-webkit-scrollbar-corner, .log::-webkit-scrollbar-corner { background: transparent; }
+.changelog::-webkit-scrollbar-thumb, .log::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 999px; }
+.changelog::-webkit-scrollbar-thumb:hover, .log::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+@supports not selector(::-webkit-scrollbar) {
+  .changelog, .log { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+}
 
 /* Success: check badge over the device, green glow, confetti */
 .done-badge { position: absolute; z-index: 4; width: 150px; height: 150px; opacity: 0; transform: scale(.4); pointer-events: none; }
